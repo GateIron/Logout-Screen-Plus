@@ -48,11 +48,22 @@ ecm_set_disabled_deprecation_versions(
 set(SHELL_PACKAGE_ID "com.gateiron.logoutscreenplus")
 # Where the compatibility check records its verdict for the greeter launcher
 set(VERDICT_DIR "${KDE_INSTALL_FULL_LOCALSTATEDIR}/lib/logout-screen-plus")
+# Where Plasma's own org.kde.LogoutPrompt.service is: the session bus's
+# folder, wherever this project is installed.
+find_package(PkgConfig)
+if(PKG_CONFIG_FOUND)
+    pkg_get_variable(DBUS_SESSION_BUS_SERVICES_DIR dbus-1 session_bus_services_dir)
+endif()
+if(NOT DBUS_SESSION_BUS_SERVICES_DIR)
+    set(DBUS_SESSION_BUS_SERVICES_DIR "${KDE_INSTALL_FULL_DBUSSERVICEDIR}")
+endif()
+set(PLASMA_DBUS_SERVICE_DIR "${DBUS_SESSION_BUS_SERVICES_DIR}" CACHE PATH "Where Plasma installs org.kde.LogoutPrompt.service")
 plasma_install_package(shell ${SHELL_PACKAGE_ID} shells shell)
 
 add_subdirectory(src)
 add_subdirectory(kcm)
 add_subdirectory(check)
+add_subdirectory(session)
 
 if(BUILD_TESTING)
     find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Test)

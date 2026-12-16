@@ -1,0 +1,10 @@
+# namcap findings that are right as they are; anything else fails CI.
+# The folder the compatibility check records its verdict in, owned so that it goes with the package
+logout-screen-plus W: Directory (var/lib/logout-screen-plus) is empty
+# Imported from QML by the System Settings page, which namcap cannot see
+logout-screen-plus W: Dependency included, but may not be needed ('kirigami')
+# The logout greeter the launcher starts and the check reads, run rather than linked
+logout-screen-plus W: Dependency included, but may not be needed ('plasma-workspace')
+# The launcher is a POSIX sh script; namcap does not resolve sh, which bash provides
+logout-screen-plus W: Referenced library 'sh' is an uninstalled dependency (needed in files ['usr/lib/logout-screen-plus/greeter'])
+logout-screen-plus W: Dependency included, but may not be needed ('sh')

@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: 2026 GateIron, LLC
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Maintainer: Jeff Hawkins <18685023+HumanJHawkins@users.noreply.github.com>
+#
+# For CI only: packages this checkout as Arch would, from an archive of its
+# last commit made by check-package.sh, so the CI can check the package
+# (namcap, and every file where it belongs). The AUR's PKGBUILD, which
+# builds a release, is kept with the AUR package.
+
+pkgname=logout-screen-plus
+pkgver=0
+pkgrel=1
+pkgdesc='A logout screen for Plasma with Lock or Switch User, Restart to UEFI and other options'
+arch=(x86_64)
+url='https://github.com/HumanJHawkins/Logout-Screen-Plus'
+license=(GPL-2.0-or-later)
+depends=(glibc
+         kcmutils
+         kconfig
+         kcoreaddons
+         ki18n
+         kio
+         kirigami
+         kpackage
+         kservice
+         libplasma
+         libstdc++
+         plasma-workspace
+         qt6-base
+         qt6-declarative
+         sh)
+makedepends=(cmake extra-cmake-modules)
+install=logout-screen-plus.install
+source=(logout-screen-plus.tar)
+sha256sums=(SKIP)
+
+pkgver() {
+  sed -n 's/^project(logout-screen-plus VERSION \([0-9.]*\)).*/\1/p' logout-screen-plus/CMakeLists.txt
+}
+
+build() {
+  cmake -B build -S logout-screen-plus \
+    -DCMAKE_BUILD_TYPE=None \
+    -DKDE_INSTALL_LIBEXECDIR=lib \
+    -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

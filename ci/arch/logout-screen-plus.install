@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 GateIron, LLC
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+post_install() {
+  echo "Logout Screen Plus takes effect at the next fresh login:"
+  echo "sign out of every session, or restart, then sign in again."
+}
