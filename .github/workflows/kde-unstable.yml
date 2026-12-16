@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 GateIron, LLC
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+name: kde-unstable
+
+on:
+  schedule:
+    # Off the hour, when GitHub delays and drops fewer scheduled runs
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    with:
+      kde-unstable: true

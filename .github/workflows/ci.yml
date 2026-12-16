@@ -7,6 +7,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
+    inputs:
+      kde-unstable:
+        description: Build against Arch's kde-unstable (Plasma pre-releases)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,6 +30,16 @@ jobs:
       run:
         shell: bash
     steps:
+      # Arch requires core-testing and extra-testing with kde-unstable, each above its main repository
+      - name: Enable kde-unstable
+        if: inputs.kde-unstable
+        run: |
+          sed -i \
+            -e '/^#\[\(core\|extra\)-testing\]$/,/^#Include/ s/^#//' \
+            -e 's|^\[core-testing\]$|[kde-unstable]\nInclude = /etc/pacman.d/mirrorlist\n\n&|' \
+            /etc/pacman.conf
+          test "$(pacman-conf --repo-list | paste -sd ' ')" = "kde-unstable core-testing core extra-testing extra"
+
       - name: Install dependencies
         run: >-
           pacman -Syu --noconfirm --needed
