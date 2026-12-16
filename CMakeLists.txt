@@ -21,10 +21,16 @@ include(KDECompilerSettings NO_POLICY_SCOPE)
 include(KDEClangFormat)
 include(KDEGitCommitHooks)
 include(ECMDeprecationSettings)
+include(ECMFindQmlModule)
+include(ECMQmlModule)
+include(GenerateExportHeader)
 
-find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Core)
-find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS Package)
+find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Core Qml Quick)
+find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS Config CoreAddons KCMUtils Package)
 find_package(Plasma ${PROJECT_DEP_VERSION} REQUIRED)
+
+ecm_find_qmlmodule(org.kde.kcmutils REQUIRED)
+ecm_find_qmlmodule(org.kde.kirigami REQUIRED)
 
 ecm_set_disabled_deprecation_versions(
     QT ${QT_MIN_VERSION}
@@ -33,6 +39,9 @@ ecm_set_disabled_deprecation_versions(
 
 set(SHELL_PACKAGE_ID "com.gateiron.logoutscreenplus")
 plasma_install_package(shell ${SHELL_PACKAGE_ID} shells shell)
+
+add_subdirectory(settings)
+add_subdirectory(kcm)
 
 if(BUILD_TESTING)
     find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Test)

@@ -27,8 +27,8 @@ jobs:
       - name: Install dependencies
         run: >-
           pacman -Syu --noconfirm --needed
-          cmake extra-cmake-modules gcc git kpackage libplasma ninja
-          plasma-desktop qt6-base qt6-declarative reuse
+          cmake extra-cmake-modules gcc git kcmutils kconfig kcoreaddons kirigami
+          kpackage libplasma ninja plasma-desktop qt6-base qt6-declarative reuse
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,7 +48,7 @@ jobs:
         run: ctest --test-dir build --output-on-failure
 
       - name: qmllint
-        run: git ls-files -z '*.qml' | xargs -0 -r /usr/lib/qt6/bin/qmllint
+        run: git ls-files -z '*.qml' | xargs -0 -r /usr/lib/qt6/bin/qmllint -W 0 -I build/bin
 
       - name: REUSE
         run: reuse lint

@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 GateIron, LLC
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+# Shared, not static: the QML plugin and the KCM must use one copy of the types in one process.
+add_library(LogoutScreenPlus SHARED)
+set_target_properties(LogoutScreenPlus PROPERTIES
+    OUTPUT_NAME logoutscreenplus
+    VERSION ${PROJECT_VERSION}
+    SOVERSION ${PROJECT_VERSION_MAJOR}
+)
+
+ecm_add_qml_module(LogoutScreenPlus
+    URI com.gateiron.logoutscreenplus
+    GENERATE_PLUGIN_SOURCE
+)
+
+generate_export_header(LogoutScreenPlus BASE_NAME logoutscreenplus)
+kconfig_add_kcfg_files(LogoutScreenPlus settings.kcfgc GENERATE_MOC)
+target_sources(LogoutScreenPlus PRIVATE
+    defaultaction.cpp
+    defaultaction.h
+    enums.h
+    shelloverride.cpp
+    shelloverride.h
+)
+target_include_directories(LogoutScreenPlus PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
+)
+target_link_libraries(LogoutScreenPlus PUBLIC Qt::Qml KF6::ConfigCore)
+
+ecm_finalize_qml_module(LogoutScreenPlus DESTINATION ${KDE_INSTALL_QMLDIR})
+
+install(TARGETS LogoutScreenPlus ${KDE_INSTALL_TARGETS_DEFAULT_ARGS} LIBRARY NAMELINK_SKIP)
+install(FILES logoutscreenplus.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR})

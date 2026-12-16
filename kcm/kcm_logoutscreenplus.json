@@ -1,0 +1,21 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Jeff Hawkins"
+            }
+        ],
+        "Copyright": "© 2026 GateIron, LLC",
+        "Description": "Actions and behavior of the logout screen",
+        "FormFactors": [
+            "desktop"
+        ],
+        "Icon": "system-log-out",
+        "License": "GPL-2.0-or-later",
+        "Name": "Logout Screen Plus",
+        "Website": "https://GateIron.com"
+    },
+    "X-KDE-Keywords": "logout,log out,ctrl+alt+del,lock,switch user,shutdown,shut down,restart,sleep,hibernate,uefi,firmware,change password,system monitor,task manager",
+    "X-KDE-System-Settings-Parent-Category": "session",
+    "X-KDE-Weight": 65
+}

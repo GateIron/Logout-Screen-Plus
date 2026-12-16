@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 GateIron, LLC
+SPDX-License-Identifier: GPL-2.0-or-later
+-->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name="logoutscreenplusrc"/>
+  <group name="General">
+    <entry name="usePlasmaScreen" key="UsePlasmaScreen" type="Bool">
+      <label>Use Plasma's own logout screen</label>
+      <default>false</default>
+    </entry>
+    <entry name="defaultAction" key="DefaultAction" type="Enum">
+      <label>Action selected when the screen opens from Ctrl+Alt+Del</label>
+      <choices name="LogoutScreenPlus::DefaultAction::Type" prefix="DefaultAction::">
+        <choice name="LockOrSwitchUser"/>
+        <choice name="LogOut"/>
+        <choice name="Sleep"/>
+        <choice name="Hibernate"/>
+        <choice name="Restart"/>
+        <choice name="ShutDown"/>
+      </choices>
+      <default>LockOrSwitchUser</default>
+    </entry>
+    <entry name="layout" key="Layout" type="Enum">
+      <label>Layout of the logout screen</label>
+      <choices name="LogoutScreenPlus::Layout::Type" prefix="Layout::">
+        <choice name="WindowsInspired"/>
+        <choice name="SideBySide"/>
+        <choice name="CachyOSInspired"/>
+      </choices>
+      <default>SideBySide</default>
+    </entry>
+    <entry name="countdown" key="Countdown" type="UInt">
+      <label>Seconds before an action chosen in the launcher runs; 0 for no countdown</label>
+      <default>30</default>
+      <max>600</max>
+    </entry>
+  </group>
+  <group name="Actions">
+    <entry name="showLockOrSwitchUser" key="ShowLockOrSwitchUser" type="Bool">
+      <label>Show Lock or Switch User</label>
+      <default>true</default>
+    </entry>
+    <entry name="showLogOut" key="ShowLogOut" type="Bool">
+      <label>Show Log Out</label>
+      <default>true</default>
+    </entry>
+    <entry name="showSleep" key="ShowSleep" type="Bool">
+      <label>Show Sleep</label>
+      <default>true</default>
+    </entry>
+    <entry name="showHibernate" key="ShowHibernate" type="Bool">
+      <label>Show Hibernate</label>
+      <default>true</default>
+    </entry>
+    <entry name="showRestart" key="ShowRestart" type="Bool">
+      <label>Show Restart</label>
+      <default>true</default>
+    </entry>
+    <entry name="showShutDown" key="ShowShutDown" type="Bool">
+      <label>Show Shut Down</label>
+      <default>true</default>
+    </entry>
+    <entry name="showRestartToFirmware" key="ShowRestartToFirmware" type="Bool">
+      <label>Show Restart to UEFI firmware settings</label>
+      <default>true</default>
+    </entry>
+    <entry name="showChangePassword" key="ShowChangePassword" type="Bool">
+      <label>Show Change Password</label>
+      <default>false</default>
+    </entry>
+    <entry name="showSystemMonitor" key="ShowSystemMonitor" type="Bool">
+      <label>Show System Monitor</label>
+      <default>false</default>
+    </entry>
+  </group>
+</kcfg>

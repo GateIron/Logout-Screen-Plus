@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 GateIron, LLC
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+File=logoutscreenplus.kcfg
+NameSpace=LogoutScreenPlus
+ClassName=Settings
+Inherits=KCoreConfigSkeleton
+Visibility=LOGOUTSCREENPLUS_EXPORT
+IncludeFiles=logoutscreenplus_export.h,enums.h
+Mutators=true
+ItemAccessors=true
+GenerateProperties=true
+ParentInConstructor=true
+Notifiers=true
+UseEnumTypes=true
+QmlRegistration=true

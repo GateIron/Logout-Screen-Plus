@@ -4,6 +4,6 @@
 version = 1
 
 [[annotations]]
-path = "shell/metadata.json"
+path = ["kcm/kcm_logoutscreenplus.json", "shell/metadata.json"]
 SPDX-FileCopyrightText = "2026 GateIron, LLC"
 SPDX-License-Identifier = "GPL-2.0-or-later"
