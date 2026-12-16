@@ -12,6 +12,10 @@ ecm_add_tests(settingstest.cpp shelloverridetest.cpp
     LINK_LIBRARIES Qt::Test LogoutScreenPlus
 )
 
+ecm_add_test(systemactionstest.cpp
+    LINK_LIBRARIES Qt::Test Qt::DBus LogoutScreenPlus KF6::Service
+)
+
 ecm_add_test(kcmtest.cpp
     LINK_LIBRARIES Qt::Test Qt::Quick KF6::CoreAddons KF6::KCMUtilsCore KF6::KCMUtilsQuick LogoutScreenPlus
 )

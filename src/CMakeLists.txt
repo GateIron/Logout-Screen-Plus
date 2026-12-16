@@ -22,12 +22,17 @@ target_sources(LogoutScreenPlus PRIVATE
     enums.h
     shelloverride.cpp
     shelloverride.h
+    systemactions.cpp
+    systemactions.h
 )
 target_include_directories(LogoutScreenPlus PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
 )
-target_link_libraries(LogoutScreenPlus PUBLIC Qt::Qml KF6::ConfigCore)
+target_link_libraries(LogoutScreenPlus
+    PUBLIC Qt::Qml KF6::ConfigCore
+    PRIVATE Qt::DBus KF6::CoreAddons KF6::KIOGui KF6::Service
+)
 
 ecm_finalize_qml_module(LogoutScreenPlus DESTINATION ${KDE_INSTALL_QMLDIR})
 

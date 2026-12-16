@@ -25,8 +25,8 @@ include(ECMFindQmlModule)
 include(ECMQmlModule)
 include(GenerateExportHeader)
 
-find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Core Qml Quick)
-find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS Config CoreAddons KCMUtils Package)
+find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Core DBus Qml Quick)
+find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS Config CoreAddons KCMUtils KIO Package Service)
 find_package(Plasma ${PROJECT_DEP_VERSION} REQUIRED)
 
 ecm_find_qmlmodule(org.kde.kcmutils REQUIRED)
@@ -42,7 +42,7 @@ set(SHELL_PACKAGE_ID "com.gateiron.logoutscreenplus")
 set(VERDICT_DIR "${KDE_INSTALL_FULL_LOCALSTATEDIR}/lib/logout-screen-plus")
 plasma_install_package(shell ${SHELL_PACKAGE_ID} shells shell)
 
-add_subdirectory(settings)
+add_subdirectory(src)
 add_subdirectory(kcm)
 add_subdirectory(check)
 
