@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 GateIron, LLC
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+include(ECMAddTests)
+
+find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Test)
+
+ecm_add_tests(namescantest.cpp screenloadtest.cpp verdicttest.cpp
+    LINK_LIBRARIES Qt::Test logoutscreenpluscheck
+)
+# Loading QML needs a platform; the tool sets it itself, the tests here.
+set_tests_properties(screenloadtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# The whole tool, as the pacman hook runs it; skipped unless run as root.
+add_test(NAME checktooltest COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/checktooltest.sh
+    $<TARGET_FILE:logout-screen-plus-check> ${CMAKE_CURRENT_SOURCE_DIR}/data
+)
+set_tests_properties(checktooltest PROPERTIES SKIP_RETURN_CODE 77)

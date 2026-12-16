@@ -38,10 +38,13 @@ ecm_set_disabled_deprecation_versions(
 )
 
 set(SHELL_PACKAGE_ID "com.gateiron.logoutscreenplus")
+# Where the compatibility check records its verdict for the greeter launcher
+set(VERDICT_DIR "${KDE_INSTALL_FULL_LOCALSTATEDIR}/lib/logout-screen-plus")
 plasma_install_package(shell ${SHELL_PACKAGE_ID} shells shell)
 
 add_subdirectory(settings)
 add_subdirectory(kcm)
+add_subdirectory(check)
 
 if(BUILD_TESTING)
     find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Test)

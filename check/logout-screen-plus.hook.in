@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 GateIron, LLC
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# After anything the logout screen is built on changes, check it still works
+# with the greeter and record the verdict. A failed check means Plasma's own
+# screen; it does not fail the transaction. alpm matches each Target with
+# fnmatch(), without brace expansion, so each library is listed.
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Path
+Target = @HOOK_GREETER@
+Target = @HOOK_QMLDIR@/*
+Target = @HOOK_LIBDIR@/libQt6Core.so*
+Target = @HOOK_LIBDIR@/libQt6Gui.so*
+Target = @HOOK_LIBDIR@/libQt6Qml.so*
+Target = @HOOK_LIBDIR@/libQt6Quick.so*
+Target = @HOOK_LIBDIR@/libKF6Package.so*
+Target = @HOOK_LIBDIR@/libPlasmaQuick.so*
+Target = @HOOK_SHELL_PACKAGE@/*
+Target = @HOOK_CHECK@
+
+[Action]
+Description = Checking Logout Screen Plus against the installed Plasma...
+When = PostTransaction
+Exec = @KDE_INSTALL_FULL_BINDIR@/logout-screen-plus-check --record

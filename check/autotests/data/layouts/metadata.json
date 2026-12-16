@@ -1,0 +1,9 @@
+{
+    "KPackageStructure": "Plasma/Shell",
+    "KPlugin": {
+        "Id": "com.gateiron.logoutscreenplus.test.layouts",
+        "License": "GPL-2.0-or-later",
+        "Name": "Test package: layouts"
+    },
+    "X-Plasma-FallbackPackage": "org.kde.plasma.desktop"
+}
