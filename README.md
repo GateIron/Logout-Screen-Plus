@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 GateIron, LLC
+SPDX-License-Identifier: GPL-2.0-or-later
+-->
+
 # Logout Screen Plus
 
 A Ctrl+Alt+Del (and other entry points) screen for KDE Plasma 6 that adds consistency and commonly useful options:

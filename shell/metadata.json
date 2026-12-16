@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Shell",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Jeff Hawkins"
+            }
+        ],
+        "Description": "The logout screen alone; everything else comes from Plasma's desktop shell",
+        "Id": "com.gateiron.logoutscreenplus",
+        "License": "GPL-2.0-or-later",
+        "Name": "Logout Screen Plus",
+        "Website": "https://github.com/HumanJHawkins/Logout-Screen-Plus"
+    },
+    "X-Plasma-FallbackPackage": "org.kde.plasma.desktop"
+}
