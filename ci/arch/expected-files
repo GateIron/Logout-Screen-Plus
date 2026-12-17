@@ -21,9 +21,12 @@
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/ActionButton.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/ActionModel.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/CachyOSInspired.qml
+/usr/lib/qt6/qml/com/gateiron/logoutscreenplus/ContextGreeterScreen.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/Controls.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/ControlsOwner.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/FocusFrame.qml
+/usr/lib/qt6/qml/com/gateiron/logoutscreenplus/Greeter.qml
+/usr/lib/qt6/qml/com/gateiron/logoutscreenplus/LogoutScreen.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/LogoutScreenPlus.qmltypes
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/Messages.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/Platform.qml

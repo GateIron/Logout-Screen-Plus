@@ -9,8 +9,8 @@ import QtQuick
 QtObject {
     id: model
 
-    // The greeter's values, as Logout.qml reads them.
-    required property var greeter
+    // What the greeter offers, from its adapter.
+    required property Greeter greeter
     required property var platform
     required property Settings settings
 

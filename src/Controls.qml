@@ -7,23 +7,14 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 
 // The screen's controls in the chosen layout, with the countdown and what
-// each action does. Logout.qml forwards the requests to the greeter.
+// each action does.
 FocusScope {
     id: root
 
-    required property var greeter
+    required property Greeter greeter
     required property var platform
     required property Settings settings
     required property int layout
-
-    signal logoutRequested
-    signal haltRequested
-    signal haltUpdateRequested
-    signal suspendRequested(int spdMethod)
-    signal rebootRequested
-    signal rebootUpdateRequested
-    signal cancelRequested
-    signal lockScreenRequested
 
     readonly property ActionModel actions: ActionModel {
         greeter: root.greeter
@@ -36,10 +27,6 @@ FocusScope {
     property string failure
     readonly property bool countingDown: countdownTimer.running
 
-    // Solid's PowerManagement::SleepState, which suspendRequested() takes.
-    readonly property int suspendToRam: 2
-    readonly property int suspendToDisk: 4
-
     function stopCountdown(): void {
         countdownTimer.stop();
     }
@@ -49,28 +36,28 @@ FocusScope {
         failure = "";
         switch (key) {
         case "lock":
-            lockScreenRequested();
+            greeter.lock();
             break;
         case "logout":
-            logoutRequested();
+            greeter.logOut();
             break;
         case "sleep":
-            suspendRequested(suspendToRam);
+            greeter.sleep();
             break;
         case "hibernate":
-            suspendRequested(suspendToDisk);
+            greeter.hibernate();
             break;
         case "restart":
-            greeter.updatePending ? rebootUpdateRequested() : rebootRequested();
+            greeter.restart(greeter.updatePending);
             break;
         case "restartPlain":
-            rebootRequested();
+            greeter.restart(false);
             break;
         case "shutdown":
-            greeter.updatePending ? haltUpdateRequested() : haltRequested();
+            greeter.shutDown(greeter.updatePending);
             break;
         case "shutdownPlain":
-            haltRequested();
+            greeter.shutDown(false);
             break;
         case "firmware":
             platform.restartToFirmware();
@@ -82,7 +69,7 @@ FocusScope {
             platform.openSystemMonitor();
             break;
         default:
-            cancelRequested();
+            greeter.cancel();
         }
     }
 
@@ -98,11 +85,11 @@ FocusScope {
         target: root.platform
 
         function onReadyToRestart(): void {
-            root.rebootRequested();
+            root.greeter.restart(false);
         }
 
         function onLaunched(): void {
-            root.cancelRequested();
+            root.greeter.cancel();
         }
 
         function onFailed(message: string): void {

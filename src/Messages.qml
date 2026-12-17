@@ -15,7 +15,7 @@ ColumnLayout {
     required property Controls controls
     property int alignment: Text.AlignLeft
 
-    readonly property var greeter: controls.greeter
+    readonly property Greeter greeter: controls.greeter
     readonly property string domain: Translation.plasmaDomain
     readonly property var lines: [
         controls.countingDown ? countdownText() : "",
