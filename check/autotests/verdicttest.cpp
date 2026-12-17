@@ -21,6 +21,7 @@ private Q_SLOTS:
     void readableWhateverTheUmask();
     void readsInPosixSh();
     void hashesTheGreeter();
+    void discardsTheOldVerdict();
 };
 
 static LogoutScreenPlus::Verdict sample(bool pass)
@@ -113,6 +114,17 @@ void VerdictTest::hashesTheGreeter()
     file.close();
     QCOMPARE(LogoutScreenPlus::sha256Hex(file.fileName()), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
     QVERIFY(LogoutScreenPlus::sha256Hex(tmp.filePath(u"missing"_s)).isEmpty());
+}
+
+void VerdictTest::discardsTheOldVerdict()
+{
+    QTemporaryDir tmp;
+    QString error;
+    QVERIFY2(LogoutScreenPlus::Verdict::discard(tmp.path(), &error), qPrintable(error));
+
+    QVERIFY2(sample(true).write(tmp.path(), &error), qPrintable(error));
+    QVERIFY2(LogoutScreenPlus::Verdict::discard(tmp.path(), &error), qPrintable(error));
+    QVERIFY(!QFile::exists(tmp.filePath(u"verdict"_s)));
 }
 
 QTEST_GUILESS_MAIN(VerdictTest)

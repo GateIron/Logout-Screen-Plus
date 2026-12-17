@@ -16,6 +16,8 @@ target_include_directories(layoutstest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
 # Loading QML needs a platform; the tool sets it itself, the tests here.
 set_tests_properties(screenloadtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+add_test(NAME recordtest COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/recordtest.sh $<TARGET_FILE:logout-screen-plus-check>)
+
 # The whole tool, as the pacman hook runs it; skipped unless run as root.
 add_test(NAME checktooltest COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/checktooltest.sh
     $<TARGET_FILE:logout-screen-plus-check> ${CMAKE_CURRENT_SOURCE_DIR}/data

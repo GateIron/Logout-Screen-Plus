@@ -19,6 +19,7 @@
 
 #include <chrono>
 #include <csignal>
+#include <cstdio>
 #include <cstring>
 #include <memory>
 
@@ -33,7 +34,6 @@ using namespace std::chrono_literals;
 
 namespace
 {
-constexpr auto loadTimeout = 60s;
 // Far above what loading a screen takes; a runaway one stops here.
 constexpr rlim_t loadAddressSpace = rlim_t(4) << 30;
 // The child's exit code when it could not become the unprivileged user.
@@ -99,7 +99,6 @@ QStringList loadAsNobody(const QString &package)
     child.setArguments({u"--load-only"_s, u"--package"_s, package});
     child.setProcessEnvironment(environment);
     child.setWorkingDirectory(home.path());
-    child.setProcessChannelMode(QProcess::ForwardedErrorChannel);
     child.setUnixProcessParameters(QProcess::UnixProcessFlag::CloseFileDescriptors | QProcess::UnixProcessFlag::ResetSignalHandlers);
     const pid_t parent = getpid();
     child.setChildProcessModifier([uid, gid, parent] {
@@ -115,6 +114,9 @@ QStringList loadAsNobody(const QString &package)
     if (!child.waitForStarted()) {
         return {u"cannot start the unprivileged load: %1"_s.arg(child.errorString())};
     }
+    // The check stops at the first load that reaches its caps, so the whole
+    // child needs one load's caps, and time to start and to load the rest.
+    const auto loadTimeout = LogoutScreenPlus::ScreenLoad::longestLoad() + 30s;
     if (!child.waitForFinished(int(std::chrono::milliseconds(loadTimeout).count()))) {
         child.kill();
         child.waitForFinished();
@@ -129,6 +131,12 @@ QStringList loadAsNobody(const QString &package)
     QStringList problems = QString::fromUtf8(child.readAllStandardOutput()).split(u'\n', Qt::SkipEmptyParts);
     if (child.exitCode() != 0 && problems.isEmpty()) {
         problems << u"loading the screen failed (exit code %1)"_s.arg(child.exitCode());
+    }
+    // What the child said on the way, such as a missing icon theme, matters
+    // only when the load failed or the check's own diagnostics are on;
+    // otherwise it would fill pacman's output.
+    if (!problems.isEmpty() || LSP_CHECK().isDebugEnabled()) {
+        std::fputs(child.readAllStandardError().constData(), stderr);
     }
     return problems;
 }
@@ -193,6 +201,17 @@ int main(int argc, char *argv[])
             out << problem << '\n';
         }
         return problems.isEmpty() ? 0 : 1;
+    }
+
+    // A pass holds only for what was checked after the last change: a record
+    // that fails, crashes or is killed from here on leaves no verdict, and the
+    // launcher then starts Plasma's own screen.
+    if (parser.isSet(recordOption)) {
+        QString error;
+        if (!LogoutScreenPlus::Verdict::discard(parser.value(verdictDirOption), &error)) {
+            err << "Cannot remove the old verdict: " << error << '\n';
+            return 2;
+        }
     }
 
     LogoutScreenPlus::Verdict verdict;

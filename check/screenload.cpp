@@ -47,8 +47,15 @@ static void collectConsole(QtMsgType type, const QMessageLogContext &context, co
     previousHandler(type, context, message);
 }
 
-static QStringList loadOnce(QQmlEngine *engine, const QUrl &url, const FakeGreeter::State &state, const QVariantMap &variant)
+// What one load found, and whether it stopped at one of the caps above.
+struct Load {
+    QStringList problems;
+    bool capped = false;
+};
+
+static Load loadOnce(QQmlEngine *engine, const QUrl &url, const FakeGreeter::State &state, const QVariantMap &variant)
 {
+    bool capped = false;
     QStringList problems;
     const auto connection = QObject::connect(engine, &QQmlEngine::warnings, engine, [&problems](const QList<QQmlError> &warnings) {
         for (const QQmlError &warning : warnings) {
@@ -86,6 +93,7 @@ static QStringList loadOnce(QQmlEngine *engine, const QUrl &url, const FakeGreet
         }
         if (!drawn) {
             problems << u"%1: the screen drew nothing within %2 s"_s.arg(url.toString()).arg(frameLimit.count());
+            capped = true;
         }
         QQmlIncubationController *incubation = engine->incubationController();
         const QDeadlineTimer deadline(incubationLimit);
@@ -94,6 +102,7 @@ static QStringList loadOnce(QQmlEngine *engine, const QUrl &url, const FakeGreet
         }
         if (incubation && incubation->incubatingObjectCount() > 0) {
             problems << u"%1: the screen was still creating objects after %2 s"_s.arg(url.toString()).arg(incubationLimit.count());
+            capped = true;
         }
         QCoreApplication::processEvents();
     } else if (problems.isEmpty()) {
@@ -101,7 +110,12 @@ static QStringList loadOnce(QQmlEngine *engine, const QUrl &url, const FakeGreet
     }
 
     QObject::disconnect(connection);
-    return problems;
+    return {problems, capped};
+}
+
+std::chrono::seconds longestLoad()
+{
+    return frameLimit + incubationLimit;
 }
 
 QStringList check(const QString &package, const QList<QVariantMap> &variants)
@@ -133,10 +147,21 @@ QStringList check(const QString &package, const QList<QVariantMap> &variants)
     QStringList problems;
     consoleProblems = &problems;
     previousHandler = qInstallMessageHandler(collectConsole);
+    // A load that reaches a cap fails the check already; the next ones would
+    // most likely wait as long.
+    bool capped = false;
     for (const QVariantMap &variant : variants) {
         for (const FakeGreeter::State &state : FakeGreeter::statesToCheck()) {
-            problems << loadOnce(engine.get(), url, state, variant);
+            const Load load = loadOnce(engine.get(), url, state, variant);
+            problems << load.problems;
             engine->clearComponentCache();
+            capped = load.capped;
+            if (capped) {
+                break;
+            }
+        }
+        if (capped) {
+            break;
         }
     }
     qInstallMessageHandler(previousHandler);

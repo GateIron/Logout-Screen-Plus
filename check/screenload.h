@@ -7,6 +7,8 @@
 #include <QStringList>
 #include <QVariantMap>
 
+#include <chrono>
+
 namespace LogoutScreenPlus::ScreenLoad
 {
 /*
@@ -25,4 +27,8 @@ namespace LogoutScreenPlus::ScreenLoad
 // such as the layout to show; the screen is loaded once per variant in
 // every state.
 QStringList check(const QString &package, const QList<QVariantMap> &variants = {QVariantMap()});
+
+// The longest one load may wait before check() gives up on it, and with it on
+// the rest: for a caller that sets a limit of its own on the whole.
+std::chrono::seconds longestLoad();
 }

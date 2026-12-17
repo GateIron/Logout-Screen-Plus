@@ -33,6 +33,16 @@ QByteArray Verdict::serialize() const
     return text;
 }
 
+bool Verdict::discard(const QString &dir, QString *error)
+{
+    QFile file(QDir(dir).filePath(u"verdict"_s));
+    if (!file.exists() || file.remove()) {
+        return true;
+    }
+    *error = file.errorString();
+    return false;
+}
+
 bool Verdict::write(const QString &dir, QString *error) const
 {
     // The launcher reads it as whoever is signed in, whatever umask the
