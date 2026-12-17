@@ -2,16 +2,15 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 # The session bus starts the logout greeter through the launcher, whose
-# service file it finds first because environment.d puts XDG_FOLDER first in
-# XDG_DATA_DIRS.
-set(XDG_FOLDER "${KDE_INSTALL_FULL_DATADIR}/logout-screen-plus/xdg")
+# service file it finds first because environment.d puts SESSION_FOLDER
+# first in XDG_DATA_DIRS. The launcher asks the choice helper which screen.
 set(LAUNCHER "${KDE_INSTALL_FULL_LIBEXECDIR}/logout-screen-plus/greeter")
-set(VERDICT_FILE "${VERDICT_DIR}/verdict")
-set(PLASMA_SERVICE_FILE "${PLASMA_DBUS_SERVICE_DIR}/org.kde.LogoutPrompt.service")
-# Where Plasma's builds put the greeter (lib on Arch, lib/libexec by ECM's
-# default), for the launcher to look in when Plasma's service file does not
-# name it.
-set(GREETER_FOLDERS "/usr/lib /usr/libexec /usr/lib/libexec")
+set(CHOOSE "${KDE_INSTALL_FULL_LIBEXECDIR}/logout-screen-plus/choose")
+
+add_executable(logout-screen-plus-choose choose.cpp)
+set_target_properties(logout-screen-plus-choose PROPERTIES OUTPUT_NAME choose)
+target_link_libraries(logout-screen-plus-choose PRIVATE LogoutScreenPlus LogoutScreenPlusInstalledPaths)
+install(TARGETS logout-screen-plus-choose DESTINATION ${KDE_INSTALL_LIBEXECDIR}/logout-screen-plus)
 
 configure_file(greeter.in greeter @ONLY)
 install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/greeter DESTINATION ${KDE_INSTALL_LIBEXECDIR}/logout-screen-plus)

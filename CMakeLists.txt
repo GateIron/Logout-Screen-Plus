@@ -58,6 +58,14 @@ if(NOT DBUS_SESSION_BUS_SERVICES_DIR)
     set(DBUS_SESSION_BUS_SERVICES_DIR "${KDE_INSTALL_FULL_DBUSSERVICEDIR}")
 endif()
 set(PLASMA_DBUS_SERVICE_DIR "${DBUS_SESSION_BUS_SERVICES_DIR}" CACHE PATH "Where Plasma installs org.kde.LogoutPrompt.service")
+# Where Plasma's builds put the greeter (lib on Arch, lib/libexec by ECM's
+# default), for when Plasma's service file does not name it.
+set(GREETER_FOLDERS "/usr/lib /usr/libexec /usr/lib/libexec")
+set(PLASMA_SERVICE_FILE "${PLASMA_DBUS_SERVICE_DIR}/org.kde.LogoutPrompt.service")
+set(INSTALLED_PACKAGE "${KDE_INSTALL_FULL_DATADIR}/plasma/shells/${SHELL_PACKAGE_ID}")
+# The folder environment.d puts first in XDG_DATA_DIRS, holding the session
+# bus's service file for the greeter launcher.
+set(SESSION_FOLDER "${KDE_INSTALL_FULL_DATADIR}/logout-screen-plus/xdg")
 plasma_install_package(shell ${SHELL_PACKAGE_ID} shells shell)
 
 add_subdirectory(src)

@@ -16,11 +16,38 @@ KCM.SimpleKCM {
     readonly property bool inUse: !kcm.settings.usePlasmaScreen
 
     headerPaddingEnabled: false
+    // Why Plasma's own screen shows instead, unless chosen here.
     header: Kirigami.InlineMessage {
+        objectName: "screenMessage"
+        readonly property int reason: kcm.screenStatus.reason
+        readonly property string detail: kcm.screenStatus.detail
         position: Kirigami.InlineMessage.Position.Header
-        type: Kirigami.MessageType.Information
-        visible: kcm.shellOverride.length > 0
-        text: i18nc("@info", "Plasma's own logout screen is shown instead, because Plasma is set to use the desktop shell “%1”.", kcm.shellOverride)
+        type: reason === LSP.ScreenChoice.CheckFailed || reason === LSP.ScreenChoice.NoGreeter ? Kirigami.MessageType.Warning : Kirigami.MessageType.Information
+        visible: text.length > 0
+        text: {
+            switch (reason) {
+            case LSP.ScreenChoice.SessionShell:
+                return i18nc("@info", "Plasma's own logout screen is shown, because this session uses the desktop shell “%1”.", detail);
+            case LSP.ScreenChoice.ShellOverride:
+                return i18nc("@info", "Plasma's own logout screen is shown instead, because Plasma is set to use the desktop shell “%1”.", detail);
+            case LSP.ScreenChoice.PackageMissing:
+            case LSP.ScreenChoice.PackageIncomplete:
+                return i18nc("@info", "Plasma's own logout screen is shown, because Logout Screen Plus's screen is missing. Reinstalling the package should restore it.");
+            case LSP.ScreenChoice.PackageShadowed:
+                return i18nc("@info", "Plasma's own logout screen is shown, because another copy of Logout Screen Plus's screen, in %1, would be used in place of the installed one.", detail);
+            case LSP.ScreenChoice.NoGreeter:
+                return i18nc("@info", "Plasma's own logout screen is shown, because Plasma's logout greeter was not found.");
+            case LSP.ScreenChoice.NoVerdict:
+            case LSP.ScreenChoice.VerdictStale:
+                return i18nc("@info", "Plasma's own logout screen is shown until Logout Screen Plus has been checked against this version of Plasma. That happens when Plasma is updated, or now with “sudo logout-screen-plus-check --record”.");
+            case LSP.ScreenChoice.CheckFailed:
+                return i18nc("@info %1 is the reason", "Plasma's own logout screen is shown, because Logout Screen Plus does not work with this version of Plasma: %1. It is checked again whenever Plasma is updated.", detail);
+            case LSP.ScreenChoice.NotInSession:
+                return i18nc("@info", "Log out and back in to start using Logout Screen Plus.");
+            default:
+                return "";
+            }
+        }
     }
 
     Kirigami.FormLayout {

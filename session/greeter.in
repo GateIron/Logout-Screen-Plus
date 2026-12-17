@@ -3,8 +3,9 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 # D-Bus starts this for org.kde.LogoutPrompt in place of Plasma's logout
-# greeter. It starts that greeter with Logout Screen Plus's screen when the
-# screen is known to work with it, and unchanged otherwise: a screen that
+# greeter. The choice helper says which greeter to start and whether with
+# Logout Screen Plus's screen; anything but a clear yes, the helper failing,
+# hanging or missing included, means Plasma's own screen. A screen that
 # might not load must never cost anyone the logout screen.
 #
 # No set -e: every path has to reach the exec at the end. Its own variables
@@ -12,131 +13,56 @@
 # neither steers a decision nor reaches the greeter altered.
 
 lsp_package='@SHELL_PACKAGE_ID@'
-lsp_installed_package='@INSTALLED_PACKAGE@'
-lsp_version='@PROJECT_VERSION@'
-lsp_verdict='@VERDICT_FILE@'
-lsp_plasma_service='@PLASMA_SERVICE_FILE@'
+lsp_choose='@CHOOSE@'
 lsp_greeter_folders='@GREETER_FOLDERS@'
 
-# The greeter Plasma itself starts: its own service file, not whichever one
-# comes first, which is this package's. Only ksmserver-logout-greeter will
-# do, as for the compatibility check; failing that, the greeter where
-# Plasma's builds put it, so that this always ends in a greeter.
-lsp_greeter=$(sed -n 's/^Exec=[[:space:]]*\([^[:space:]]*\).*/\1/p' "$lsp_plasma_service" 2>/dev/null | head -n 1)
+# Ctrl+Alt+Del waits on the helper, so it gets 1 s; one too slow to answer
+# has not said the screen works, which leaves Plasma's. Into a file, not a
+# pipe, so a child it leaves holding its output cannot outlast the limit.
+lsp_choice=
+lsp_status=
+if lsp_output=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/logout-screen-plus.XXXXXX" 2>/dev/null); then
+    timeout -k 1 1 "$lsp_choose" >"$lsp_output" 2>/dev/null
+    lsp_status=$?
+    if [ "$lsp_status" -eq 0 ]; then
+        lsp_choice=$(head -c 4096 "$lsp_output")
+    fi
+    rm -f "$lsp_output"
+fi
+lsp_greeter=$(printf '%s\n' "$lsp_choice" | sed -n 1p)
+lsp_decision=$(printf '%s\n' "$lsp_choice" | sed -n 2p | cut -c 1-200)
+case $lsp_status in
+124 | 137) lsp_failure="$lsp_choose gave no answer within 1 s" ;;
+0) lsp_failure="no greeter from $lsp_choose" ;;
+'') lsp_failure="no temporary file for $lsp_choose's answer" ;;
+*) lsp_failure="$lsp_choose failed (exit $lsp_status)" ;;
+esac
+
+# Without a greeter from the helper, the greeter where Plasma's builds put
+# it, and Plasma's screen: whatever happens, this ends in a greeter.
 case $lsp_greeter in
 */ksmserver-logout-greeter) ;;
 *) lsp_greeter= ;;
 esac
 if [ ! -x "$lsp_greeter" ]; then
+    lsp_decision=$lsp_failure
+    lsp_greeter=
     for lsp_folder in $lsp_greeter_folders; do
         if [ -x "$lsp_folder/ksmserver-logout-greeter" ]; then
             lsp_greeter=$lsp_folder/ksmserver-logout-greeter
             break
         fi
     done
-    echo "logout-screen-plus: no logout greeter in $lsp_plasma_service; starting ${lsp_greeter:-nothing}" >&2
+    if [ -z "$lsp_greeter" ]; then
+        echo "logout-screen-plus: no logout greeter found" >&2
+        exit 127
+    fi
 fi
 
-# Why the screen cannot be used now, or nothing when it can.
-lsp_why_not() {
-    lsp_found=
-    lsp_result=
-    lsp_checked_greeter=
-    lsp_checked_sha256=
-    lsp_checked_version=
-
-    if ! command -v kreadconfig6 >/dev/null; then
-        echo "kreadconfig6 is missing"
-        return
-    fi
-    # As a bool, kreadconfig6 answers with its exit status, by KConfig's
-    # rules: true, 1, yes and on are all true.
-    if kreadconfig6 --file logoutscreenplusrc --group General --key UsePlasmaScreen --default false --type bool; then
-        echo "chosen in the settings"
-        return
-    fi
-
-    # The greeter takes a shell package set for the desktop over
-    # PLASMA_DEFAULT_SHELL, and one already in the session is another
-    # shell's. plasma-workspace !6662 moves ShellPackage to plasmarc.
-    case ${PLASMA_DEFAULT_SHELL:-org.kde.plasma.desktop} in
-    org.kde.plasma.desktop) ;;
-    *)
-        echo "the session uses the shell package $PLASMA_DEFAULT_SHELL"
-        return
-        ;;
-    esac
-    for lsp_file in plasmarc plasmashellrc; do
-        lsp_shell=$(kreadconfig6 --file "$lsp_file" --group Shell --key ShellPackage)
-        if [ -n "$lsp_shell" ]; then
-            echo "Plasma is set to the shell package $lsp_shell ($lsp_file)"
-            return
-        fi
-    done
-
-    # The copy the greeter will load is the first in its search order. It
-    # must be the installed one, which the verdict is about, and complete:
-    # a missing screen leaves the greeter showing nothing, holding its D-Bus
-    # name. The list goes through one variable so that every colon in it
-    # splits it, and is not globbed.
-    lsp_search=${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
-    set -f
-    IFS=:
-    for lsp_dir in $lsp_search; do
-        if [ -d "$lsp_dir/plasma/shells/$lsp_package" ]; then
-            lsp_found=$lsp_dir/plasma/shells/$lsp_package
-            break
-        fi
-    done
-    unset IFS
-    set +f
-    if [ -z "$lsp_found" ]; then
-        echo "the shell package $lsp_package is not installed"
-        return
-    fi
-    if [ "$lsp_found" != "$lsp_installed_package" ]; then
-        echo "$lsp_found would be used instead of the installed $lsp_installed_package"
-        return
-    fi
-    if [ ! -f "$lsp_found/metadata.json" ] || [ ! -f "$lsp_found/contents/logout/Logout.qml" ]; then
-        echo "the shell package $lsp_package is incomplete"
-        return
-    fi
-
-    # The verdict holds only for the greeter build and the version it was
-    # made with.
-    if [ ! -r "$lsp_verdict" ]; then
-        echo "there is no verdict in $lsp_verdict"
-        return
-    fi
-    while IFS='=' read -r lsp_key lsp_value || [ -n "$lsp_key" ]; do
-        case $lsp_key in
-        result) lsp_result=$lsp_value ;;
-        greeter) lsp_checked_greeter=$lsp_value ;;
-        greeter_sha256) lsp_checked_sha256=$lsp_value ;;
-        version) lsp_checked_version=$lsp_value ;;
-        esac
-    done <"$lsp_verdict"
-    if [ "$lsp_result" != pass ]; then
-        echo "the compatibility check failed (see $lsp_verdict)"
-        return
-    fi
-    if [ "$lsp_checked_version" != "$lsp_version" ] || [ "$lsp_checked_greeter" != "$lsp_greeter" ]; then
-        echo "the verdict is for another version or greeter"
-        return
-    fi
-    lsp_sha256=$(sha256sum "$lsp_greeter" 2>/dev/null)
-    if [ -z "$lsp_checked_sha256" ] || [ "${lsp_sha256%% *}" != "$lsp_checked_sha256" ]; then
-        echo "the greeter has changed since it was checked"
-        return
-    fi
-}
-
-lsp_reason=$(lsp_why_not)
-if [ -n "$lsp_reason" ]; then
-    echo "logout-screen-plus: Plasma's own screen: $lsp_reason" >&2
-    exec "$lsp_greeter" "$@"
+if [ "$lsp_decision" = use ]; then
+    PLASMA_DEFAULT_SHELL=$lsp_package
+    export PLASMA_DEFAULT_SHELL
+else
+    echo "logout-screen-plus: Plasma's own screen: ${lsp_decision:-no answer from $lsp_choose}" >&2
 fi
-PLASMA_DEFAULT_SHELL=$lsp_package
-export PLASMA_DEFAULT_SHELL
 exec "$lsp_greeter" "$@"

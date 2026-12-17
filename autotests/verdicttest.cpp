@@ -4,7 +4,6 @@
 #include "verdict.h"
 
 #include <QDir>
-#include <QProcess>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -19,7 +18,8 @@ class VerdictTest : public QObject
 private Q_SLOTS:
     void writesAndReplaces();
     void readableWhateverTheUmask();
-    void readsInPosixSh();
+    void readsBack();
+    void readsWhatItCan();
     void hashesTheGreeter();
     void discardsTheOldVerdict();
 };
@@ -52,7 +52,7 @@ void VerdictTest::writesAndReplaces()
     QFile file(dir + u"/verdict"_s);
     QVERIFY(file.open(QIODevice::ReadOnly));
     QCOMPARE(file.readAll(),
-             "# Written by logout-screen-plus-check; read by the Logout Screen Plus greeter launcher.\n"
+             "# Written by logout-screen-plus-check; read when choosing which logout screen to show.\n"
              "result=pass\n"
              "greeter=/usr/lib/ksmserver-logout-greeter\n"
              "greeter_sha256=" + QByteArray(64, 'a') + "\n"
@@ -60,7 +60,7 @@ void VerdictTest::writesAndReplaces()
              "checked=2026-12-16T20:30:00Z\n");
 }
 
-// The launcher reads it as the person signed in, not as root.
+// The choice of screen reads it as the person signed in, not as root.
 void VerdictTest::readableWhateverTheUmask()
 {
     QTemporaryDir tmp;
@@ -78,31 +78,38 @@ void VerdictTest::readableWhateverTheUmask()
     QCOMPARE(info.st_mode & 07777, mode_t(0644));
 }
 
-// How the greeter launcher reads it: a POSIX sh loop, no sourcing.
-void VerdictTest::readsInPosixSh()
+void VerdictTest::readsBack()
 {
     QTemporaryDir tmp;
     QString error;
-    QVERIFY2(sample(false).write(tmp.path(), &error), qPrintable(error));
+    QVERIFY(!LogoutScreenPlus::Verdict::read(tmp.path()));
 
-    QProcess sh;
-    sh.start(u"/bin/sh"_s,
-             {u"-c"_s,
-              uR"(
-        reasons=0
-        while IFS='=' read -r key value; do
-            case $key in
-            result) result=$value ;;
-            greeter_sha256) sha=$value ;;
-            reason) reasons=$((reasons + 1)) ;;
-            esac
-        done < "$1"
-        printf '%s %s %s\n' "$result" "$sha" "$reasons"
-    )"_s,
-              u"sh"_s,
-              tmp.filePath(u"verdict"_s)});
-    QVERIFY(sh.waitForFinished());
-    QCOMPARE(sh.readAllStandardOutput(), "fail " + QByteArray(64, 'a') + " 2\n");
+    const LogoutScreenPlus::Verdict written = sample(false);
+    QVERIFY2(written.write(tmp.path(), &error), qPrintable(error));
+    const std::optional<LogoutScreenPlus::Verdict> read = LogoutScreenPlus::Verdict::read(tmp.path());
+    QVERIFY(read);
+    QCOMPARE(read->pass, false);
+    QCOMPARE(read->greeter, written.greeter);
+    QCOMPARE(read->greeterSha256, written.greeterSha256);
+    QCOMPARE(read->version, written.version);
+    QCOMPARE(read->checked, written.checked);
+    QCOMPARE(read->reasons, (QStringList{u"the greeter no longer has maysd"_s, u"Logout.qml:3: a problem over two lines"_s}));
+}
+
+// Unknown keys, comments, blank lines and a missing final newline.
+void VerdictTest::readsWhatItCan()
+{
+    QTemporaryDir tmp;
+    QFile file(tmp.filePath(u"verdict"_s));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("# a comment\n\nfuture=key\nresult=pass\ngreeter=/a=b\nversion=0.1.0");
+    file.close();
+
+    const std::optional<LogoutScreenPlus::Verdict> read = LogoutScreenPlus::Verdict::read(tmp.path());
+    QVERIFY(read);
+    QCOMPARE(read->pass, true);
+    QCOMPARE(read->greeter, u"/a=b"_s);
+    QCOMPARE(read->version, u"0.1.0"_s);
 }
 
 void VerdictTest::hashesTheGreeter()

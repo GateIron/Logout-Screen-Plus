@@ -8,8 +8,16 @@ ecm_add_test(shellpackagetest.cpp
 )
 target_compile_definitions(shellpackagetest PRIVATE SHELL_PACKAGE_ID="${SHELL_PACKAGE_ID}")
 
+ecm_add_tests(verdicttest.cpp greetertest.cpp
+    LINK_LIBRARIES Qt::Test LogoutScreenPlusCore
+)
+
 ecm_add_tests(settingstest.cpp shelloverridetest.cpp
     LINK_LIBRARIES Qt::Test LogoutScreenPlus
+)
+
+ecm_add_test(screenchoicetest.cpp
+    LINK_LIBRARIES Qt::Test LogoutScreenPlus LogoutScreenPlusCore
 )
 
 ecm_add_test(systemactionstest.cpp
@@ -17,7 +25,7 @@ ecm_add_test(systemactionstest.cpp
 )
 
 ecm_add_test(kcmtest.cpp
-    LINK_LIBRARIES Qt::Test Qt::Quick KF6::CoreAddons KF6::KCMUtilsCore KF6::KCMUtilsQuick LogoutScreenPlus
+    LINK_LIBRARIES Qt::Test Qt::Quick KF6::CoreAddons KF6::KCMUtilsCore KF6::KCMUtilsQuick LogoutScreenPlus LogoutScreenPlusCore
 )
 target_compile_definitions(kcmtest PRIVATE KCM_PLUGIN="$<TARGET_FILE:kcm_logoutscreenplus>")
 add_dependencies(kcmtest kcm_logoutscreenplus LogoutScreenPlusplugin)

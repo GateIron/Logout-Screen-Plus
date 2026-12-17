@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "enums.h"
+#include "screenstatus.h"
 #include "settings.h"
+#include "testmachine.h"
 
 #include <KCModuleData>
 #include <KConfig>
@@ -15,6 +17,7 @@
 #include <QFile>
 #include <QQmlEngine>
 #include <QQuickItem>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -30,7 +33,8 @@ private Q_SLOTS:
     void init();
     void cleanup();
     void pageLoads();
-    void reportsShellOverride();
+    void explainsPlasmasScreen_data();
+    void explainsPlasmasScreen();
     void showsSavedLayout();
     void showsSavedDefaultAction();
     void offersOnlyShownActionsAsDefault();
@@ -116,16 +120,104 @@ void KcmTest::pageLoads()
     QVERIFY(kcm);
     QVERIFY(kcm->mainUi());
     QCOMPARE(kcm->errorString(), QString());
-    QCOMPARE(kcm->property("shellOverride").toString(), QString());
 }
 
-void KcmTest::reportsShellOverride()
+enum class Change {
+    None,
+    ChosenInSettings,
+    SessionShell,
+    ShellOverride,
+    PackageMissing,
+    PackageShadowed,
+    NoGreeter,
+    NoVerdict,
+    CheckFailed,
+    StaleVerdict,
+    NotInSession,
+};
+
+void KcmTest::explainsPlasmasScreen_data()
 {
-    writeConfig(m_configDir.path(), u"plasmashellrc"_s, "[Shell]\nShellPackage=org.kde.plasma.mobileshell\n");
+    QTest::addColumn<Change>("change");
+    QTest::addColumn<QString>("message"); // part of it; empty: no message
+
+    QTest::newRow("in use") << Change::None << QString();
+    QTest::newRow("chosen here, which the page shows already") << Change::ChosenInSettings << QString();
+    QTest::newRow("a session on another shell") << Change::SessionShell << u"this session uses the desktop shell “org.kde.plasma.mobileshell”"_s;
+    QTest::newRow("a shell override") << Change::ShellOverride << u"Plasma is set to use the desktop shell “org.kde.plasma.mobileshell”"_s;
+    QTest::newRow("the package missing") << Change::PackageMissing << u"screen is missing"_s;
+    QTest::newRow("another copy first") << Change::PackageShadowed << u"another copy"_s;
+    QTest::newRow("no greeter") << Change::NoGreeter << u"logout greeter was not found"_s;
+    QTest::newRow("no verdict") << Change::NoVerdict << u"until Logout Screen Plus has been checked"_s;
+    QTest::newRow("the check failed") << Change::CheckFailed << u"does not work with this version of Plasma: the greeter no longer has maysd"_s;
+    QTest::newRow("a stale verdict") << Change::StaleVerdict << u"until Logout Screen Plus has been checked"_s;
+    QTest::newRow("a session started before") << Change::NotInSession << u"Log out and back in"_s;
+}
+
+void KcmTest::explainsPlasmasScreen()
+{
+    QFETCH(Change, change);
+    QFETCH(QString, message);
+
+    TestMachine machine;
+    // The page's own settings stay where this test keeps them.
+    qputenv("XDG_CONFIG_DIRS", QFile::encodeName(m_machineDir.path()));
+    qputenv("XDG_CONFIG_HOME", QFile::encodeName(m_configDir.path()));
+    const QByteArray dataDirs = qgetenv("XDG_DATA_DIRS");
+    const auto restore = qScopeGuard([dataDirs] {
+        qunsetenv("PLASMA_DEFAULT_SHELL");
+        qputenv("XDG_DATA_DIRS", dataDirs);
+    });
+
+    switch (change) {
+    case Change::None:
+        break;
+    case Change::ChosenInSettings:
+        writeConfig(m_configDir.path(), u"logoutscreenplusrc"_s, "[General]\nUsePlasmaScreen=true\n");
+        break;
+    case Change::SessionShell:
+        qputenv("PLASMA_DEFAULT_SHELL", "org.kde.plasma.mobileshell");
+        break;
+    case Change::ShellOverride:
+        writeConfig(m_configDir.path(), u"plasmashellrc"_s, "[Shell]\nShellPackage=org.kde.plasma.mobileshell\n");
+        break;
+    case Change::PackageMissing:
+        QVERIFY(QDir(machine.paths.installedPackage).removeRecursively());
+        break;
+    case Change::PackageShadowed:
+        machine.write(u"home/plasma/shells/com.gateiron.logoutscreenplus/metadata.json"_s, TestMachine::metadata.toByteArray());
+        break;
+    case Change::NoGreeter:
+        QVERIFY(QFile::remove(machine.greeter));
+        break;
+    case Change::NoVerdict:
+        QVERIFY(QFile::remove(machine.paths.verdictDir + u"/verdict"_s));
+        break;
+    case Change::CheckFailed:
+        machine.writeVerdict(false);
+        break;
+    case Change::StaleVerdict:
+        machine.writeVerdict(true, {}, QByteArray(64, '0'));
+        break;
+    case Change::NotInSession:
+        qputenv("XDG_DATA_DIRS", QFile::encodeName(machine.path(u"share"_s)));
+        break;
+    }
 
     const auto kcm = createKcm();
     QVERIFY(kcm);
-    QCOMPARE(kcm->property("shellOverride").toString(), u"org.kde.plasma.mobileshell"_s);
+    auto *status = kcm->findChild<LogoutScreenPlus::ScreenStatus *>();
+    QVERIFY(status);
+    status->refresh(machine.paths);
+
+    const QObject *header = findByName(kcm.get(), u"screenMessage"_s);
+    QVERIFY(header);
+    if (message.isEmpty()) {
+        QVERIFY(!header->property("visible").toBool());
+    } else {
+        QVERIFY(header->property("visible").toBool());
+        QVERIFY2(header->property("text").toString().contains(message), qPrintable(header->property("text").toString()));
+    }
 }
 
 void KcmTest::showsSavedLayout()

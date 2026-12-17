@@ -1,0 +1,23 @@
+// SPDX-FileCopyrightText: 2026 GateIron, LLC
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#pragma once
+
+#include "paths.h"
+
+namespace LogoutScreenPlus
+{
+inline Paths installedPaths()
+{
+    using namespace Qt::StringLiterals;
+    return {
+        .plasmaService = u"@PLASMA_SERVICE_FILE@"_s,
+        .greeterFolders = u"@GREETER_FOLDERS@"_s.split(u' ', Qt::SkipEmptyParts),
+        .verdictDir = u"@VERDICT_DIR@"_s,
+        .packageId = u"@SHELL_PACKAGE_ID@"_s,
+        .installedPackage = u"@INSTALLED_PACKAGE@"_s,
+        .sessionFolder = u"@SESSION_FOLDER@"_s,
+        .version = u"@PROJECT_VERSION@"_s,
+    };
+}
+}

@@ -2,15 +2,22 @@
 # SPDX-FileCopyrightText: 2026 GateIron, LLC
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# The launcher, starting a stub greeter: Plasma's own screen in every case
-# where the screen is not known to work or not wanted, the screen otherwise.
+# The launcher with the choice helper, starting a stub greeter: Plasma's
+# own screen in every case where the screen is not known to work or not
+# wanted, or the helper cannot say; the screen otherwise.
 set -eu
 dir=$1
 package=$2
 version=$3
 
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+# Cases move the stub greeter and the helper aside; they go back before the
+# folder goes.
+restore() {
+    if [ -e "$work/stub" ]; then mv "$work/stub" "$stub"; fi
+    if [ -e "$work/choose" ]; then mv -f "$work/choose" "$dir/choose"; fi
+}
+trap 'restore; rm -rf "$work"' EXIT
 
 # Stands for Plasma's greeter throughout. It is in the last of the test
 # copy's greeter folders, so the launcher also finds it without a service
@@ -34,7 +41,7 @@ write_verdict() {
 # installed, a passing verdict, no settings, nothing in the session.
 setup() {
     rm -rf "${dir:?}/share" "${dir:?}/folder1" "${work:?}/home" "${work:?}/config" "${work:?}/xdg"
-    [ -x "$stub" ] || mv "$work/stub" "$stub"
+    restore
     printf '[D-BUS Service]\nName=org.kde.LogoutPrompt\nExec=%s\n' "$stub" >"$dir/org.kde.LogoutPrompt.service"
     screen=$dir/share/plasma/shells/$package
     mkdir -p "$screen/contents/logout" "$work/home" "$work/config" "$work/xdg"
@@ -175,6 +182,89 @@ session="package=org.example.other version=9 reason=none"
 expect "the session's own variables of the same names" "$package"
 if ! grep -qx 'package=org.example.other' "$dir/env" || ! grep -qx 'version=9' "$dir/env"; then
     echo "FAIL: the greeter got the session's variables changed"
+    failures=$((failures + 1))
+fi
+
+setup
+mv "$dir/choose" "$work/choose"
+expect "no choice helper: the greeter from its folders, Plasma's screen" unset
+
+setup
+mv "$dir/choose" "$work/choose"
+printf '#!/bin/sh\nprintf "%%s\\nuse\\n" /usr/bin/false\n' >"$dir/choose"
+chmod +x "$dir/choose"
+expect "a helper naming another program: Plasma's screen" unset
+
+setup
+mv "$dir/choose" "$work/choose"
+printf '#!/bin/sh\nexit 3\n' >"$dir/choose"
+chmod +x "$dir/choose"
+expect "a helper that fails: Plasma's screen" unset
+
+# A helper that answers "use" for the stub greeter, then does $1.
+fake_helper() {
+    mv "$dir/choose" "$work/choose"
+    printf '#!/bin/sh\nprintf "%%s\\nuse\\n" %s\n%s\n' "$stub" "$1" >"$dir/choose"
+    chmod +x "$dir/choose"
+}
+
+# name, expected: as expect, and within the launcher's limit on the helper
+# (1 s, then 1 more to kill it).
+expect_bounded() {
+    start=$(date +%s)
+    expect "$1" "$2"
+    if [ $(($(date +%s) - start)) -gt 3 ]; then
+        echo "FAIL: $1: took $(($(date +%s) - start)) s"
+        failures=$((failures + 1))
+    fi
+}
+
+setup
+fake_helper 'exec sleep 30'
+expect_bounded "a helper that hangs: Plasma's screen" unset
+if ! grep -q 'no answer within 1 s' "$work/err"; then
+    echo "FAIL: a helper that hangs: not logged as such: $(cat "$work/err")"
+    failures=$((failures + 1))
+fi
+
+setup
+# Its answer stands: the launcher reads a file, so the child cannot hold it up.
+fake_helper "sleep 30 & echo \$! >$work/child"
+expect_bounded "a helper that answers and leaves a child holding its output" "$package"
+kill "$(cat "$work/child")"
+
+setup
+fake_helper 'kill -SEGV $$'
+expect "a helper that answers, then crashes" unset
+
+setup
+fake_helper 'exit 3'
+expect "a helper that answers, then fails" unset
+
+setup
+fake_helper "printf '%0500d\\n' 0"
+expect "a helper with a long last line" "$package"
+
+setup
+mv "$dir/choose" "$work/choose"
+printf '#!/bin/sh\nprintf "%%s\\n%%0500d\\n" %s 0\n' "$stub" >"$dir/choose"
+chmod +x "$dir/choose"
+expect "a helper with a long reason: logged cut short" unset
+if [ "$(sed -n 's/.*own screen: //p' "$work/err" | tr -d '\n' | wc -c)" -gt 200 ]; then
+    echo "FAIL: a long reason logged whole"
+    failures=$((failures + 1))
+fi
+
+setup
+mv "$dir/choose" "$work/choose"
+mv "$stub" "$work/stub"
+rm -f "$dir/ran"
+status=0
+env -i PATH="$PATH" HOME="$work/home" sh "$dir/greeter" 2>"$work/err" || status=$?
+if [ "$status" -eq 127 ] && [ ! -e "$dir/ran" ] && grep -q 'no logout greeter found' "$work/err"; then
+    echo "PASS: no greeter anywhere: reported, exit 127"
+else
+    echo "FAIL: no greeter anywhere: exit $status; $(cat "$work/err")"
     failures=$((failures + 1))
 fi
 

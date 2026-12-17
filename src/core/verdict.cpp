@@ -21,7 +21,7 @@ static QByteArray line(QByteArrayView key, const QString &value)
 
 QByteArray Verdict::serialize() const
 {
-    QByteArray text = "# Written by logout-screen-plus-check; read by the Logout Screen Plus greeter launcher.\n";
+    QByteArray text = "# Written by logout-screen-plus-check; read when choosing which logout screen to show.\n";
     text += line("result", pass ? u"pass"_s : u"fail"_s);
     text += line("greeter", greeter);
     text += line("greeter_sha256", QString::fromLatin1(greeterSha256));
@@ -31,6 +31,39 @@ QByteArray Verdict::serialize() const
         text += line("reason", reason);
     }
     return text;
+}
+
+std::optional<Verdict> Verdict::read(const QString &dir)
+{
+    QFile file(QDir(dir).filePath(u"verdict"_s));
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return std::nullopt;
+    }
+    Verdict verdict;
+    while (!file.atEnd()) {
+        const QString text = QString::fromUtf8(file.readLine());
+        const QString line = text.endsWith(u'\n') ? text.chopped(1) : text;
+        const qsizetype equals = line.indexOf(u'=');
+        if (line.startsWith(u'#') || equals < 1) {
+            continue;
+        }
+        const QStringView key = QStringView(line).left(equals);
+        const QString value = line.mid(equals + 1);
+        if (key == u"result") {
+            verdict.pass = value == u"pass";
+        } else if (key == u"greeter") {
+            verdict.greeter = value;
+        } else if (key == u"greeter_sha256") {
+            verdict.greeterSha256 = value.toLatin1();
+        } else if (key == u"version") {
+            verdict.version = value;
+        } else if (key == u"checked") {
+            verdict.checked = QDateTime::fromString(value, Qt::ISODate);
+        } else if (key == u"reason") {
+            verdict.reasons << value;
+        }
+    }
+    return verdict;
 }
 
 bool Verdict::discard(const QString &dir, QString *error)

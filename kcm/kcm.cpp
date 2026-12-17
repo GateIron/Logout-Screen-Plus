@@ -3,8 +3,8 @@
 
 #include "kcm.h"
 
+#include "installedpaths.h"
 #include "kcmdata.h"
-#include "shelloverride.h"
 
 #include <KPluginFactory>
 
@@ -15,9 +15,10 @@ namespace LogoutScreenPlus
 Kcm::Kcm(QObject *parent, const KPluginMetaData &metaData)
     : KQuickManagedConfigModule(parent, metaData)
     , m_settings(new Settings(this))
-    , m_shellOverride(LogoutScreenPlus::shellOverride())
+    , m_screenStatus(new ScreenStatus(this))
 {
     setButtons(Apply | Default);
+    m_screenStatus->refresh(installedPaths());
 }
 
 Settings *Kcm::settings() const
@@ -30,9 +31,15 @@ uint Kcm::countdownMaximum() const
     return m_settings->countdownItem()->maxValue().toUInt();
 }
 
-QString Kcm::shellOverride() const
+ScreenStatus *Kcm::screenStatus() const
 {
-    return m_shellOverride;
+    return m_screenStatus;
+}
+
+void Kcm::save()
+{
+    KQuickManagedConfigModule::save();
+    m_screenStatus->refresh(installedPaths());
 }
 }
 

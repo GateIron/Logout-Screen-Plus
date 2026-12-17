@@ -17,7 +17,7 @@ target_include_directories(logoutscreenplusgreeter PUBLIC ${CMAKE_CURRENT_SOURCE
 target_include_directories(logoutscreenplusgreeter PRIVATE $<TARGET_PROPERTY:PW::KWorkspace,INTERFACE_INCLUDE_DIRECTORIES>)
 target_link_libraries(logoutscreenplusgreeter PUBLIC Qt::Qml)
 
-add_library(logoutscreenpluscheck STATIC namescan.cpp screenload.cpp verdict.cpp)
+add_library(logoutscreenpluscheck STATIC namescan.cpp screenload.cpp)
 ecm_qt_declare_logging_category(logoutscreenpluscheck
     HEADER checkdebug.h
     IDENTIFIER LSP_CHECK
@@ -27,21 +27,15 @@ ecm_qt_declare_logging_category(logoutscreenpluscheck
 )
 ecm_qt_install_logging_categories(EXPORT LOGOUTSCREENPLUS FILE logout-screen-plus.categories DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR})
 target_link_libraries(logoutscreenpluscheck
-    PUBLIC logoutscreenplusgreeter Qt::Quick
+    PUBLIC logoutscreenplusgreeter LogoutScreenPlusCore Qt::Quick
     PRIVATE KF6::Package KF6::I18nQml Plasma::PlasmaQuick
 )
 
 add_executable(logout-screen-plus-check main.cpp)
-target_link_libraries(logout-screen-plus-check PRIVATE logoutscreenpluscheck)
+target_link_libraries(logout-screen-plus-check PRIVATE logoutscreenpluscheck LogoutScreenPlusInstalledPaths)
 # The screen's enums as a header alone: the root process stays free of the
 # screen's library and what it brings in, and nobody need be able to read it.
 target_include_directories(logout-screen-plus-check PRIVATE $<TARGET_PROPERTY:LogoutScreenPlus,INTERFACE_INCLUDE_DIRECTORIES>)
-target_compile_definitions(logout-screen-plus-check PRIVATE
-    LSP_VERSION="${PROJECT_VERSION}"
-    SHELL_PACKAGE_ID="${SHELL_PACKAGE_ID}"
-    VERDICT_DIR="${VERDICT_DIR}"
-    DBUS_SERVICE_DIR="${PLASMA_DBUS_SERVICE_DIR}"
-)
 install(TARGETS logout-screen-plus-check ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 
 # The folder the check records its verdict in, owned by the package.

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "checkdebug.h"
+#include "greeter.h"
+#include "installedpaths.h"
 #include "layouts.h"
 #include "namescan.h"
 #include "screenload.h"
@@ -38,25 +40,6 @@ namespace
 constexpr rlim_t loadAddressSpace = rlim_t(4) << 30;
 // The child's exit code when it could not become the unprivileged user.
 constexpr int dropFailed = 125;
-
-// The greeter Plasma itself starts, from its own D-Bus service file: the
-// greeter's folder is a build choice of the distribution.
-QString plasmaGreeter()
-{
-    QFile service(QStringLiteral(DBUS_SERVICE_DIR "/org.kde.LogoutPrompt.service"));
-    if (!service.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        return {};
-    }
-    while (!service.atEnd()) {
-        const QString line = QString::fromUtf8(service.readLine()).trimmed();
-        if (line.startsWith(u"Exec="_s)) {
-            const QString program = line.mid(5).section(u' ', 0, 0, QString::SectionSkipEmpty);
-            // Not some override of the service that starts it another way
-            return QFileInfo(program).fileName() == u"ksmserver-logout-greeter"_s ? program : QString();
-        }
-    }
-    return {};
-}
 
 /*
     Loads the screen in a child process run as nobody, with a home of its own
@@ -168,7 +151,7 @@ int main(int argc, char *argv[])
         app = std::make_unique<QCoreApplication>(argc, argv);
     }
     app->setApplicationName(u"logout-screen-plus-check"_s);
-    app->setApplicationVersion(QStringLiteral(LSP_VERSION));
+    app->setApplicationVersion(LogoutScreenPlus::installedPaths().version);
 
     QCommandLineParser parser;
     parser.setApplicationDescription(u"Checks that Logout Screen Plus still works with the installed Plasma logout greeter."_s);
@@ -178,9 +161,9 @@ int main(int argc, char *argv[])
     const QCommandLineOption packageOption(u"package"_s,
                                            u"The shell package whose logout screen to load: an id or a folder."_s,
                                            u"package"_s,
-                                           QStringLiteral(SHELL_PACKAGE_ID));
+                                           LogoutScreenPlus::installedPaths().packageId);
     const QCommandLineOption recordOption(u"record"_s, u"Record the verdict for the greeter launcher, and exit 0 once it is recorded."_s);
-    const QCommandLineOption verdictDirOption(u"verdict-dir"_s, u"Where to record the verdict."_s, u"folder"_s, QStringLiteral(VERDICT_DIR));
+    const QCommandLineOption verdictDirOption(u"verdict-dir"_s, u"Where to record the verdict."_s, u"folder"_s, LogoutScreenPlus::installedPaths().verdictDir);
     const QCommandLineOption scanOnlyOption(u"scan-only"_s, u"Only look for the names in the greeter."_s);
     const QCommandLineOption loadOnlyOption(u"load-only"_s, u"Only load the screen, in this process."_s);
     parser.addOptions({greeterOption, packageOption, recordOption, verdictDirOption, scanOnlyOption, loadOnlyOption});
@@ -215,7 +198,7 @@ int main(int argc, char *argv[])
     }
 
     LogoutScreenPlus::Verdict verdict;
-    verdict.greeter = parser.isSet(greeterOption) ? parser.value(greeterOption) : plasmaGreeter();
+    verdict.greeter = parser.isSet(greeterOption) ? parser.value(greeterOption) : LogoutScreenPlus::plasmaGreeter(LogoutScreenPlus::installedPaths());
     verdict.version = app->applicationVersion();
     verdict.checked = QDateTime::currentDateTimeUtc();
     if (verdict.greeter.isEmpty()) {

@@ -6,4 +6,4 @@
 # D-Bus service file, since every application in the session gets this path.
 # 99- so it comes after systemd's 99-environment.conf (/etc/environment),
 # whose XDG_DATA_DIRS= would otherwise replace this.
-XDG_DATA_DIRS=@XDG_FOLDER@:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
+XDG_DATA_DIRS=@SESSION_FOLDER@:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}

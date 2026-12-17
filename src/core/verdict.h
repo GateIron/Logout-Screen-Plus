@@ -7,10 +7,12 @@
 #include <QString>
 #include <QStringList>
 
+#include <optional>
+
 /*
-    The check's verdict, kept in <dir>/verdict for the greeter launcher, a
-    POSIX sh script. A '#' comment line, then one key=value per line, values
-    on one line, so it reads with `while IFS='=' read -r key value`:
+    The check's verdict, kept in <dir>/verdict: written by the compatibility
+    check, read by the choice of screen. A '#' comment line, then one
+    key=value per line, values on one line:
 
         result=pass             pass or fail
         greeter=/usr/lib/...    the greeter binary checked
@@ -35,6 +37,10 @@ struct Verdict {
     // sees the old verdict or the new one, never part of either. The file is
     // 0644 and the folder 0755, whatever the umask.
     bool write(const QString &dir, QString *error) const;
+
+    // The verdict in <dir>, or none if there is none or it cannot be read.
+    // Keys it does not know are skipped.
+    static std::optional<Verdict> read(const QString &dir);
 
     // Removes <dir>/verdict, if there is one, before a new check: a check
     // that never gets to write() then leaves no verdict, not an old pass.

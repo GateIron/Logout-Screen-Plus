@@ -4,9 +4,10 @@
 #
 # Builds the package from this checkout's last commit as an unprivileged
 # user, as makepkg requires, and checks it: it installs, its hooks record a
-# verdict the launcher can read, namcap finds nothing beyond namcap-accepted,
-# it holds exactly the files in expected-files, and removing it leaves
-# nothing behind. Run as root in a clean Arch container with the build
+# verdict the launcher can read, its helper chooses the screen for an
+# ordinary account, namcap finds nothing beyond namcap-accepted, it holds
+# exactly the files in expected-files, and removing it leaves nothing
+# behind. Run as root in a clean Arch container with the build
 # dependencies installed.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -46,6 +47,15 @@ case " $folders " in
     exit 1
     ;;
 esac
+# The installed helper says yes for an ordinary account, in the
+# XDG_DATA_DIRS environment.d gives a session.
+data_dirs=$(runuser -u builder -- env -i HOME=/home/builder /usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator | sed -n 's/^XDG_DATA_DIRS=//p')
+choice=$(runuser -u builder -- env -i HOME=/home/builder XDG_DATA_DIRS="$data_dirs" /usr/lib/logout-screen-plus/choose)
+if [ "$choice" != "$(printf '%s\nuse' "$greeter")" ]; then
+    echo "the helper, with XDG_DATA_DIRS=$data_dirs, answered:"
+    echo "$choice"
+    exit 1
+fi
 
 # Installed, so namcap finds the package's own library.
 findings=$(namcap "$work/PKGBUILD" "$package" | grep -vxF -f "$here/namcap-accepted" || true)
