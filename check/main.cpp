@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "checkdebug.h"
+#include "layouts.h"
 #include "namescan.h"
 #include "screenload.h"
 #include "verdict.h"
@@ -187,7 +188,7 @@ int main(int argc, char *argv[])
 
     if (parser.isSet(loadOnlyOption)) {
         qCDebug(LSP_CHECK) << "loading as uid" << getuid();
-        const QStringList problems = LogoutScreenPlus::ScreenLoad::check(package);
+        const QStringList problems = LogoutScreenPlus::ScreenLoad::check(package, LogoutScreenPlus::ScreenLoad::everyLayout());
         for (const QString &problem : problems) {
             out << problem << '\n';
         }
@@ -211,7 +212,7 @@ int main(int argc, char *argv[])
         }
     }
     if (!parser.isSet(scanOnlyOption)) {
-        verdict.reasons << (geteuid() == 0 ? loadAsNobody(package) : LogoutScreenPlus::ScreenLoad::check(package));
+        verdict.reasons << (geteuid() == 0 ? loadAsNobody(package) : LogoutScreenPlus::ScreenLoad::check(package, LogoutScreenPlus::ScreenLoad::everyLayout()));
     }
     verdict.pass = verdict.reasons.isEmpty();
 

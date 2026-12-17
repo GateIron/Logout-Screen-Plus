@@ -8,6 +8,11 @@ find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Test)
 ecm_add_tests(namescantest.cpp screenloadtest.cpp verdicttest.cpp
     LINK_LIBRARIES Qt::Test logoutscreenpluscheck
 )
+ecm_add_test(layoutstest.cpp
+    LINK_LIBRARIES Qt::Test LogoutScreenPlus
+)
+target_include_directories(layoutstest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
+
 # Loading QML needs a platform; the tool sets it itself, the tests here.
 set_tests_properties(screenloadtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 

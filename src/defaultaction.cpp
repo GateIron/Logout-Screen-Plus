@@ -7,27 +7,42 @@
 
 namespace LogoutScreenPlus
 {
+static bool shown(const Settings &settings, DefaultAction::Type action)
+{
+    switch (action) {
+    case DefaultAction::LockOrSwitchUser:
+        return settings.showLockOrSwitchUser();
+    case DefaultAction::LogOut:
+        return settings.showLogOut();
+    case DefaultAction::Sleep:
+        return settings.showSleep();
+    case DefaultAction::Hibernate:
+        return settings.showHibernate();
+    case DefaultAction::Restart:
+        return settings.showRestart();
+    case DefaultAction::ShutDown:
+        return settings.showShutDown();
+    }
+    return false;
+}
+
 DefaultAction::Type effectiveDefaultAction(const Settings &settings)
 {
     const DefaultAction::Type saved = settings.defaultAction();
-    const bool shown = [&] {
-        switch (saved) {
-        case DefaultAction::LockOrSwitchUser:
-            return settings.showLockOrSwitchUser();
-        case DefaultAction::LogOut:
-            return settings.showLogOut();
-        case DefaultAction::Sleep:
-            return settings.showSleep();
-        case DefaultAction::Hibernate:
-            return settings.showHibernate();
-        case DefaultAction::Restart:
-            return settings.showRestart();
-        case DefaultAction::ShutDown:
-            return settings.showShutDown();
+    if (shown(settings, saved)) {
+        return saved;
+    }
+    for (const DefaultAction::Type action : {DefaultAction::LockOrSwitchUser,
+                                             DefaultAction::LogOut,
+                                             DefaultAction::Sleep,
+                                             DefaultAction::Hibernate,
+                                             DefaultAction::Restart,
+                                             DefaultAction::ShutDown}) {
+        if (shown(settings, action)) {
+            return action;
         }
-        return false;
-    }();
-    return shown ? saved : DefaultAction::LockOrSwitchUser;
+    }
+    return saved;
 }
 
 Settings *EffectiveDefaultAction::settings() const

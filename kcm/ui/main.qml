@@ -98,24 +98,32 @@ KCM.SimpleKCM {
         }
 
         SettingComboBox {
-            objectName: "defaultActionComboBox"
-            Kirigami.FormData.label: i18nc("@label:listbox", "Ctrl+Alt+Del selects:")
-            settingName: "defaultAction"
-            model: [
+            id: defaultActionComboBox
+
+            readonly property var allActions: [
                 { value: LSP.DefaultAction.LockOrSwitchUser, text: i18nc("@item:inlistbox", "Lock or Switch User"), shown: kcm.settings.showLockOrSwitchUser },
                 { value: LSP.DefaultAction.LogOut, text: i18nc("@item:inlistbox", "Log Out"), shown: kcm.settings.showLogOut },
                 { value: LSP.DefaultAction.Sleep, text: i18nc("@item:inlistbox", "Sleep"), shown: kcm.settings.showSleep },
                 { value: LSP.DefaultAction.Hibernate, text: i18nc("@item:inlistbox", "Hibernate"), shown: kcm.settings.showHibernate },
                 { value: LSP.DefaultAction.Restart, text: i18nc("@item:inlistbox", "Restart"), shown: kcm.settings.showRestart },
                 { value: LSP.DefaultAction.ShutDown, text: i18nc("@item:inlistbox", "Shut Down"), shown: kcm.settings.showShutDown }
-            ].filter(action => action.shown || action.value === kcm.settings.defaultAction)
+            ]
+
+            function textOf(value: int): string {
+                return allActions.find(action => action.value === value)?.text ?? "";
+            }
+
+            objectName: "defaultActionComboBox"
+            Kirigami.FormData.label: i18nc("@label:listbox", "Ctrl+Alt+Del selects:")
+            settingName: "defaultAction"
+            model: allActions.filter(action => action.shown || action.value === kcm.settings.defaultAction)
         }
 
         QQC2.Label {
             objectName: "defaultActionHint"
             Layout.maximumWidth: Kirigami.Units.gridUnit * 20
             visible: root.inUse && effectiveDefaultAction.value !== kcm.settings.defaultAction
-            text: i18nc("@info", "That action is hidden, so the screen selects Lock or Switch User.")
+            text: i18nc("@info %1 is an action such as Log Out", "That action is hidden, so Ctrl+Alt+Del selects %1 instead, or the first action this computer offers.", defaultActionComboBox.textOf(effectiveDefaultAction.value))
             wrapMode: Text.Wrap
             font: Kirigami.Theme.smallFont
 

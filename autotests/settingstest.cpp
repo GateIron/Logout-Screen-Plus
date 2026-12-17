@@ -23,7 +23,7 @@ private Q_SLOTS:
     void personalValueOverridesMachineDefault();
     void lockedKeyCannotBeChanged();
     void lockedGroupCannotBeChanged();
-    void hiddenDefaultActionFallsBackToLock();
+    void hiddenDefaultActionFallsBack();
     void effectiveDefaultActionFollowsSettings();
 
 private:
@@ -126,7 +126,7 @@ void SettingsTest::lockedGroupCannotBeChanged()
     QCOMPARE(settings.showChangePassword(), true);
 }
 
-void SettingsTest::hiddenDefaultActionFallsBackToLock()
+void SettingsTest::hiddenDefaultActionFallsBack()
 {
     writePersonal("[General]\nDefaultAction=ShutDown\n");
     Settings settings;
@@ -134,6 +134,15 @@ void SettingsTest::hiddenDefaultActionFallsBackToLock()
 
     settings.setShowShutDown(false);
     QCOMPARE(LogoutScreenPlus::effectiveDefaultAction(settings), LogoutScreenPlus::DefaultAction::LockOrSwitchUser);
+
+    settings.setShowLockOrSwitchUser(false);
+    settings.setShowLogOut(false);
+    QCOMPARE(LogoutScreenPlus::effectiveDefaultAction(settings), LogoutScreenPlus::DefaultAction::Sleep);
+
+    settings.setShowSleep(false);
+    settings.setShowHibernate(false);
+    settings.setShowRestart(false);
+    QCOMPARE(LogoutScreenPlus::effectiveDefaultAction(settings), LogoutScreenPlus::DefaultAction::ShutDown);
 }
 
 void SettingsTest::effectiveDefaultActionFollowsSettings()

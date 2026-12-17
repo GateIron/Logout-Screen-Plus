@@ -43,9 +43,9 @@ jobs:
       - name: Install dependencies
         run: >-
           pacman -Syu --noconfirm --needed
-          cmake dbus extra-cmake-modules gcc git kcmutils kconfig kcoreaddons kio
-          kirigami kpackage kservice libplasma ninja plasma-desktop qt6-base
-          qt6-declarative reuse
+          breeze-icons cmake dbus extra-cmake-modules gcc git kcmutils kconfig kcoreaddons
+          kio kirigami kpackage kservice libplasma ninja noto-fonts plasma-desktop
+          plasma-integration qqc2-desktop-style qt6-base qt6-declarative reuse
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,8 +64,21 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
+      - name: Keep the renders
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: renders
+          path: build/autotests/screen/renders
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # The module's files are linted as a module, the rest one by one;
+      # .qmllint.ini makes any warning fail both.
       - name: qmllint
-        run: git ls-files -z '*.qml' | xargs -0 -r /usr/lib/qt6/bin/qmllint -W 0 -I build/bin
+        run: |
+          cmake --build build --target all_qmllint
+          git ls-files -z '*.qml' ':!:src/**' | xargs -0 -r /usr/lib/qt6/bin/qmllint -I build/bin
 
       - name: REUSE
         run: reuse lint

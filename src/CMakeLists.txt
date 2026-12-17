@@ -34,6 +34,24 @@ target_link_libraries(LogoutScreenPlus
     PRIVATE Qt::DBus KF6::CoreAddons KF6::KIOGui KF6::Service
 )
 
+set_source_files_properties(ControlsOwner.qml Translation.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+ecm_target_qml_sources(LogoutScreenPlus SOURCES
+    ActionButton.qml
+    ActionModel.qml
+    CachyOSInspired.qml
+    Controls.qml
+    ControlsOwner.qml
+    FocusFrame.qml
+    Messages.qml
+    Platform.qml
+    PowerRow.qml
+    PowerTile.qml
+    SideBySide.qml
+    Translation.qml
+    UserName.qml
+    WindowsInspired.qml
+)
+
 ecm_finalize_qml_module(LogoutScreenPlus DESTINATION ${KDE_INSTALL_QMLDIR})
 
 install(TARGETS LogoutScreenPlus ${KDE_INSTALL_TARGETS_DEFAULT_ARGS} LIBRARY NAMELINK_SKIP)

@@ -22,3 +22,5 @@ ecm_add_test(kcmtest.cpp
 target_compile_definitions(kcmtest PRIVATE KCM_PLUGIN="$<TARGET_FILE:kcm_logoutscreenplus>")
 add_dependencies(kcmtest kcm_logoutscreenplus LogoutScreenPlusplugin)
 set_tests_properties(kcmtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QML_IMPORT_PATH=${QT_QML_OUTPUT_DIRECTORY}")
+
+add_subdirectory(screen)

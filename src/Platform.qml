@@ -1,0 +1,49 @@
+// SPDX-FileCopyrightText: 2026 GateIron, LLC
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+import QtQuick
+import org.kde.coreaddons as KCoreAddons
+import org.kde.plasma.private.sessions as Sessions
+
+// What the screen needs from the machine beyond what the greeter gives it.
+// The screen's tests give the screen a stand-in with the same members.
+QtObject {
+    id: platform
+
+    readonly property bool canLock: session.canLock
+    readonly property bool canSwitchUser: session.canSwitchUser
+    readonly property int otherUsers: sessions.count
+    readonly property string userName: user.fullName || user.loginName
+    readonly property url userFace: user.faceIconUrl
+    readonly property bool canRestartToFirmware: system.canRestartToFirmware
+    readonly property bool canChangePassword: system.canChangePassword
+    readonly property bool canOpenSystemMonitor: system.canOpenSystemMonitor
+
+    signal readyToRestart
+    signal launched
+    signal failed(string message)
+
+    function restartToFirmware(): void {
+        system.restartToFirmware();
+    }
+
+    function changePassword(): void {
+        system.changePassword();
+    }
+
+    function openSystemMonitor(): void {
+        system.openSystemMonitor();
+    }
+
+    readonly property Sessions.SessionManagement session: Sessions.SessionManagement {}
+    readonly property Sessions.SessionsModel sessions: Sessions.SessionsModel {
+        includeUnusedSessions: false
+        includeOwnSession: false
+    }
+    readonly property KCoreAddons.KUser user: KCoreAddons.KUser {}
+    readonly property SystemActions system: SystemActions {
+        onReadyToRestart: platform.readyToRestart()
+        onLaunched: platform.launched()
+        onFailed: message => platform.failed(message)
+    }
+}

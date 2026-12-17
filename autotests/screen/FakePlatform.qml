@@ -1,0 +1,35 @@
+// SPDX-FileCopyrightText: 2026 GateIron, LLC
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+import QtQuick
+
+// Stands in for the module's Platform: a machine that offers everything,
+// with nothing behind it, that records what the screen asked of it.
+QtObject {
+    property bool canLock: true
+    property bool canSwitchUser: true
+    property int otherUsers: 0
+    property string userName: "Jordan Lee"
+    property url userFace
+    property bool canRestartToFirmware: true
+    property bool canChangePassword: true
+    property bool canOpenSystemMonitor: true
+
+    property list<string> calls
+
+    signal readyToRestart
+    signal launched
+    signal failed(string message)
+
+    function restartToFirmware(): void {
+        calls.push("restartToFirmware");
+    }
+
+    function changePassword(): void {
+        calls.push("changePassword");
+    }
+
+    function openSystemMonitor(): void {
+        calls.push("openSystemMonitor");
+    }
+}

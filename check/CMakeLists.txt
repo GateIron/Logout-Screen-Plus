@@ -33,6 +33,9 @@ target_link_libraries(logoutscreenpluscheck
 
 add_executable(logout-screen-plus-check main.cpp)
 target_link_libraries(logout-screen-plus-check PRIVATE logoutscreenpluscheck)
+# The screen's enums as a header alone: the root process stays free of the
+# screen's library and what it brings in, and nobody need be able to read it.
+target_include_directories(logout-screen-plus-check PRIVATE $<TARGET_PROPERTY:LogoutScreenPlus,INTERFACE_INCLUDE_DIRECTORIES>)
 target_compile_definitions(logout-screen-plus-check PRIVATE
     LSP_VERSION="${PROJECT_VERSION}"
     SHELL_PACKAGE_ID="${SHELL_PACKAGE_ID}"

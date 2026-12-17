@@ -12,6 +12,12 @@ set(KF6_MIN_VERSION "6.30.0")
 
 include(FeatureSummary)
 
+# ecm_finalize_qml_module() installs a module's qmltypes, a byproduct of
+# Qt's type registration that CMake 4.5's install_prep/ targets cannot
+# prepare with the Makefile generators, and each install says so. Nothing
+# here uses those targets; leave them out until ECM names the producer.
+set(CMAKE_SKIP_INSTALL_PREP_TARGETS ON)
+
 find_package(ECM ${KF6_MIN_VERSION} REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 
@@ -29,8 +35,10 @@ find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Core DBus Qml Quic
 find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS Config CoreAddons KCMUtils KIO Package Service)
 find_package(Plasma ${PROJECT_DEP_VERSION} REQUIRED)
 
+ecm_find_qmlmodule(org.kde.coreaddons REQUIRED)
 ecm_find_qmlmodule(org.kde.kcmutils REQUIRED)
 ecm_find_qmlmodule(org.kde.kirigami REQUIRED)
+ecm_find_qmlmodule(org.kde.plasma.private.sessions REQUIRED)
 
 ecm_set_disabled_deprecation_versions(
     QT ${QT_MIN_VERSION}

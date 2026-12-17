@@ -182,6 +182,11 @@ void KcmTest::keepsHiddenSavedDefaultListed()
     QCOMPARE(comboBox->property("count").toInt(), 6);
     QCOMPARE(comboBox->property("currentValue").toInt(), int(LogoutScreenPlus::DefaultAction::ShutDown));
     QCOMPARE(hint->property("visible").toBool(), true);
+    QVERIFY(hint->property("text").toString().contains(u"Lock or Switch User"_s));
+
+    settings(kcm.get())->setShowLockOrSwitchUser(false);
+    QVERIFY(hint->property("text").toString().contains(u"Log Out"_s));
+    settings(kcm.get())->setShowLockOrSwitchUser(true);
 
     settings(kcm.get())->setDefaultAction(LogoutScreenPlus::DefaultAction::Restart);
     QCOMPARE(comboBox->property("count").toInt(), 5);
