@@ -31,4 +31,10 @@ target_compile_definitions(kcmtest PRIVATE KCM_PLUGIN="$<TARGET_FILE:kcm_logouts
 add_dependencies(kcmtest kcm_logoutscreenplus LogoutScreenPlusplugin)
 set_tests_properties(kcmtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QML_IMPORT_PATH=${QT_QML_OUTPUT_DIRECTORY}")
 
+# Against the catalogs of the Plasma installed here, from Plasma's prefix,
+# not this project's.
+add_test(NAME plasmastringstest COMMAND python3 -I ${CMAKE_CURRENT_SOURCE_DIR}/plasmastringstest.py /usr/share/locale
+    ${PROJECT_SOURCE_DIR}/src ${PROJECT_SOURCE_DIR}/shell --settings ${PROJECT_SOURCE_DIR}/kcm
+)
+
 add_subdirectory(screen)

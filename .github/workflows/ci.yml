@@ -40,6 +40,13 @@ jobs:
             /etc/pacman.conf
           test "$(pacman-conf --repo-list | paste -sd ' ')" = "kde-unstable core-testing core extra-testing extra"
 
+      # The image leaves out translations; plasmastringstest reads Plasma's catalog
+      - name: Keep Plasma's catalog
+        run: |
+          line='NoExtract = !usr/share/locale/*/LC_MESSAGES/plasma_shell_org.kde.plasma.desktop.mo'
+          sed -i "\|^NoExtract *= *usr/share/locale/\*|a $line" /etc/pacman.conf
+          grep -qxF "$line" /etc/pacman.conf
+
       - name: Install dependencies
         run: >-
           pacman -Syu --noconfirm --needed
