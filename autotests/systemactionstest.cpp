@@ -22,7 +22,7 @@
 using namespace Qt::StringLiterals;
 using LogoutScreenPlus::SystemActions;
 
-// Stands in for logind's manager on a private bus, for the two calls
+// Stands in for logind's manager on a private bus, for the calls
 // SystemActions makes.
 class Login1 : public QObject, protected QDBusContext
 {
@@ -67,6 +67,42 @@ public Q_SLOTS:
     }
 };
 
+// What a switch of user asked for, in the order it asked.
+static QStringList switchCalls;
+
+// Stands in for the screen locker.
+class ScreenSaver : public QObject, protected QDBusContext
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.freedesktop.ScreenSaver")
+
+public:
+    bool refuse = false;
+
+public Q_SLOTS:
+    void Lock()
+    {
+        if (refuse) {
+            sendErrorReply(QDBusError::AccessDenied, u"refused"_s);
+            return;
+        }
+        switchCalls << u"Lock"_s;
+    }
+};
+
+// Stands in for the display manager's seat.
+class Seat : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.freedesktop.DisplayManager.Seat")
+
+public Q_SLOTS:
+    void SwitchToGreeter()
+    {
+        switchCalls << u"SwitchToGreeter"_s;
+    }
+};
+
 class SystemActionsTest : public QObject
 {
     Q_OBJECT
@@ -88,6 +124,10 @@ private Q_SLOTS:
     void offersUndo();
     void undoesARestartToFirmware();
     void reportsARefusedUndo();
+    void switchesUserWhereADisplayManagerCan();
+    void switchesUser();
+    void switchesUserOnlyOnceLocked();
+    void switchesUserOnlyOnAKnownSeat();
 
 private:
     QTemporaryDir m_dataDir;
@@ -95,6 +135,8 @@ private:
     QTemporaryDir m_busDir;
     QProcess m_bus;
     Login1 m_login1;
+    ScreenSaver m_screenSaver;
+    Seat m_seat;
 };
 
 static void writeDesktopEntry(const QString &path, const QByteArray &exec)
@@ -109,6 +151,35 @@ void SystemActionsTest::initTestCase()
     QVERIFY(m_dataDir.isValid());
     QVERIFY(m_cacheDir.isValid());
     QVERIFY(m_busDir.isValid());
+
+    // A private bus in place of both the system and the session bus, before
+    // anything connects to either: a test must never lock this desktop or
+    // start a program on it. Without service directories, nothing a call
+    // names can be started on it and outlive the test, as a portal or a
+    // secrets daemon would on a bus from dbus-run-session.
+    const QString busConfig = m_busDir.filePath(u"bus.conf"_s);
+    QFile config(busConfig);
+    QVERIFY(config.open(QIODevice::WriteOnly));
+    // The policy is the stock session bus's; one without its eavesdrop rules answered nothing.
+    config.write("<busconfig><type>session</type><listen>unix:dir=" + QFile::encodeName(m_busDir.path())
+                 + "</listen><auth>EXTERNAL</auth><policy context=\"default\"><allow send_destination=\"*\" eavesdrop=\"true\"/>"
+                   "<allow eavesdrop=\"true\"/><allow own=\"*\"/></policy></busconfig>\n");
+    config.close();
+    m_bus.start(u"dbus-daemon"_s, {u"--config-file=%1"_s.arg(busConfig), u"--nofork"_s, u"--print-address"_s});
+    QVERIFY(m_bus.waitForReadyRead(10000));
+    const QByteArray address = m_bus.readLine().trimmed();
+    qputenv("DBUS_SYSTEM_BUS_ADDRESS", address);
+    qputenv("DBUS_SESSION_BUS_ADDRESS", address);
+    qputenv("XDG_SEAT_PATH", "/org/freedesktop/DisplayManager/Seat0");
+
+    QDBusConnection fakes = QDBusConnection::connectToBus(QString::fromUtf8(address), u"fakes"_s);
+    QVERIFY(fakes.isConnected());
+    QVERIFY(fakes.registerObject(u"/org/freedesktop/login1"_s, &m_login1, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties));
+    QVERIFY(fakes.registerService(u"org.freedesktop.login1"_s));
+    QVERIFY(fakes.registerObject(u"/ScreenSaver"_s, &m_screenSaver, QDBusConnection::ExportAllSlots));
+    QVERIFY(fakes.registerService(u"org.freedesktop.ScreenSaver"_s));
+    QVERIFY(fakes.registerObject(u"/org/freedesktop/DisplayManager/Seat0"_s, &m_seat, QDBusConnection::ExportAllSlots));
+    QVERIFY(fakes.registerService(u"org.freedesktop.DisplayManager"_s));
     qputenv("XDG_DATA_HOME", QFile::encodeName(m_dataDir.filePath(u"home"_s)));
     qputenv("XDG_DATA_DIRS", QFile::encodeName(m_dataDir.filePath(u"system"_s)));
     qputenv("XDG_CACHE_HOME", QFile::encodeName(m_cacheDir.path()));
@@ -129,22 +200,11 @@ void SystemActionsTest::initTestCase()
     writeDesktopEntry(applications + u"/kcm_users.desktop"_s, "logout-screen-plus-no-such-program kcm_users");
     writeDesktopEntry(applications + u"/kcm_logoutscreenplus.desktop"_s, "touch " + QFile::encodeName(m_dataDir.filePath(u"settings"_s)));
     KSycoca::self()->ensureCacheValid();
-
-    // A private bus in place of the system bus, before anything connects to it.
-    m_bus.start(u"dbus-daemon"_s, {u"--session"_s, u"--nofork"_s, u"--print-address"_s, u"--address=unix:dir=%1"_s.arg(m_busDir.path())});
-    QVERIFY(m_bus.waitForReadyRead(10000));
-    const QByteArray address = m_bus.readLine().trimmed();
-    qputenv("DBUS_SYSTEM_BUS_ADDRESS", address);
-
-    QDBusConnection login1Bus = QDBusConnection::connectToBus(QString::fromUtf8(address), u"login1"_s);
-    QVERIFY(login1Bus.isConnected());
-    QVERIFY(login1Bus.registerObject(u"/org/freedesktop/login1"_s, &m_login1, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties));
-    QVERIFY(login1Bus.registerService(u"org.freedesktop.login1"_s));
 }
 
 void SystemActionsTest::cleanupTestCase()
 {
-    QDBusConnection::disconnectFromBus(u"login1"_s);
+    QDBusConnection::disconnectFromBus(u"fakes"_s);
     m_bus.terminate();
     m_bus.waitForFinished();
 }
@@ -163,6 +223,8 @@ void SystemActionsTest::init()
     m_login1.sets.clear();
     m_login1.firmwareFlag = false;
     m_login1.bootLoaderEntry.clear();
+    m_screenSaver.refuse = false;
+    switchCalls.clear();
 }
 
 void SystemActionsTest::offersOnlyWhatIsInstalled()
@@ -324,6 +386,52 @@ void SystemActionsTest::reportsARefusedUndo()
     actions.undoRestartToFirmware();
     QVERIFY(failed.wait());
     QCOMPARE(undone.count(), 0);
+}
+
+void SystemActionsTest::switchesUserWhereADisplayManagerCan()
+{
+    QVERIFY(SystemActions().canSwitchUser());
+    const QByteArray seat = qgetenv("XDG_SEAT_PATH");
+    qunsetenv("XDG_SEAT_PATH");
+    const auto restore = qScopeGuard([&seat] {
+        qputenv("XDG_SEAT_PATH", seat);
+    });
+    QVERIFY(!SystemActions().canSwitchUser());
+}
+
+void SystemActionsTest::switchesUser()
+{
+    SystemActions actions;
+    QSignalSpy switched(&actions, &SystemActions::switchedToGreeter);
+    actions.switchUser();
+    QVERIFY(switched.wait());
+    QCOMPARE(switchCalls, (QStringList{u"Lock"_s, u"SwitchToGreeter"_s}));
+}
+
+void SystemActionsTest::switchesUserOnlyOnceLocked()
+{
+    m_screenSaver.refuse = true;
+    SystemActions actions;
+    QSignalSpy switched(&actions, &SystemActions::switchedToGreeter);
+    QSignalSpy failed(&actions, &SystemActions::failed);
+    actions.switchUser();
+    QVERIFY(failed.wait());
+    QVERIFY(switchCalls.isEmpty());
+    QCOMPARE(switched.count(), 0);
+}
+
+void SystemActionsTest::switchesUserOnlyOnAKnownSeat()
+{
+    const QByteArray seat = qgetenv("XDG_SEAT_PATH");
+    qunsetenv("XDG_SEAT_PATH");
+    const auto restore = qScopeGuard([&seat] {
+        qputenv("XDG_SEAT_PATH", seat);
+    });
+    SystemActions actions;
+    QSignalSpy failed(&actions, &SystemActions::failed);
+    actions.switchUser();
+    QCOMPARE(failed.count(), 1);
+    QVERIFY(switchCalls.isEmpty());
 }
 
 QTEST_GUILESS_MAIN(SystemActionsTest)

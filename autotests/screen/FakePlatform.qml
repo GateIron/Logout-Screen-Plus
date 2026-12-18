@@ -21,11 +21,16 @@ QtObject {
 
     signal readyToRestart
     signal restartToFirmwareUndone
+    signal switchedToGreeter
     signal launched
     signal failed(string message)
 
     function restartToFirmware(): void {
         calls.push("restartToFirmware");
+    }
+
+    function switchUser(): void {
+        calls.push("switchUser");
     }
 
     function undoRestartToFirmware(): void {

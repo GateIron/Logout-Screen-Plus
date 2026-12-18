@@ -100,6 +100,11 @@ static bool installed(const QString &desktopName)
     return service && !QStandardPaths::findExecutable(KShell::splitArgs(service->exec()).value(0)).isEmpty();
 }
 
+bool SystemActions::canSwitchUser() const
+{
+    return !qEnvironmentVariableIsEmpty("XDG_SEAT_PATH");
+}
+
 bool SystemActions::canChangePassword() const
 {
     return installed(changePasswordService);
@@ -149,6 +154,43 @@ void SystemActions::setRebootToFirmwareSetup(bool enable)
         } else {
             Q_EMIT restartToFirmwareUndone();
         }
+    });
+}
+
+// The two calls Plasma's SessionManagement::switchUser() makes, in its order,
+// made here because it reports nothing of how they went. The greeter could
+// then only close at once, and the request for the login screen, sent once
+// the lock has answered, would go with its process. Here it stays until both
+// have answered, and a refusal is shown.
+void SystemActions::switchUser()
+{
+    const QString seat = qEnvironmentVariable("XDG_SEAT_PATH");
+    if (seat.isEmpty()) {
+        Q_EMIT failed(u"the display manager did not say which seat this is (XDG_SEAT_PATH)"_s);
+        return;
+    }
+    // The lock asked for first, as Plasma does: the session must not be left
+    // open behind the login screen, to anyone who switches back to it. The
+    // screen locker answers once asked, not once locked.
+    const QDBusMessage lock = QDBusMessage::createMethodCall(u"org.freedesktop.ScreenSaver"_s, u"/ScreenSaver"_s, u"org.freedesktop.ScreenSaver"_s, u"Lock"_s);
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(lock), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, seat](QDBusPendingCallWatcher *watcher) {
+        watcher->deleteLater();
+        if (watcher->isError()) {
+            Q_EMIT failed(watcher->error().message());
+            return;
+        }
+        const QDBusMessage toGreeter =
+            QDBusMessage::createMethodCall(u"org.freedesktop.DisplayManager"_s, seat, u"org.freedesktop.DisplayManager.Seat"_s, u"SwitchToGreeter"_s);
+        auto *switching = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(toGreeter), this);
+        connect(switching, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *switching) {
+            switching->deleteLater();
+            if (switching->isError()) {
+                Q_EMIT failed(switching->error().message());
+            } else {
+                Q_EMIT switchedToGreeter();
+            }
+        });
     });
 }
 

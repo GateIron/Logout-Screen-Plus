@@ -63,7 +63,7 @@ void SettingsTest::defaults()
     const Settings settings;
 
     QCOMPARE(settings.usePlasmaScreen(), false);
-    QCOMPARE(settings.defaultAction(), LogoutScreenPlus::DefaultAction::LockOrSwitchUser);
+    QCOMPARE(settings.defaultAction(), LogoutScreenPlus::DefaultAction::Lock);
     QCOMPARE(settings.layout(), LogoutScreenPlus::Layout::SideBySide);
     QCOMPARE(settings.countdown(), 30u);
     QCOMPARE(settings.showRestartToFirmware(), true);

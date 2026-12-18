@@ -16,14 +16,14 @@ SPDX-License-Identifier: GPL-2.0-or-later
     <entry name="defaultAction" key="DefaultAction" type="Enum">
       <label>Action selected when the screen opens from Ctrl+Alt+Del</label>
       <choices name="LogoutScreenPlus::DefaultAction::Type" prefix="DefaultAction::">
-        <choice name="LockOrSwitchUser"/>
+        <choice name="Lock"/>
         <choice name="LogOut"/>
         <choice name="Sleep"/>
         <choice name="Hibernate"/>
         <choice name="Restart"/>
         <choice name="ShutDown"/>
       </choices>
-      <default>LockOrSwitchUser</default>
+      <default>Lock</default>
     </entry>
     <entry name="layout" key="Layout" type="Enum">
       <label>Layout of the logout screen</label>

@@ -19,6 +19,7 @@ class LOGOUTSCREENPLUS_EXPORT SystemActions : public QObject
     QML_ELEMENT
     Q_PROPERTY(bool canRestartToFirmware READ canRestartToFirmware NOTIFY canRestartToFirmwareChanged)
     Q_PROPERTY(bool canUndoRestartToFirmware READ canUndoRestartToFirmware NOTIFY canUndoRestartToFirmwareChanged)
+    Q_PROPERTY(bool canSwitchUser READ canSwitchUser CONSTANT)
     Q_PROPERTY(bool canChangePassword READ canChangePassword CONSTANT)
     Q_PROPERTY(bool canOpenSystemMonitor READ canOpenSystemMonitor CONSTANT)
     Q_PROPERTY(bool canOpenSettings READ canOpenSettings CONSTANT)
@@ -30,6 +31,10 @@ public:
     // logind's flag is set, and undoing it would make the next restart an
     // ordinary one: not while a boot loader entry also leads to the firmware.
     bool canUndoRestartToFirmware() const;
+    // A display manager that can show its login screen beside this session
+    // says where, as SDDM, LightDM and Plasma Login Manager do; GDM and a
+    // login on a console do not. Plasma's own canSwitchUser does not ask.
+    bool canSwitchUser() const;
     bool canChangePassword() const;
     bool canOpenSystemMonitor() const;
     bool canOpenSettings() const;
@@ -38,6 +43,8 @@ public:
     Q_INVOKABLE void restartToFirmware();
     /// Asks logind for an ordinary next restart after all; restartToFirmwareUndone() or failed() follows.
     Q_INVOKABLE void undoRestartToFirmware();
+    /// Locks the screen, then asks the display manager for its login screen; switchedToGreeter() or failed() follows.
+    Q_INVOKABLE void switchUser();
     /// Opens the Users page of System Settings, where a password is changed; launched() or failed() follows.
     Q_INVOKABLE void changePassword();
     /// Opens System Monitor; launched() or failed() follows.
@@ -50,6 +57,7 @@ Q_SIGNALS:
     void canUndoRestartToFirmwareChanged();
     void readyToRestart();
     void restartToFirmwareUndone();
+    void switchedToGreeter();
     void launched();
     void failed(const QString &message);
 

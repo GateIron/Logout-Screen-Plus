@@ -98,6 +98,9 @@ const QList<Case> cases{
      .canHibernate = false,
      .uefi = false},
     {.label = "Firmware settings next, with other users signed in, 1366x768", .screens = {{1366, 768}}, .firmwareNext = true, .otherUsers = 2},
+    // As much as the screen ever shows, on the shortest common screens.
+    {.label = "Everything at once, 1280x800", .screens = {{1280, 800}}, .updatePending = true, .firmwareNext = true, .otherUsers = 2},
+    {.label = "Everything at once, 1600x900", .screens = {{1600, 900}}, .updatePending = true, .firmwareNext = true, .otherUsers = 2},
 };
 
 // The layouts, as the Layout setting numbers them.

@@ -11,7 +11,7 @@ QtObject {
     id: platform
 
     readonly property bool canLock: session.canLock
-    readonly property bool canSwitchUser: session.canSwitchUser
+    readonly property bool canSwitchUser: session.canSwitchUser && system.canSwitchUser
     readonly property int otherUsers: sessions.count
     readonly property string userName: user.fullName || user.loginName
     readonly property url userFace: user.faceIconUrl
@@ -23,11 +23,16 @@ QtObject {
 
     signal readyToRestart
     signal restartToFirmwareUndone
+    signal switchedToGreeter
     signal launched
     signal failed(string message)
 
     function restartToFirmware(): void {
         system.restartToFirmware();
+    }
+
+    function switchUser(): void {
+        system.switchUser();
     }
 
     function undoRestartToFirmware(): void {
@@ -55,6 +60,7 @@ QtObject {
     readonly property SystemActions system: SystemActions {
         onReadyToRestart: platform.readyToRestart()
         onRestartToFirmwareUndone: platform.restartToFirmwareUndone()
+        onSwitchedToGreeter: platform.switchedToGreeter()
         onLaunched: platform.launched()
         onFailed: message => platform.failed(message)
     }

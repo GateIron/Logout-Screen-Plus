@@ -117,7 +117,7 @@ TestCase {
 
     function test_offersWhatTheMachineOffers(data) {
         open(data.layout);
-        for (const key of ["lock", "logout", "password", "monitor", "sleep", "hibernate", "restart", "shutdown", "firmware", "configure", "cancel"]) {
+        for (const key of ["lock", "switchUser", "logout", "password", "monitor", "sleep", "hibernate", "restart", "shutdown", "firmware", "configure", "cancel"]) {
             verify(offered(key), key);
         }
     }
@@ -125,7 +125,7 @@ TestCase {
     function test_offersNothingTheMachineDoesNot(data) {
         harness.setGreeter(ctrlAltDel, false);
         open(data.layout, { canLock: false, canChangePassword: false, canOpenSystemMonitor: false, canRestartToFirmware: false, canOpenSettings: false });
-        for (const key of ["lock", "logout", "password", "monitor", "sleep", "hibernate", "restart", "shutdown", "firmware", "configure"]) {
+        for (const key of ["lock", "switchUser", "logout", "password", "monitor", "sleep", "hibernate", "restart", "shutdown", "firmware", "configure"]) {
             verify(!offered(key), key);
         }
         verify(offered("cancel"));
@@ -145,9 +145,43 @@ TestCase {
         verify(offered("restart"));
     }
 
-    function test_lockReadsLockWithoutSwitching(data) {
+    function test_noSwitchingWhereNotOffered(data) {
         open(data.layout, { canSwitchUser: false });
         compare(action("lock").text, "Lock");
+        verify(!offered("switchUser"));
+    }
+
+    // Windows' order: Ctrl+Alt+Del, then Down or Tab from Lock, has to switch
+    // user and never log out.
+    function test_switchUserComesNextAfterLock_data() {
+        const rows = [];
+        for (const row of init_data()) {
+            rows.push({ tag: row.tag + ", Down", layout: row.layout, key: Qt.Key_Down });
+            rows.push({ tag: row.tag + ", Tab", layout: row.layout, key: Qt.Key_Tab });
+        }
+        return rows;
+    }
+
+    function test_switchUserComesNextAfterLock(data) {
+        open(data.layout);
+        compare(test.controls.actions.session.map(entry => entry.key), ["lock", "switchUser", "logout"]);
+        verify(action("lock").activeFocus);
+        keyClick(data.key);
+        verify(action("switchUser").activeFocus);
+    }
+
+    function test_switchUserGoesThroughThePlatform(data) {
+        open(data.layout);
+        const cancel = signalSpy("cancelRequested");
+        const lock = signalSpy("lockScreenRequested");
+        const logOut = signalSpy("logoutRequested");
+        mouseClick(action("switchUser"));
+        compare(platform.calls, ["switchUser"]);
+        // The greeter stays until the login screen is up.
+        compare(cancel.count, 0);
+        platform.switchedToGreeter();
+        compare(cancel.count, 1);
+        compare(lock.count + logOut.count, 0);
     }
 
     function test_updatePendingOffersBoth(data) {
@@ -306,7 +340,7 @@ TestCase {
             reached.add(focused.objectName);
             keyClick(Qt.Key_Down);
         }
-        for (const key of ["lock", "logout", "password", "monitor", "sleep", "hibernate", "restart", "shutdown", "firmware", "configure", "cancel"]) {
+        for (const key of ["lock", "switchUser", "logout", "password", "monitor", "sleep", "hibernate", "restart", "shutdown", "firmware", "configure", "cancel"]) {
             verify(reached.has("action-" + key), key);
         }
         reached.clear();

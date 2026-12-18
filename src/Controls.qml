@@ -43,6 +43,9 @@ FocusScope {
         case "lock":
             greeter.lock();
             break;
+        case "switchUser":
+            platform.switchUser();
+            break;
         case "logout":
             greeter.logOut();
             break;
@@ -103,6 +106,11 @@ FocusScope {
             // Undo goes with its notice, and with it the keyboard's place.
             root.restartToFirmwareUndone = true;
             root.preselectedFocusRequested();
+        }
+
+        // The lock and the login screen are asked for and agreed to.
+        function onSwitchedToGreeter(): void {
+            root.greeter.cancel();
         }
 
         function onLaunched(): void {

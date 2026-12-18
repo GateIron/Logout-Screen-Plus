@@ -25,7 +25,7 @@ Item {
     Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
 
     Accessible.role: Accessible.Dialog
-    Accessible.name: i18nd(Translation.domain, "Lock, log out, restart or shut down")
+    Accessible.name: i18nd(Translation.domain, "Lock, switch user, log out, restart or shut down")
 
     // The controls come to this screen, with its greeter and settings, and
     // are made the first time.

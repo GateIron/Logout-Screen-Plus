@@ -8,7 +8,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 A Ctrl+Alt+Del (and other entry points) screen for KDE Plasma 6 that adds consistency and commonly useful options:
 
 1. **One consistent logout screen.** Replaces the logout screen for Ctrl+Alt+Del, Shut Down, Restart and Log Out for a consistent user interface, without getting in the way of the normal behavior of each.
-2. **Lock or Switch User.** Adds "Lock or Switch User" for quick locking of the computer via Ctrl+Alt+Del and pressing "Enter".
+2. **Lock and Switch User.** Adds "Lock" for quick locking of the computer via Ctrl+Alt+Del and pressing "Enter", and "Switch User" right below it, where Windows has it.
 3. **Restart to UEFI.** Allows restarting straight into firmware setup for machines that support it.
 4. **(Optional) Windows comfort features.** From preferences, turn on "Change Password" and "System Monitor", which is similar to "Task Manager".
 5. **Safe install and maintenance.** Self-checks it still works after every Plasma or Qt upgrade. If not, Plasma's default screens will be used until a fix is in place.

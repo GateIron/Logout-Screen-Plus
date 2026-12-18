@@ -107,7 +107,7 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18nc("@label:listbox", "Ctrl+Alt+Del selects:")
             settingName: "defaultAction"
             model: [
-                { value: LSP.DefaultAction.LockOrSwitchUser, text: i18nc("@item:inlistbox", "Lock or Switch User") },
+                { value: LSP.DefaultAction.Lock, text: i18nc("@item:inlistbox", "Lock") },
                 { value: LSP.DefaultAction.LogOut, text: i18nc("@item:inlistbox", "Log Out") },
                 { value: LSP.DefaultAction.Sleep, text: i18nc("@item:inlistbox", "Sleep") },
                 { value: LSP.DefaultAction.Hibernate, text: i18nc("@item:inlistbox", "Hibernate") },

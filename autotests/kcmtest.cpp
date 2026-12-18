@@ -249,7 +249,7 @@ void KcmTest::offersEveryActionAsDefault()
     const QObject *comboBox = findByName(kcm.get(), u"defaultActionComboBox"_s);
     QVERIFY(comboBox);
     QCOMPARE(comboBox->property("count").toInt(), 6);
-    QCOMPARE(comboBox->property("currentValue").toInt(), int(LogoutScreenPlus::DefaultAction::LockOrSwitchUser));
+    QCOMPARE(comboBox->property("currentValue").toInt(), int(LogoutScreenPlus::DefaultAction::Lock));
 }
 
 void KcmTest::disablesLockedSetting()

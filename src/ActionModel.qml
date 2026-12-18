@@ -20,7 +20,12 @@ QtObject {
 
     readonly property var session: [
         offer("lock", platform.canLock,
-              platform.canSwitchUser ? i18nd(Translation.domain, "Lock or Switch User") : i18nd(Translation.domain, "Lock"), "system-lock-screen"),
+              i18nd(Translation.domain, "Lock"), "system-lock-screen"),
+        // Next after Lock, as on Windows' Ctrl+Alt+Del screen: one Down or
+        // Tab from Lock, selected when the screen opens, has to reach this
+        // and not Log Out. Switching locks the session first, so not without Lock.
+        offer("switchUser", platform.canLock && platform.canSwitchUser,
+              i18nd(Translation.domain, "Switch User"), "system-switch-user"),
         offer("logout", greeter.mayLogOut,
               i18nd(Translation.plasmaDomain, "&Log Out"), "system-log-out"),
     ].filter(Boolean)
@@ -73,7 +78,7 @@ QtObject {
 
     // The action selected when the screen opens. From the launcher, the
     // action chosen there; from Ctrl+Alt+Del, the setting. When this computer
-    // does not offer that (no Hibernate, say), Lock or Switch User, else the
+    // does not offer that (no Hibernate, say), Lock, else the
     // first action offered.
     readonly property string preselected: {
         const wanted = request === "choose" ? defaultKeys[settings.defaultAction] : request;
@@ -89,7 +94,7 @@ QtObject {
     readonly property int countdown: request === "choose" ? 0 : settings.countdown
 
     readonly property var defaultKeys: ({
-            [DefaultAction.LockOrSwitchUser]: "lock",
+            [DefaultAction.Lock]: "lock",
             [DefaultAction.LogOut]: "logout",
             [DefaultAction.Sleep]: "sleep",
             [DefaultAction.Hibernate]: "hibernate",

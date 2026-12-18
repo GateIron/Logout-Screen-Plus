@@ -21,7 +21,7 @@ namespace LogoutScreenPlus::ScreenLoad
 inline QList<QByteArray> everyVariant()
 {
     QList<QByteArray> variants;
-    int defaultAction = DefaultAction::LockOrSwitchUser;
+    int defaultAction = DefaultAction::Lock;
     for (const Layout::Type layout : {Layout::WindowsInspired, Layout::SideBySide, Layout::CachyOSInspired}) {
         for (const bool everything : {true, false}) {
             const QByteArray shown = everything ? "true" : "false";

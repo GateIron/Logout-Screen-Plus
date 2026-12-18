@@ -16,7 +16,7 @@ Q_NAMESPACE_EXPORT(LOGOUTSCREENPLUS_EXPORT)
 QML_ELEMENT
 
 enum Type {
-    LockOrSwitchUser,
+    Lock,
     LogOut,
     Sleep,
     Hibernate,
