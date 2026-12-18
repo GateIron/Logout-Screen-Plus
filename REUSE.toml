@@ -13,3 +13,9 @@ path = [
 ]
 SPDX-FileCopyrightText = "2026 GateIron, LLC"
 SPDX-License-Identifier = "GPL-2.0-or-later"
+
+[[annotations]]
+# Renders from screenrender, case "1920x1080 at 100%", scaled to 1280x720.
+path = "screenshots/*.png"
+SPDX-FileCopyrightText = "2026 GateIron, LLC"
+SPDX-License-Identifier = "GPL-2.0-or-later"

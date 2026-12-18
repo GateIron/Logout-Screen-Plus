@@ -3,10 +3,11 @@
 #
 # Maintainer: Jeff Hawkins <18685023+HumanJHawkins@users.noreply.github.com>
 #
-# For CI only: packages this checkout as Arch would, from an archive of its
-# last commit made by check-package.sh, so the CI can check the package
-# (namcap, and every file where it belongs). The AUR's PKGBUILD, which
-# builds a release, is kept with the AUR package.
+# Packages this checkout as Arch would, from an archive of its last
+# commit: check-package.sh makes it for CI, which then checks the package
+# (namcap, and every file where it belongs), and the README's steps make
+# it by hand. The AUR's PKGBUILD, which builds a release, is kept with the
+# AUR package.
 
 pkgname=logout-screen-plus
 pkgver=0
