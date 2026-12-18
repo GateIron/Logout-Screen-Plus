@@ -6,10 +6,11 @@ add_subdirectory(core)
 # Shared, not static: the QML plugin and the KCM must use one copy of the types in one process.
 add_library(LogoutScreenPlus SHARED)
 set_target_properties(LogoutScreenPlus PROPERTIES
-    # Named private: only this package's own plugin and settings page use it.
+    # Named private: only this package's own plugin and settings page use it,
+    # and they come and go with it, so its name carries no release number.
+    # One would make every release change the package's list of files.
     OUTPUT_NAME logoutscreenplusprivate
-    VERSION ${PROJECT_VERSION}
-    SOVERSION ${PROJECT_VERSION_MAJOR}
+    SOVERSION 0
 )
 
 ecm_add_qml_module(LogoutScreenPlus

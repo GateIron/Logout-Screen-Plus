@@ -5,7 +5,6 @@
 /usr/lib/environment.d/
 /usr/lib/environment.d/99-logout-screen-plus.conf
 /usr/lib/liblogoutscreenplusprivate.so.0
-/usr/lib/liblogoutscreenplusprivate.so.0.1.0
 /usr/lib/logout-screen-plus/
 /usr/lib/logout-screen-plus/choose
 /usr/lib/logout-screen-plus/greeter

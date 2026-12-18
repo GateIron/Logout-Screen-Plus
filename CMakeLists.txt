@@ -3,7 +3,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-project(logout-screen-plus VERSION 0.1.0)
+project(logout-screen-plus VERSION 0.8.0)
 
 # Plasma 6.8's own minimums
 set(PROJECT_DEP_VERSION "6.8.0")
