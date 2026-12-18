@@ -19,6 +19,8 @@ ecm_add_qml_module(LogoutScreenPlus
 
 generate_export_header(LogoutScreenPlus BASE_NAME logoutscreenplus)
 kconfig_add_kcfg_files(LogoutScreenPlus settings.kcfgc GENERATE_MOC)
+# The catalog Translation.qml names, for the messages from C++.
+target_compile_definitions(LogoutScreenPlus PRIVATE TRANSLATION_DOMAIN="logoutscreenplus")
 target_sources(LogoutScreenPlus PRIVATE
     controlsowner.cpp
     controlsowner.h
@@ -36,7 +38,7 @@ target_include_directories(LogoutScreenPlus PUBLIC
 )
 target_link_libraries(LogoutScreenPlus
     PUBLIC Qt::Qml KF6::ConfigCore
-    PRIVATE Qt::DBus Qt::Quick KF6::CoreAddons KF6::KIOGui KF6::Service LogoutScreenPlusChoice
+    PRIVATE Qt::DBus Qt::Quick KF6::CoreAddons KF6::I18n KF6::KIOGui KF6::Service LogoutScreenPlusChoice
 )
 
 set_source_files_properties(Translation.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)

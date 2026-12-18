@@ -10,6 +10,8 @@
 #include <QtQmlIntegration/qqmlintegration.h>
 #include <functional>
 
+class KLocalizedString;
+
 namespace LogoutScreenPlus
 {
 // The screen's actions the logout greeter does not run itself.
@@ -59,11 +61,12 @@ Q_SIGNALS:
     void restartToFirmwareUndone();
     void switchedToGreeter();
     void launched();
+    // What could not be done and why, as a sentence for the screen.
     void failed(const QString &message);
 
 private:
     void setRebootToFirmwareSetup(bool enable);
-    void launch(const QString &desktopName);
+    void launch(const QString &desktopName, const KLocalizedString &cannotOpen);
 
     void login1Property(const QString &name, const std::function<void(const QVariant &)> &use);
     // Makes the change, then says so if whether an undo is offered changed.

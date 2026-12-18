@@ -56,7 +56,7 @@ jobs:
         run: >-
           pacman -Syu --noconfirm --needed
           base-devel breeze-icons cmake dbus extra-cmake-modules gcc git kcmutils
-          kconfig kcoreaddons kio kirigami kpackage kservice libplasma namcap ninja
+          kconfig kcoreaddons ki18n kio kirigami kpackage kservice libplasma namcap ninja
           noto-fonts plasma-desktop plasma-integration qqc2-desktop-style qt6-base
           qt6-declarative reuse shellcheck
 

@@ -288,6 +288,9 @@ void SystemActionsTest::reportsAFailedLaunch()
     actions.changePassword();
     QVERIFY(failed.count() == 1 || failed.wait());
     QCOMPARE(launched.count(), 0);
+    // What failed, then why: here, the program the entry names is missing.
+    QCOMPARE(failed.first().first().toString(),
+             u"Could not open the Users page of System Settings: Could not find the program 'logout-screen-plus-no-such-program'"_s);
 }
 
 void SystemActionsTest::offersRestartToFirmware_data()
@@ -332,6 +335,7 @@ void SystemActionsTest::reportsARefusedFirmwareRestart()
     actions.restartToFirmware();
     QVERIFY(failed.wait());
     QCOMPARE(ready.count(), 0);
+    QVERIFY(failed.first().first().toString().startsWith(u"Could not restart to the firmware settings: "_s));
 }
 
 void SystemActionsTest::offersUndo_data()
@@ -386,6 +390,7 @@ void SystemActionsTest::reportsARefusedUndo()
     actions.undoRestartToFirmware();
     QVERIFY(failed.wait());
     QCOMPARE(undone.count(), 0);
+    QVERIFY(failed.first().first().toString().startsWith(u"Could not undo the restart into the firmware settings: "_s));
 }
 
 void SystemActionsTest::switchesUserWhereADisplayManagerCan()
@@ -418,6 +423,7 @@ void SystemActionsTest::switchesUserOnlyOnceLocked()
     QVERIFY(failed.wait());
     QVERIFY(switchCalls.isEmpty());
     QCOMPARE(switched.count(), 0);
+    QVERIFY(failed.first().first().toString().startsWith(u"Could not switch user: "_s));
 }
 
 void SystemActionsTest::switchesUserOnlyOnAKnownSeat()

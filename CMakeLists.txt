@@ -32,7 +32,7 @@ include(ECMQmlModule)
 include(GenerateExportHeader)
 
 find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Core DBus Qml Quick)
-find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS Config CoreAddons KCMUtils KIO Package Service)
+find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS Config CoreAddons I18n KCMUtils KIO Package Service)
 find_package(Plasma ${PROJECT_DEP_VERSION} REQUIRED)
 
 ecm_find_qmlmodule(org.kde.coreaddons REQUIRED)
@@ -72,6 +72,10 @@ add_subdirectory(src)
 add_subdirectory(kcm)
 add_subdirectory(check)
 add_subdirectory(session)
+
+# The catalog of this project's own words; Plasma's, which the screen
+# borrows, Plasma translates. Messages.sh extracts them.
+ki18n_install(po)
 
 if(BUILD_TESTING)
     find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Test)

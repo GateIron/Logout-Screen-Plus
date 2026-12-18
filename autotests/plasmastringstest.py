@@ -4,11 +4,12 @@
 #
 # Each string the screen takes from Plasma's own logout screen, with its
 # context, is still in Plasma's catalog: one renamed or moved there would
-# show in English in every language, and nothing else would notice. In the
-# screen's own folders every call also names its catalog: inside Plasma's
-# greeter a call without one has none of ours.
+# show in English in every language, and nothing else would notice. Every
+# call also names its catalog, ours or Plasma's: inside Plasma's greeter, or
+# System Settings, a call without one has none of ours, and Messages.sh
+# tells the two apart by the name.
 #
-# Usage: plasmastringstest.py LOCALE_DIR SCREEN_FOLDER... [--settings FOLDER...]
+# Usage: plasmastringstest.py LOCALE_DIR FOLDER...
 
 import glob
 import os
@@ -18,8 +19,8 @@ import sys
 
 PLASMA_DOMAIN = "plasma_shell_org.kde.plasma.desktop"
 # The domain arguments that name Plasma's catalog, and ours.
-PLASMA = {"Translation.plasmaDomain", f'"{PLASMA_DOMAIN}"'}
-OURS = {"Translation.domain", '"logoutscreenplus"'}
+PLASMA = {"Translation.plasmaDomain"}
+OURS = {"Translation.domain", "LSP.Translation.domain"}
 # Where the context and the strings are among each call's arguments.
 CALLS = {
     "i18nd": (None, 1, None),
@@ -69,13 +70,12 @@ def line(path, text, offset):
     return f"{path}:{text.count(chr(10), 0, offset) + 1}"
 
 
-def borrowed(path, screen, problems):
+def borrowed(path, problems):
     """(where, context, text, plural) for each string path takes from Plasma."""
     with open(path, encoding="utf-8") as f:
         text = f.read()
-    if screen:
-        for match in DOMAINLESS.finditer(text):
-            problems.append(f"{line(path, text, match.start())}: {match.group(1)}() names no catalog")
+    for match in DOMAINLESS.finditer(text):
+        problems.append(f"{line(path, text, match.start())}: {match.group(1)}() names no catalog")
     # A property holding a domain, such as Messages.qml's domain.
     aliases = dict(re.findall(r'\bproperty\s+string\s+(\w+)\s*:\s*("[^"]*"|[\w.]+)', text))
     for match in CALL.finditer(text):
@@ -108,9 +108,7 @@ def catalog_keys(path):
 
 
 def main():
-    locale_dir, rest = sys.argv[1], sys.argv[2:]
-    split = rest.index("--settings") if "--settings" in rest else len(rest)
-    folders = [(folder, True) for folder in rest[:split]] + [(folder, False) for folder in rest[split + 1 :]]
+    locale_dir, folders = sys.argv[1], sys.argv[2:]
     catalogs = sorted(glob.glob(os.path.join(locale_dir, "*", "LC_MESSAGES", PLASMA_DOMAIN + ".mo")))
     if not catalogs:
         print(f"FAIL: no {PLASMA_DOMAIN}.mo under {locale_dir}")
@@ -120,9 +118,9 @@ def main():
     keys = set().union(*(catalog_keys(c) for c in catalogs))
 
     problems, checked = [], 0
-    for folder, screen in folders:
+    for folder in folders:
         for path in sorted(glob.glob(os.path.join(folder, "**", "*.qml"), recursive=True)):
-            for where, context, msgid, plural in borrowed(path, screen, problems):
+            for where, context, msgid, plural in borrowed(path, problems):
                 key = (context + "\x04" if context else "") + msgid + ("\x00" + plural if plural else "")
                 checked += 1
                 if key not in keys:

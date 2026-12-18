@@ -5,6 +5,7 @@
 
 #include <KAuthorized>
 #include <KIO/ApplicationLauncherJob>
+#include <KLocalizedString>
 #include <KService>
 #include <KShell>
 #include <QDBusConnection>
@@ -143,7 +144,8 @@ void SystemActions::setRebootToFirmwareSetup(bool enable)
         watcher->deleteLater();
         const QDBusPendingReply<> reply = *watcher;
         if (reply.isError()) {
-            Q_EMIT failed(reply.error().message());
+            Q_EMIT failed(enable ? i18n("Could not restart to the firmware settings: %1", reply.error().message())
+                                 : i18n("Could not undo the restart into the firmware settings: %1", reply.error().message()));
             return;
         }
         updateFirmwareState([this, enable] {
@@ -166,7 +168,7 @@ void SystemActions::switchUser()
 {
     const QString seat = qEnvironmentVariable("XDG_SEAT_PATH");
     if (seat.isEmpty()) {
-        Q_EMIT failed(u"the display manager did not say which seat this is (XDG_SEAT_PATH)"_s);
+        Q_EMIT failed(i18n("Could not switch user: the display manager does not offer it"));
         return;
     }
     // The lock asked for first, as Plasma does: the session must not be left
@@ -177,7 +179,7 @@ void SystemActions::switchUser()
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, seat](QDBusPendingCallWatcher *watcher) {
         watcher->deleteLater();
         if (watcher->isError()) {
-            Q_EMIT failed(watcher->error().message());
+            Q_EMIT failed(i18n("Could not switch user: %1", watcher->error().message()));
             return;
         }
         const QDBusMessage toGreeter =
@@ -186,7 +188,7 @@ void SystemActions::switchUser()
         connect(switching, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *switching) {
             switching->deleteLater();
             if (switching->isError()) {
-                Q_EMIT failed(switching->error().message());
+                Q_EMIT failed(i18n("Could not switch user: %1", switching->error().message()));
             } else {
                 Q_EMIT switchedToGreeter();
             }
@@ -194,26 +196,27 @@ void SystemActions::switchUser()
     });
 }
 
+// Each with its own sentence, which a translator can shape around the reason.
 void SystemActions::changePassword()
 {
-    launch(changePasswordService);
+    launch(changePasswordService, ki18nc("%1 is why", "Could not open the Users page of System Settings: %1"));
 }
 
 void SystemActions::openSystemMonitor()
 {
-    launch(systemMonitorService);
+    launch(systemMonitorService, ki18nc("%1 is why", "Could not open System Monitor: %1"));
 }
 
 void SystemActions::openSettings()
 {
-    launch(settingsService);
+    launch(settingsService, ki18nc("%1 is why", "Could not open the settings of Logout Screen Plus: %1"));
 }
 
-void SystemActions::launch(const QString &desktopName)
+void SystemActions::launch(const QString &desktopName, const KLocalizedString &cannotOpen)
 {
     const KService::Ptr service = KService::serviceByDesktopName(desktopName);
     if (!service) {
-        Q_EMIT failed(u"%1 is not installed"_s.arg(desktopName));
+        Q_EMIT failed(cannotOpen.subs(i18nc("why a program could not be opened", "it is not installed")).toString());
         return;
     }
     // The launcher set this so the greeter would load this package, which it
@@ -221,9 +224,9 @@ void SystemActions::launch(const QString &desktopName)
     // started from it would take this package for the desktop's shell.
     qunsetenv("PLASMA_DEFAULT_SHELL");
     auto *job = new KIO::ApplicationLauncherJob(service);
-    connect(job, &KJob::result, this, [this, job] {
+    connect(job, &KJob::result, this, [this, job, cannotOpen] {
         if (job->error()) {
-            Q_EMIT failed(job->errorString());
+            Q_EMIT failed(cannotOpen.subs(job->errorString()).toString());
         } else {
             Q_EMIT launched();
         }

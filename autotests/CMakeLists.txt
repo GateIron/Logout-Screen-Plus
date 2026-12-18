@@ -38,7 +38,7 @@ set_tests_properties(kcmtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;Q
 # Against the catalogs of the Plasma installed here, from Plasma's prefix,
 # not this project's.
 add_test(NAME plasmastringstest COMMAND python3 -I ${CMAKE_CURRENT_SOURCE_DIR}/plasmastringstest.py /usr/share/locale
-    ${PROJECT_SOURCE_DIR}/src ${PROJECT_SOURCE_DIR}/shell --settings ${PROJECT_SOURCE_DIR}/kcm
+    ${PROJECT_SOURCE_DIR}/src ${PROJECT_SOURCE_DIR}/shell ${PROJECT_SOURCE_DIR}/kcm
 )
 
 add_subdirectory(screen)

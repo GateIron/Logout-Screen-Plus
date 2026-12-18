@@ -16,16 +16,17 @@ ColumnLayout {
     property int alignment: Text.AlignLeft
 
     readonly property Greeter greeter: controls.greeter
-    readonly property string domain: Translation.plasmaDomain
+    // Plasma's words, as on Plasma's own screen.
+    readonly property string plasma: Translation.plasmaDomain
     readonly property string countdown: controls.countingDown ? countdownText() : ""
     // Each with the action offered beside it, if any. Not the countdown: a
     // Repeater over an array remakes every row when the array changes, and
     // a button remade each second loses a click that spans the tick.
     readonly property var lines: [
-        line(controls.platform.otherUsers > 0 ? i18ndp(domain, "One other user is currently logged in. If the computer is shut down or restarted, that user may lose work.", "%1 other users are currently logged in. If the computer is shut down or restarted, those users may lose work.", controls.platform.otherUsers) : "", null),
-        line(greeter.firmwareSetupNext && !controls.restartToFirmwareUndone ? (greeter.uefi ? i18nd(domain, "When restarted, the computer will enter UEFI firmware settings.") : i18nd(domain, "When restarted, the computer will enter the firmware setup screen.")) : "", controls.actions.undoFirmware),
-        line(greeter.bootLoaderMenuNext ? i18nd(domain, "When restarted, the computer will enter the boot loader menu.") : "", null),
-        line(greeter.bootLoaderEntryNext !== "" ? i18ndc(domain, "%1 is a boot loader entry", "When restarted, the computer will switch to %1.", greeter.bootLoaderEntryNext) : "", null)
+        line(controls.platform.otherUsers > 0 ? i18ndp(plasma, "One other user is currently logged in. If the computer is shut down or restarted, that user may lose work.", "%1 other users are currently logged in. If the computer is shut down or restarted, those users may lose work.", controls.platform.otherUsers) : "", null),
+        line(greeter.firmwareSetupNext && !controls.restartToFirmwareUndone ? (greeter.uefi ? i18nd(plasma, "When restarted, the computer will enter UEFI firmware settings.") : i18nd(plasma, "When restarted, the computer will enter the firmware setup screen.")) : "", controls.actions.undoFirmware),
+        line(greeter.bootLoaderMenuNext ? i18nd(plasma, "When restarted, the computer will enter the boot loader menu.") : "", null),
+        line(greeter.bootLoaderEntryNext !== "" ? i18ndc(plasma, "%1 is a boot loader entry", "When restarted, the computer will switch to %1.", greeter.bootLoaderEntryNext) : "", null)
     ].filter(line => line.text !== "")
 
     function line(text: string, action: var): var {
@@ -37,11 +38,11 @@ ColumnLayout {
         const update = greeter.updatePending;
         switch (controls.actions.request) {
         case "restart":
-            return update ? i18ndp(domain, "Installing software updates and restarting in 1 second", "Installing software updates and restarting in %1 seconds", seconds) : i18ndp(domain, "Restarting in 1 second", "Restarting in %1 seconds", seconds);
+            return update ? i18ndp(plasma, "Installing software updates and restarting in 1 second", "Installing software updates and restarting in %1 seconds", seconds) : i18ndp(plasma, "Restarting in 1 second", "Restarting in %1 seconds", seconds);
         case "shutdown":
-            return update ? i18ndp(domain, "Installing software updates and shutting down in 1 second", "Installing software updates and shutting down in %1 seconds", seconds) : i18ndp(domain, "Shutting down in 1 second", "Shutting down in %1 seconds", seconds);
+            return update ? i18ndp(plasma, "Installing software updates and shutting down in 1 second", "Installing software updates and shutting down in %1 seconds", seconds) : i18ndp(plasma, "Shutting down in 1 second", "Shutting down in %1 seconds", seconds);
         default:
-            return i18ndp(domain, "Logging out in 1 second", "Logging out in %1 seconds", seconds);
+            return i18ndp(plasma, "Logging out in 1 second", "Logging out in %1 seconds", seconds);
         }
     }
 
@@ -71,7 +72,7 @@ ColumnLayout {
     QQC2.Label {
         objectName: "failure"
         visible: messages.controls.failure !== ""
-        text: i18nd(Translation.domain, "That did not work: %1", messages.controls.failure)
+        text: messages.controls.failure
         color: Kirigami.Theme.negativeTextColor
         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.1
         wrapMode: Text.WordWrap
