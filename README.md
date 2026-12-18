@@ -16,6 +16,18 @@ A Ctrl+Alt+Del (and other entry points) screen for KDE Plasma 6 that adds consis
 
 An independent project, not made or endorsed by KDE.
 
+## Turning it off or removing it
+
+- **For one account:** in System Settings, Session, Logout Screen Plus (or the gear on the screen), untick "Enable". Plasma's own screen is back at the next Ctrl+Alt+Del.
+- **For every account:** an administrator puts this in `/etc/xdg/logoutscreenplusrc`. The `[$i]` locks it, so that nobody can turn it back on:
+
+  ```ini
+  [General]
+  UsePlasmaScreen[$i]=true
+  ```
+
+- **Removing it:** `sudo pacman -R logout-screen-plus`. Ctrl+Alt+Del goes back to Plasma's screen at once. Each account's settings, in `~/.config/logoutscreenplusrc`, stay behind, as pacman leaves files in home folders alone.
+
 ## AI Statement
 
 I use AI where it makes sense, directing it to avoid common AI issues and fixing any that remain.

@@ -6,9 +6,9 @@
 # user, as makepkg requires, and checks it: it installs, its hooks record a
 # verdict the launcher can read, its helper chooses the screen for an
 # ordinary account, namcap finds nothing beyond namcap-accepted, it holds
-# exactly the files in expected-files, and removing it leaves nothing
-# behind. Run as root in a clean Arch container with the build
-# dependencies installed.
+# exactly the files in expected-files, and removing it gives Ctrl+Alt+Del
+# back to Plasma's screen at once and leaves nothing behind. Run as root in
+# a clean Arch container with the build dependencies installed.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
@@ -65,7 +65,80 @@ if [ -n "$findings" ]; then
     exit 1
 fi
 
+# Ctrl+Alt+Del on a session bus already running, as a person's is: this
+# screen while the package is installed, and Plasma's straight after it is
+# removed, with no new session. The bus here is dbus-daemon, which re-reads
+# its service folders when one changes; Arch sessions run dbus-broker, which
+# needs systemd to start services and so cannot run here, and was seen to do
+# the same on a desktop. As in realgreetertest, method calls reach the bus
+# and the greeter only, so the greeter starts nothing else (the desktop
+# portal mounted a FUSE filesystem in the runtime folder).
+runtime=$(runuser -u builder -- mktemp -d)
+printf '%s\n' '<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">' \
+    '<busconfig><type>session</type><listen>unix:tmpdir=/tmp</listen><standard_session_servicedirs/>' \
+    '<policy context="default"><allow own="*"/><allow send_destination="*"/><allow receive_sender="*"/>' \
+    '<deny send_type="method_call"/>' \
+    '<allow send_type="method_call" send_destination="org.freedesktop.DBus"/>' \
+    '<allow send_type="method_call" send_destination="org.kde.LogoutPrompt"/></policy></busconfig>' \
+    >"$runtime/bus.conf"
+# Not --fork, which sends the bus's output, and the greeter's with it, to
+# /dev/null. setpriv, not runuser, so that $! is the bus itself.
+env -i PATH="$PATH" LANG=C.UTF-8 HOME=/home/builder XDG_RUNTIME_DIR="$runtime" \
+    XDG_DATA_DIRS="$data_dirs" QT_QPA_PLATFORM=offscreen \
+    setpriv --reuid=builder --regid=builder --init-groups \
+    dbus-daemon --config-file="$runtime/bus.conf" --nofork --print-address=1 \
+    >"$runtime/address" 2>"$runtime/bus.log" &
+bus_pid=$!
+# Whatever fails from here, no bus or greeter is left running.
+trap 'kill "$bus_pid" 2>/dev/null || true; pkill -KILL -u builder -f ksmserver-logout-greeter || true' EXIT
+tries=0
+until [ -s "$runtime/address" ] || [ "$tries" -ge 100 ]; do
+    tries=$((tries + 1))
+    sleep 0.1
+done
+address=$(head -n 1 "$runtime/address")
+
+# Opens the logout screen on that bus and says whose it was: Plasma's
+# greeter either way, with this screen's shell package set when the
+# launcher started it.
+shown() {
+    runuser -u builder -- dbus-send --bus="$address" --print-reply --reply-timeout=30000 \
+        --dest=org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt.promptAll >/dev/null || return 1
+    pid=$(runuser -u builder -- dbus-send --bus="$address" --print-reply --dest=org.freedesktop.DBus / \
+        org.freedesktop.DBus.GetConnectionUnixProcessID string:org.kde.LogoutPrompt | sed -n 's/.*uint32 //p')
+    [ -n "$pid" ] || return 1
+    exe=$(readlink "/proc/$pid/exe")
+    if [ "$exe" != "$greeter" ]; then
+        echo "$exe"
+    elif tr '\0' '\n' <"/proc/$pid/environ" | grep -qxF PLASMA_DEFAULT_SHELL=com.gateiron.logoutscreenplus; then
+        echo ours
+    else
+        echo plasmas
+    fi
+    kill "$pid"
+    tries=0
+    while kill -0 "$pid" 2>/dev/null; do
+        if [ "$tries" -ge 50 ]; then
+            kill -KILL "$pid"
+        fi
+        tries=$((tries + 1))
+        sleep 0.1
+    done
+}
+before=$(shown) || before=no
+
 pacman -R --noconfirm logout-screen-plus
+# Given a moment to notice, should it need one.
+tries=0
+until after=$(shown) || [ "$tries" -ge 10 ]; do
+    tries=$((tries + 1))
+    sleep 0.5
+done
+if [ "$before" != ours ] || [ "$after" != plasmas ]; then
+    echo "Ctrl+Alt+Del showed: installed, ${before} (expected ours); removed, ${after:-no screen} (expected plasmas). The bus said:"
+    cat "$runtime/bus.log"
+    exit 1
+fi
 test ! -e /var/lib/logout-screen-plus
 test ! -e /usr/lib/logout-screen-plus
 
