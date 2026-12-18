@@ -9,6 +9,15 @@ set_target_properties(LogoutScreenPlusCore PROPERTIES POSITION_INDEPENDENT_CODE 
 target_include_directories(LogoutScreenPlusCore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(LogoutScreenPlusCore PUBLIC Qt::Core)
 
+# Which screen the greeter shows, for the launcher's helper, which runs
+# under a one-second timeout: on its own, it needs neither Qt Quick nor
+# KIO, as it would through the screen's library.
+add_library(LogoutScreenPlusChoice STATIC screenchoice.cpp screenchoice.h shelloverride.cpp shelloverride.h)
+set_target_properties(LogoutScreenPlusChoice PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_link_libraries(LogoutScreenPlusChoice PUBLIC LogoutScreenPlusCore PRIVATE KF6::ConfigCore KF6::Package)
+# The screen's module registers its reasons for QML, which needs their metatypes.
+qt_extract_metatypes(LogoutScreenPlusChoice)
+
 # The installed paths, for the programs that use them; tests configure
 # their own copy.
 configure_file(installedpaths.h.in installed/installedpaths.h @ONLY)

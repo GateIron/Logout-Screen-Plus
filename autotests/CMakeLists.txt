@@ -12,12 +12,16 @@ ecm_add_tests(verdicttest.cpp greetertest.cpp
     LINK_LIBRARIES Qt::Test LogoutScreenPlusCore
 )
 
-ecm_add_tests(settingstest.cpp shelloverridetest.cpp
-    LINK_LIBRARIES Qt::Test LogoutScreenPlus
+ecm_add_test(settingstest.cpp
+    LINK_LIBRARIES Qt::Test LogoutScreenPlus LogoutScreenPlusChoice
 )
 
 ecm_add_test(screenchoicetest.cpp
-    LINK_LIBRARIES Qt::Test LogoutScreenPlus LogoutScreenPlusCore
+    LINK_LIBRARIES Qt::Test LogoutScreenPlus LogoutScreenPlusChoice
+)
+
+ecm_add_test(shelloverridetest.cpp
+    LINK_LIBRARIES Qt::Test KF6::ConfigCore LogoutScreenPlusChoice
 )
 
 ecm_add_test(systemactionstest.cpp

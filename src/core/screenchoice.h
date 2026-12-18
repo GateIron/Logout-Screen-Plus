@@ -3,11 +3,9 @@
 
 #pragma once
 
-#include "logoutscreenplus_export.h"
 #include "paths.h"
 
 #include <QObject>
-#include <QtQmlIntegration/qqmlintegration.h>
 
 /*
     Whether the logout greeter shows this screen or Plasma's own, decided
@@ -16,10 +14,10 @@
 */
 namespace LogoutScreenPlus
 {
+// QML has it as ScreenChoice from the screen's module, by screenchoiceforeign.h.
 namespace ScreenChoice
 {
-Q_NAMESPACE_EXPORT(LOGOUTSCREENPLUS_EXPORT)
-QML_ELEMENT
+Q_NAMESPACE
 
 // In the order they are tested.
 enum Reason {
@@ -39,6 +37,14 @@ enum Reason {
 Q_ENUM_NS(Reason)
 }
 
+// Where the settings page keeps "Use Logout Screen Plus" off, as
+// logoutscreenplus.kcfg names it: the choice reads it without the
+// settings' generated class, which comes with the screen's library.
+// settingstest holds the two to the same key.
+inline constexpr QLatin1StringView settingsFile{"logoutscreenplusrc"};
+inline constexpr QLatin1StringView usePlasmaScreenGroup{"General"};
+inline constexpr QLatin1StringView usePlasmaScreenKey{"UsePlasmaScreen"};
+
 struct Choice {
     ScreenChoice::Reason reason = ScreenChoice::InUse;
     QString detail; // the shell, the copy found, or the check's first reason
@@ -46,12 +52,12 @@ struct Choice {
 };
 
 // Everything but NotInSession, which a running launcher has settled.
-LOGOUTSCREENPLUS_EXPORT Choice chooseScreen(const Paths &paths);
+Choice chooseScreen(const Paths &paths);
 
 // Whether this process's session would start the greeter through this
 // package's launcher: environment.d put its folder in XDG_DATA_DIRS.
-LOGOUTSCREENPLUS_EXPORT bool startsInThisSession(const Paths &paths);
+bool startsInThisSession(const Paths &paths);
 
 // A choice in a line of English, for the journal.
-LOGOUTSCREENPLUS_EXPORT QString describe(const Choice &choice);
+QString describe(const Choice &choice);
 }

@@ -4,12 +4,13 @@
 #include "screenchoice.h"
 
 #include "greeter.h"
-#include "settings.h"
 #include "shelloverride.h"
 #include "verdict.h"
 
+#include <KConfigGroup>
 #include <KPackage/Package>
 #include <KPackage/PackageLoader>
+#include <KSharedConfig>
 
 #include <QFileInfo>
 
@@ -28,7 +29,7 @@ Choice chooseScreen(const Paths &paths)
         return choice;
     };
 
-    if (const Settings settings; settings.usePlasmaScreen()) {
+    if (KSharedConfig::openConfig(settingsFile)->group(usePlasmaScreenGroup).readEntry(usePlasmaScreenKey, false)) {
         return off(ChosenInSettings);
     }
     const QString sessionShell = qEnvironmentVariable("PLASMA_DEFAULT_SHELL");

@@ -22,12 +22,9 @@ target_sources(LogoutScreenPlus PRIVATE
     controlsowner.cpp
     controlsowner.h
     enums.h
-    screenchoice.cpp
-    screenchoice.h
+    screenchoiceforeign.h
     screenstatus.cpp
     screenstatus.h
-    shelloverride.cpp
-    shelloverride.h
     systemactions.cpp
     systemactions.h
 )
@@ -38,7 +35,7 @@ target_include_directories(LogoutScreenPlus PUBLIC
 )
 target_link_libraries(LogoutScreenPlus
     PUBLIC Qt::Qml KF6::ConfigCore
-    PRIVATE Qt::DBus Qt::Quick KF6::CoreAddons KF6::KIOGui KF6::Package KF6::Service LogoutScreenPlusCore
+    PRIVATE Qt::DBus Qt::Quick KF6::CoreAddons KF6::KIOGui KF6::Service LogoutScreenPlusChoice
 )
 
 set_source_files_properties(Translation.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)

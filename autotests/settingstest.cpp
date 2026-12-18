@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "settings.h"
+#include "screenchoice.h"
 
 #include <QFile>
 #include <QTemporaryDir>
@@ -18,6 +19,7 @@ private Q_SLOTS:
     void initTestCase();
     void init();
     void defaults();
+    void choiceReadsTheSameKey();
     void personalValueOverridesMachineDefault();
     void lockedKeyCannotBeChanged();
     void lockedGroupCannotBeChanged();
@@ -69,6 +71,18 @@ void SettingsTest::defaults()
     QCOMPARE(settings.showRestartToFirmware(), true);
     QCOMPARE(settings.showChangePassword(), false);
     QCOMPARE(settings.showSystemMonitor(), false);
+}
+
+// The screen's choice reads "Use Logout Screen Plus" off by itself.
+void SettingsTest::choiceReadsTheSameKey()
+{
+    Settings settings;
+    const KConfigSkeletonItem *item = settings.findItem(u"usePlasmaScreen"_s);
+    QVERIFY(item);
+    QCOMPARE(settings.config()->name(), LogoutScreenPlus::settingsFile);
+    QCOMPARE(item->group(), LogoutScreenPlus::usePlasmaScreenGroup);
+    QCOMPARE(item->key(), LogoutScreenPlus::usePlasmaScreenKey);
+    QCOMPARE(item->getDefault(), QVariant(false));
 }
 
 void SettingsTest::personalValueOverridesMachineDefault()
