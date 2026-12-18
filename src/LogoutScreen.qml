@@ -27,24 +27,26 @@ Item {
     Accessible.role: Accessible.Dialog
     Accessible.name: i18nd(Translation.domain, "Lock, log out, restart or shut down")
 
-    // The controls come to this screen, or are made here when there are none
-    // yet or the screen that had them has gone (a monitor unplugged).
+    // The controls come to this screen, with its greeter and settings, and
+    // are made the first time.
     function takeControls(): void {
-        if (!ControlsOwner.controls) {
-            ControlsOwner.controls = controlsComponent.createObject(root, {
-                platform: root.platform ?? platformComponent.createObject(root)
-            }) as Controls;
-        } else if (ControlsOwner.controls.parent !== root) {
-            ControlsOwner.controls.parent = root;
-        }
-        ControlsOwner.controls.forceActiveFocus();
+        ControlsOwner.show(root, {
+            greeter: root.greeter,
+            settings: root.settings,
+            layout: root.layout,
+            platform: root.platform
+        });
     }
 
     Component.onCompleted: {
+        ControlsOwner.join(root);
         if (!ControlsOwner.controls) {
             takeControls();
         }
     }
+    // While this screen's greeter is still there: the controls move to
+    // another screen now (a monitor unplugged), or go with the last.
+    Component.onDestruction: (ControlsOwner.leave(root) as LogoutScreen)?.takeControls()
 
     // As on Plasma's own screen, the pointer brings the keyboard and the
     // controls with it. Not a MouseArea: hovering a button would take the
@@ -82,18 +84,5 @@ Item {
     MouseArea {
         anchors.fill: parent
         onClicked: root.greeter.cancel()
-    }
-
-    Component {
-        id: controlsComponent
-        Controls {
-            greeter: root.greeter
-            settings: root.settings
-            layout: root.layout
-        }
-    }
-    Component {
-        id: platformComponent
-        Platform {}
     }
 }

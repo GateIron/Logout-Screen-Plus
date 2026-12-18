@@ -25,7 +25,6 @@
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/CancelRow.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/ContextGreeterScreen.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/Controls.qml
-/usr/lib/qt6/qml/com/gateiron/logoutscreenplus/ControlsOwner.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/FocusFrame.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/Greeter.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/LogoutScreen.qml

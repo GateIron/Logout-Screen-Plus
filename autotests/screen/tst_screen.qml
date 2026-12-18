@@ -197,26 +197,85 @@ TestCase {
 
     function test_controlsFollowTheActiveMonitor(data) {
         open(data.layout);
+        const controls = findChild(screen, "action-lock").controls;
+        verify(controls.parent === screen);
+
+        const second = openSecond(data.layout);
+        verify(second.controls === controls);
+        compare(second.window.screen.name, harness.secondScreen.name);
+        verify(controls.activeFocus);
+
+        const cancel = createTemporaryObject(spy, test, { target: second.screen, signalName: "cancelRequested" });
+        harness.keyClick(second.window, Qt.Key_Escape);
+        compare(cancel.count, 1);
+        second.screen.destroy();
+    }
+
+    // Opens the screen on a second monitor, as the greeter does when there
+    // is one, and moves the controls there.
+    function openSecond(layout) {
         // No parent: a window made inside the test's would be its transient
         // child, which a monitor's window is not.
         const window = createTemporaryObject(secondMonitor, null);
         verify(harness.secondScreen);
-        compare(window.screen.name, harness.secondScreen.name);
         const second = Qt.createComponent(harness.screenUrl).createObject(window.contentItem, {
-            width: window.width, height: window.height, layout: data.layout, platform: platform
+            width: window.width, height: window.height, layout: layout, platform: platform
         });
         verify(second);
-        const controls = findChild(screen, "action-lock").controls;
-        verify(controls.parent === screen);
-
         verify(harness.activate(window));
+        const controls = LSP.ControlsOwner.controls;
         tryVerify(() => controls.parent === second);
-        verify(controls.activeFocus);
+        return { window: window, screen: second, controls: controls };
+    }
 
-        const cancel = createTemporaryObject(spy, test, { target: second, signalName: "cancelRequested" });
-        harness.keyClick(window, Qt.Key_Escape);
-        compare(cancel.count, 1);
-        second.destroy();
+    // The first monitor's screen made the controls; unplugging it while they
+    // are shown on another leaves them there, working, as they were.
+    function test_controlsOutliveTheirFirstMonitor(data) {
+        open(data.layout);
+        const second = openSecond(data.layout);
+        second.controls.failure = "still here";
+
+        screen.destroy();
+        screen = null;
+        wait(0);
+        verify(second.controls === LSP.ControlsOwner.controls);
+        verify(second.controls.parent === second.screen);
+        compare(second.controls.greeter, second.screen.greeter);
+        compare(second.controls.failure, "still here");
+
+        const lock = createTemporaryObject(spy, test, { target: second.screen, signalName: "lockScreenRequested" });
+        mouseClick(findChild(second.screen, "action-lock"));
+        compare(lock.count, 1);
+        second.screen.destroy();
+        wait(0);
+    }
+
+    // Unplugging the monitor in use moves the controls to one still shown,
+    // as they were, with the keyboard.
+    function test_controlsMoveOnWhenTheirMonitorGoes(data) {
+        open(data.layout);
+        const second = openSecond(data.layout);
+        second.controls.failure = "still here";
+
+        second.screen.destroy();
+        wait(0);
+        verify(second.controls === LSP.ControlsOwner.controls);
+        verify(second.controls.parent === screen);
+        compare(second.controls.greeter, screen.greeter);
+        compare(second.controls.failure, "still here");
+        tryVerify(() => second.controls.activeFocus);
+        const lock = signalSpy("lockScreenRequested");
+        mouseClick(action("lock"));
+        compare(lock.count, 1);
+    }
+
+    function test_controlsGoWithTheLastScreen(data) {
+        open(data.layout);
+        verify(LSP.ControlsOwner.controls);
+        screen.destroy();
+        screen = null;
+        wait(0);
+        verify(LSP.ControlsOwner.controls === null);
     }
 
     function test_escapeCloses(data) {

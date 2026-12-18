@@ -19,6 +19,8 @@ ecm_add_qml_module(LogoutScreenPlus
 generate_export_header(LogoutScreenPlus BASE_NAME logoutscreenplus)
 kconfig_add_kcfg_files(LogoutScreenPlus settings.kcfgc GENERATE_MOC)
 target_sources(LogoutScreenPlus PRIVATE
+    controlsowner.cpp
+    controlsowner.h
     enums.h
     screenchoice.cpp
     screenchoice.h
@@ -36,10 +38,10 @@ target_include_directories(LogoutScreenPlus PUBLIC
 )
 target_link_libraries(LogoutScreenPlus
     PUBLIC Qt::Qml KF6::ConfigCore
-    PRIVATE Qt::DBus KF6::CoreAddons KF6::KIOGui KF6::Package KF6::Service LogoutScreenPlusCore
+    PRIVATE Qt::DBus Qt::Quick KF6::CoreAddons KF6::KIOGui KF6::Package KF6::Service LogoutScreenPlusCore
 )
 
-set_source_files_properties(ControlsOwner.qml Translation.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(Translation.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 ecm_target_qml_sources(LogoutScreenPlus SOURCES
     ActionButton.qml
     ActionModel.qml
@@ -47,7 +49,6 @@ ecm_target_qml_sources(LogoutScreenPlus SOURCES
     CancelRow.qml
     ContextGreeterScreen.qml
     Controls.qml
-    ControlsOwner.qml
     FocusFrame.qml
     Greeter.qml
     LogoutScreen.qml
