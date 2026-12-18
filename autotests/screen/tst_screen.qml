@@ -93,6 +93,12 @@ TestCase {
         return screen;
     }
 
+    // The screen's controls, with the countdown ticking every 20 ms.
+    function fastCountdown() {
+        test.controls.tickInterval = 20;
+        return test.controls;
+    }
+
     // Every text the screen shows.
     function shownTexts(item) {
         if (!item.visible) {
@@ -234,10 +240,12 @@ TestCase {
         harness.setGreeter(fromRestart, true);
         harness.setGreeterValue("maysd", false);
         open(data.layout);
+        const controls = fastCountdown();
         const lock = signalSpy("lockScreenRequested");
         const reboot = signalSpy("rebootRequested");
         const update = signalSpy("rebootUpdateRequested");
-        wait(1500);
+        verify(!controls.countingDown);
+        wait(100);
         compare(lock.count + reboot.count + update.count, 0);
     }
 
@@ -355,22 +363,45 @@ TestCase {
         harness.writeSettings("[General]\nCountdown=1\n");
         harness.setGreeter(fromShutDown, true);
         harness.setGreeterValue("softwareUpdatePending", false);
-        const opened = open(data.layout);
+        open(data.layout);
+        fastCountdown();
         const halt = signalSpy("haltRequested");
         verify(action("shutdown").activeFocus);
-        halt.wait(3000);
-        compare(halt.count, 1);
-        verify(opened);
+        tryCompare(halt, "count", 1);
+    }
+
+    // Which of the two the countdown runs decides whether updates install.
+    function test_countdownInstallsPendingUpdates_data() {
+        const rows = [];
+        for (const row of init_data()) {
+            rows.push({ tag: row.tag + ", Restart", layout: row.layout, request: fromRestart, signalName: "rebootUpdateRequested", plain: "rebootRequested" });
+            rows.push({ tag: row.tag + ", Shut Down", layout: row.layout, request: fromShutDown, signalName: "haltUpdateRequested", plain: "haltRequested" });
+        }
+        return rows;
+    }
+
+    function test_countdownInstallsPendingUpdates(data) {
+        harness.writeSettings("[General]\nCountdown=1\n");
+        harness.setGreeter(data.request, true);
+        harness.setGreeterValue("softwareUpdatePending", true);
+        open(data.layout);
+        const update = signalSpy(data.signalName);
+        const plain = signalSpy(data.plain);
+        fastCountdown();
+        tryCompare(update, "count", 1);
+        compare(plain.count, 0);
     }
 
     function test_anyKeyStopsTheCountdown(data) {
         harness.writeSettings("[General]\nCountdown=1\n");
         harness.setGreeter(fromRestart, true);
         open(data.layout);
+        const controls = fastCountdown();
         const reboot = signalSpy("rebootUpdateRequested");
         const plainReboot = signalSpy("rebootRequested");
         keyClick(Qt.Key_Shift);
-        wait(1500);
+        verify(!controls.countingDown);
+        wait(100);
         compare(reboot.count + plainReboot.count, 0);
     }
 
@@ -378,9 +409,11 @@ TestCase {
         harness.writeSettings("[General]\nCountdown=0\n");
         harness.setGreeter(fromLogOut, true);
         open(data.layout);
+        const controls = fastCountdown();
         const logout = signalSpy("logoutRequested");
         verify(action("logout").activeFocus);
-        wait(1500);
+        verify(!controls.countingDown);
+        wait(100);
         compare(logout.count, 0);
     }
 
@@ -400,6 +433,29 @@ TestCase {
             compare(requested.count, 1, key);
             if (key === "sleep" || key === "hibernate") {
                 compare(requested.signalArguments[0][0], key === "sleep" ? 2 : 4);
+            }
+            cleanup();
+        }
+    }
+
+    // With an update pending, each restart and shut down asks for its own:
+    // these decide whether the updates install.
+    function test_updateVariantsRequestTheirOwn(data) {
+        const expected = [
+            ["restart", "rebootUpdateRequested", "Install Updates and Restart"],
+            ["restartPlain", "rebootRequested", "Restart"],
+            ["shutdown", "haltUpdateRequested", "Install Updates and Shut Down"],
+            ["shutdownPlain", "haltRequested", "Shut Down"]
+        ];
+        const others = ["rebootUpdateRequested", "rebootRequested", "haltUpdateRequested", "haltRequested"];
+        for (const [key, signalName, label] of expected) {
+            harness.setGreeterValue("softwareUpdatePending", true);
+            open(data.layout);
+            compare(action(key).label, label);
+            const spies = others.map(name => signalSpy(name));
+            mouseClick(action(key));
+            for (const spy of spies) {
+                compare(spy.count, spy.signalName === signalName ? 1 : 0, key + ": " + spy.signalName);
             }
             cleanup();
         }
@@ -520,11 +576,12 @@ TestCase {
         harness.writeSettings("[General]\nCountdown=3\n");
         harness.setGreeter(fromLogOut, true);
         open(data.layout);
+        const controls = fastCountdown();
         const logout = signalSpy("logoutRequested");
-        wait(1500);
+        compare(controls.remaining, 3);
+        tryCompare(controls, "remaining", 1);
         compare(logout.count, 0);
-        logout.wait(3000);
-        compare(logout.count, 1);
+        tryCompare(logout, "count", 1);
     }
 
     function test_unofferedFallbackFallsFurther(data) {

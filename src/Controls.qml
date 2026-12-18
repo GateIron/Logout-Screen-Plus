@@ -23,6 +23,9 @@ FocusScope {
     }
 
     property int remaining: actions.countdown
+    // A second; the screen's tests shorten it, as they would wait for the
+    // countdown otherwise.
+    property int tickInterval: 1000
     // Why the last action the machine was asked for did not happen, if it did not.
     property string failure
     // The next restart is an ordinary one again, whatever the greeter was told.
@@ -124,7 +127,7 @@ FocusScope {
 
     Timer {
         id: countdownTimer
-        interval: 1000
+        interval: root.tickInterval
         repeat: true
         // Only the launcher's own action: when the machine does not offer it,
         // the selection falls back, and nobody chose that.
