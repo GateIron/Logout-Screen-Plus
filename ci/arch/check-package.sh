@@ -107,33 +107,39 @@ shown() {
     pid=$(runuser -u builder -- dbus-send --bus="$address" --print-reply --dest=org.freedesktop.DBus / \
         org.freedesktop.DBus.GetConnectionUnixProcessID string:org.kde.LogoutPrompt | sed -n 's/.*uint32 //p')
     [ -n "$pid" ] || return 1
-    exe=$(readlink "/proc/$pid/exe")
+    # As the account the greeter runs as: root in a container may not have
+    # the capability to read another account's processes.
+    exe=$(runuser -u builder -- readlink "/proc/$pid/exe")
     if [ "$exe" != "$greeter" ]; then
         echo "$exe"
-    elif tr '\0' '\n' <"/proc/$pid/environ" | grep -qxF PLASMA_DEFAULT_SHELL=com.gateiron.logoutscreenplus; then
+    elif runuser -u builder -- cat "/proc/$pid/environ" | tr '\0' '\n' | grep -qxF PLASMA_DEFAULT_SHELL=com.gateiron.logoutscreenplus; then
         echo ours
     else
         echo plasmas
     fi
     kill "$pid"
     tries=0
-    while kill -0 "$pid" 2>/dev/null; do
-        if [ "$tries" -ge 50 ]; then
+    while kill -0 "$pid" 2>/dev/null && [ "$tries" -lt 70 ]; do
+        if [ "$tries" -eq 50 ]; then
             kill -KILL "$pid"
         fi
         tries=$((tries + 1))
         sleep 0.1
     done
 }
+echo "Opening the logout screen with the package installed..."
 before=$(shown) || before=no
+echo "...$before"
 
 pacman -R --noconfirm logout-screen-plus
+echo "Opening the logout screen with the package removed..."
 # Given a moment to notice, should it need one.
 tries=0
 until after=$(shown) || [ "$tries" -ge 10 ]; do
     tries=$((tries + 1))
     sleep 0.5
 done
+echo "...${after:-no screen}"
 if [ "$before" != ours ] || [ "$after" != plasmas ]; then
     echo "Ctrl+Alt+Del showed: installed, ${before} (expected ours); removed, ${after:-no screen} (expected plasmas). The bus said:"
     cat "$runtime/bus.log"
