@@ -18,6 +18,7 @@ QtObject {
     readonly property bool canRestartToFirmware: system.canRestartToFirmware
     readonly property bool canChangePassword: system.canChangePassword
     readonly property bool canOpenSystemMonitor: system.canOpenSystemMonitor
+    readonly property bool canOpenSettings: system.canOpenSettings
 
     signal readyToRestart
     signal launched
@@ -33,6 +34,10 @@ QtObject {
 
     function openSystemMonitor(): void {
         system.openSystemMonitor();
+    }
+
+    function openSettings(): void {
+        system.openSettings();
     }
 
     readonly property Sessions.SessionManagement session: Sessions.SessionManagement {}

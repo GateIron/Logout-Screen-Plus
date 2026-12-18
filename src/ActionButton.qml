@@ -6,9 +6,10 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
-// An action as a word, optionally with its icon. Enter and Space run it,
-// as do Alt and its accelerator; the arrow keys move through the actions as
-// Tab and Shift+Tab do.
+// An action as a word, optionally with its icon, or as its icon alone with
+// the word as a tooltip (display: IconOnly). Enter and Space run it, as do
+// Alt and its accelerator when the word shows; the arrow keys move through
+// the actions as Tab and Shift+Tab do.
 QQC2.AbstractButton {
     id: button
 
@@ -26,15 +27,22 @@ QQC2.AbstractButton {
     focus: (entry ? entry.key : "cancel") === controls.actions.preselected
     activeFocusOnTab: true
     padding: Kirigami.Units.largeSpacing
-    leftPadding: Kirigami.Units.gridUnit * 0.75
-    rightPadding: Kirigami.Units.gridUnit * 0.75
+    leftPadding: iconOnly ? padding : Kirigami.Units.gridUnit * 0.75
+    rightPadding: iconOnly ? padding : Kirigami.Units.gridUnit * 0.75
 
     // The words without their accelerator marks, "&Log Out" and "ログアウト(&L)" alike.
     readonly property string label: Kirigami.MnemonicData.plainTextLabel
 
+    readonly property bool iconOnly: display === QQC2.AbstractButton.IconOnly
+
     Accessible.name: label
 
-    Kirigami.MnemonicData.enabled: enabled && visible
+    QQC2.ToolTip.text: label
+    QQC2.ToolTip.visible: iconOnly && (hovered || visualFocus)
+    QQC2.ToolTip.delay: hovered ? Kirigami.Units.toolTipDelay : 0
+
+    // No accelerator nobody can see.
+    Kirigami.MnemonicData.enabled: enabled && visible && !iconOnly
     Kirigami.MnemonicData.controlType: Kirigami.MnemonicData.SecondaryControl
     Kirigami.MnemonicData.label: text
 
@@ -76,7 +84,7 @@ QQC2.AbstractButton {
         // middle once it is capped at its own width.
         Item {
             Layout.fillWidth: true
-            visible: button.alignment !== Qt.AlignLeft
+            visible: button.alignment !== Qt.AlignLeft && !button.iconOnly
         }
         Kirigami.Icon {
             visible: button.iconSize > 0 && button.entry !== null
@@ -85,6 +93,7 @@ QQC2.AbstractButton {
             Layout.preferredHeight: button.iconSize
         }
         QQC2.Label {
+            visible: !button.iconOnly
             text: button.Kirigami.MnemonicData.richTextLabel
             textFormat: Text.StyledText
             color: Kirigami.Theme.textColor
@@ -97,7 +106,7 @@ QQC2.AbstractButton {
         }
         Item {
             Layout.fillWidth: true
-            visible: button.alignment !== Qt.AlignRight
+            visible: button.alignment !== Qt.AlignRight && !button.iconOnly
         }
     }
 

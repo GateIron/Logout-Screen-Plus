@@ -22,6 +22,7 @@
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/ActionButton.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/ActionModel.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/CachyOSInspired.qml
+/usr/lib/qt6/qml/com/gateiron/logoutscreenplus/CancelRow.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/ContextGreeterScreen.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/Controls.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/ControlsOwner.qml

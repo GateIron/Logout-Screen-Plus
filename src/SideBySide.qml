@@ -118,9 +118,10 @@ FocusScope {
         Item {
             Layout.preferredHeight: layout.groupGap
         }
-        ActionButton {
+        CancelRow {
             controls: layout.controls
-            size: 1.3
+            cancel.size: 1.3
+            Layout.fillWidth: true
         }
     }
 }

@@ -3,6 +3,7 @@
 
 #include "systemactions.h"
 
+#include <KSharedConfig>
 #include <KSycoca>
 #include <QDBusConnection>
 #include <QDBusContext>
@@ -13,6 +14,7 @@
 #include <QDir>
 #include <QFile>
 #include <QProcess>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -69,7 +71,9 @@ private Q_SLOTS:
     void cleanupTestCase();
     void init();
     void offersOnlyWhatIsInstalled();
+    void noSettingsWhereRestricted();
     void opensSystemMonitor();
+    void opensSettings();
     void reportsAFailedLaunch();
     void offersRestartToFirmware_data();
     void offersRestartToFirmware();
@@ -99,12 +103,14 @@ void SystemActionsTest::initTestCase()
     qputenv("XDG_DATA_HOME", QFile::encodeName(m_dataDir.filePath(u"home"_s)));
     qputenv("XDG_DATA_DIRS", QFile::encodeName(m_dataDir.filePath(u"system"_s)));
     qputenv("XDG_CACHE_HOME", QFile::encodeName(m_cacheDir.path()));
+    qputenv("XDG_CONFIG_HOME", QFile::encodeName(m_dataDir.filePath(u"config"_s)));
 
     const QString applications = m_dataDir.filePath(u"system/applications"_s);
     QVERIFY(QDir().mkpath(applications));
     writeDesktopEntry(applications + u"/org.kde.plasma-systemmonitor.desktop"_s, "touch " + QFile::encodeName(m_dataDir.filePath(u"launched"_s)));
     // As on a machine with plasma-workspace but without System Settings.
     writeDesktopEntry(applications + u"/kcm_users.desktop"_s, "logout-screen-plus-no-such-program kcm_users");
+    writeDesktopEntry(applications + u"/kcm_logoutscreenplus.desktop"_s, "touch " + QFile::encodeName(m_dataDir.filePath(u"settings"_s)));
     KSycoca::self()->ensureCacheValid();
 
     // A private bus in place of the system bus, before anything connects to it.
@@ -144,7 +150,24 @@ void SystemActionsTest::offersOnlyWhatIsInstalled()
 {
     const SystemActions actions;
     QVERIFY(actions.canOpenSystemMonitor());
+    QVERIFY(actions.canOpenSettings());
     QVERIFY(!actions.canChangePassword());
+}
+
+void SystemActionsTest::noSettingsWhereRestricted()
+{
+    QVERIFY(QDir().mkpath(m_dataDir.filePath(u"config"_s)));
+    QFile kdeglobals(m_dataDir.filePath(u"config/kdeglobals"_s));
+    QVERIFY(kdeglobals.open(QIODevice::WriteOnly));
+    kdeglobals.write("[KDE Control Module Restrictions]\nkcm_logoutscreenplus=false\n");
+    kdeglobals.close();
+    KSharedConfig::openConfig()->reparseConfiguration();
+    const auto restore = qScopeGuard([&kdeglobals] {
+        kdeglobals.remove();
+        KSharedConfig::openConfig()->reparseConfiguration();
+    });
+
+    QVERIFY(!SystemActions().canOpenSettings());
 }
 
 void SystemActionsTest::opensSystemMonitor()
@@ -154,6 +177,15 @@ void SystemActionsTest::opensSystemMonitor()
     actions.openSystemMonitor();
     QVERIFY(launched.wait());
     QTRY_VERIFY(QFile::exists(m_dataDir.filePath(u"launched"_s)));
+}
+
+void SystemActionsTest::opensSettings()
+{
+    SystemActions actions;
+    QSignalSpy launched(&actions, &SystemActions::launched);
+    actions.openSettings();
+    QVERIFY(launched.wait());
+    QTRY_VERIFY(QFile::exists(m_dataDir.filePath(u"settings"_s)));
 }
 
 void SystemActionsTest::reportsAFailedLaunch()

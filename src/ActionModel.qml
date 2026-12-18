@@ -55,6 +55,10 @@ QtObject {
                                           greeter.mayShutDown && greeter.uefi && platform.canRestartToFirmware && settings.showRestartToFirmware,
                                           i18nd(Translation.domain, "Restart to UEFI Firmware Settings"), "system-reboot")
 
+    // The gear beside Cancel; not one of the actions, so never selected.
+    readonly property var configure: offer("configure", platform.canOpenSettings,
+                                           i18nd(Translation.domain, "Logout Screen Plus Settings"), "configure")
+
     readonly property string cancelText: i18nd(Translation.plasmaDomain, "&Cancel")
 
     readonly property var all: session.concat(tools, power, firmware ? [firmware] : [])

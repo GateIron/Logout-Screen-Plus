@@ -14,6 +14,7 @@ QtObject {
     property bool canRestartToFirmware: true
     property bool canChangePassword: true
     property bool canOpenSystemMonitor: true
+    property bool canOpenSettings: true
 
     property list<string> calls
 
@@ -31,5 +32,9 @@ QtObject {
 
     function openSystemMonitor(): void {
         calls.push("openSystemMonitor");
+    }
+
+    function openSettings(): void {
+        calls.push("openSettings");
     }
 }

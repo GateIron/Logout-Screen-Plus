@@ -3,6 +3,7 @@
 
 #include "systemactions.h"
 
+#include <KAuthorized>
 #include <KIO/ApplicationLauncherJob>
 #include <KService>
 #include <KShell>
@@ -18,6 +19,7 @@ namespace LogoutScreenPlus
 {
 static const QString changePasswordService = u"kcm_users"_s;
 static const QString systemMonitorService = u"org.kde.plasma-systemmonitor"_s;
+static const QString settingsService = u"kcm_logoutscreenplus"_s;
 
 static QDBusMessage login1Call(const QString &method)
 {
@@ -65,6 +67,12 @@ bool SystemActions::canOpenSystemMonitor() const
     return installed(systemMonitorService);
 }
 
+// Not where an administrator has restricted the page: the gear would close the screen for nothing.
+bool SystemActions::canOpenSettings() const
+{
+    return installed(settingsService) && KAuthorized::authorizeControlModule(settingsService);
+}
+
 void SystemActions::restartToFirmware()
 {
     QDBusMessage message = login1Call(u"SetRebootToFirmwareSetup"_s);
@@ -89,6 +97,11 @@ void SystemActions::changePassword()
 void SystemActions::openSystemMonitor()
 {
     launch(systemMonitorService);
+}
+
+void SystemActions::openSettings()
+{
+    launch(settingsService);
 }
 
 void SystemActions::launch(const QString &desktopName)

@@ -68,6 +68,9 @@ FocusScope {
         case "monitor":
             platform.openSystemMonitor();
             break;
+        case "configure":
+            platform.openSettings();
+            break;
         default:
             greeter.cancel();
         }

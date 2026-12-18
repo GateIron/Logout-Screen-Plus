@@ -18,6 +18,7 @@ class LOGOUTSCREENPLUS_EXPORT SystemActions : public QObject
     Q_PROPERTY(bool canRestartToFirmware READ canRestartToFirmware NOTIFY canRestartToFirmwareChanged)
     Q_PROPERTY(bool canChangePassword READ canChangePassword CONSTANT)
     Q_PROPERTY(bool canOpenSystemMonitor READ canOpenSystemMonitor CONSTANT)
+    Q_PROPERTY(bool canOpenSettings READ canOpenSettings CONSTANT)
 
 public:
     explicit SystemActions(QObject *parent = nullptr);
@@ -25,6 +26,7 @@ public:
     bool canRestartToFirmware() const;
     bool canChangePassword() const;
     bool canOpenSystemMonitor() const;
+    bool canOpenSettings() const;
 
     /// Asks logind to start the firmware setup at the next restart; readyToRestart() or failed() follows.
     Q_INVOKABLE void restartToFirmware();
@@ -32,6 +34,8 @@ public:
     Q_INVOKABLE void changePassword();
     /// Opens System Monitor; launched() or failed() follows.
     Q_INVOKABLE void openSystemMonitor();
+    /// Opens Logout Screen Plus's own page of System Settings; launched() or failed() follows.
+    Q_INVOKABLE void openSettings();
 
 Q_SIGNALS:
     void canRestartToFirmwareChanged();

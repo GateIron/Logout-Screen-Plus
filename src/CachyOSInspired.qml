@@ -80,11 +80,12 @@ FocusScope {
         Item {
             Layout.preferredHeight: layout.groupGap
         }
-        ActionButton {
+        CancelRow {
             controls: layout.controls
-            alignment: Qt.AlignHCenter
-            size: 1.3
-            Layout.alignment: Qt.AlignHCenter
+            centred: true
+            cancel.alignment: Qt.AlignHCenter
+            cancel.size: 1.3
+            Layout.fillWidth: true
         }
     }
 

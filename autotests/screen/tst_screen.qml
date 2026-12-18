@@ -4,6 +4,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import QtTest
 import com.gateiron.logoutscreenplus as LSP
 
@@ -104,15 +105,15 @@ TestCase {
 
     function test_offersWhatTheMachineOffers(data) {
         open(data.layout);
-        for (const key of ["lock", "logout", "password", "monitor", "sleep", "hibernate", "restart", "shutdown", "firmware", "cancel"]) {
+        for (const key of ["lock", "logout", "password", "monitor", "sleep", "hibernate", "restart", "shutdown", "firmware", "configure", "cancel"]) {
             verify(offered(key), key);
         }
     }
 
     function test_offersNothingTheMachineDoesNot(data) {
         harness.setGreeter(ctrlAltDel, false);
-        open(data.layout, { canLock: false, canChangePassword: false, canOpenSystemMonitor: false, canRestartToFirmware: false });
-        for (const key of ["lock", "logout", "password", "monitor", "sleep", "hibernate", "restart", "shutdown", "firmware"]) {
+        open(data.layout, { canLock: false, canChangePassword: false, canOpenSystemMonitor: false, canRestartToFirmware: false, canOpenSettings: false });
+        for (const key of ["lock", "logout", "password", "monitor", "sleep", "hibernate", "restart", "shutdown", "firmware", "configure"]) {
             verify(!offered(key), key);
         }
         verify(offered("cancel"));
@@ -234,7 +235,7 @@ TestCase {
             reached.add(focused.objectName);
             keyClick(Qt.Key_Down);
         }
-        for (const key of ["lock", "logout", "password", "monitor", "sleep", "hibernate", "restart", "shutdown", "firmware", "cancel"]) {
+        for (const key of ["lock", "logout", "password", "monitor", "sleep", "hibernate", "restart", "shutdown", "firmware", "configure", "cancel"]) {
             verify(reached.has("action-" + key), key);
         }
         reached.clear();
@@ -304,7 +305,8 @@ TestCase {
         mouseClick(action("password"));
         mouseClick(action("monitor"));
         mouseClick(action("firmware"));
-        compare(platform.calls, ["changePassword", "openSystemMonitor", "restartToFirmware"]);
+        mouseClick(action("configure"));
+        compare(platform.calls, ["changePassword", "openSystemMonitor", "restartToFirmware", "openSettings"]);
 
         const reboot = signalSpy("rebootRequested");
         platform.readyToRestart();
@@ -332,6 +334,22 @@ TestCase {
             cleanup();
         }
     }
+
+    // The gear is its icon alone, its words a tooltip and its name to a
+    // screen reader, on Cancel's row at the right.
+    function test_gearBesideCancel(data) {
+        open(data.layout);
+        const gear = action("configure");
+        const cancel = action("cancel");
+        compare(gear.display, AbstractButton.IconOnly);
+        compare(gear.Accessible.name, "Logout Screen Plus Settings");
+        const gearCentre = gear.mapToItem(screen, 0, gear.height / 2);
+        const cancelCentre = cancel.mapToItem(screen, 0, cancel.height / 2);
+        fuzzyCompare(gearCentre.y, cancelCentre.y, 1);
+        verify(gear.mapToItem(screen, 0, 0).x > cancel.mapToItem(screen, cancel.width, 0).x);
+        verify(!gear.activeFocus);
+    }
+
     function test_passwordAndMonitorOffByDefault(data) {
         harness.writeSettings("");
         open(data.layout);
@@ -356,6 +374,7 @@ TestCase {
         open(data.layout, { canLock: false });
         verify(action("logout").activeFocus);
     }
+
     function test_honoursDefaultAction(data) {
         harness.writeSettings("[General]\nDefaultAction=Restart\n");
         open(data.layout);
@@ -368,6 +387,7 @@ TestCase {
         open(data.layout);
         verify(action("lock").activeFocus);
     }
+
     function test_honoursLayoutSetting(data) {
         const names = ["WindowsInspired", "SideBySide", "CachyOSInspired"];
         harness.writeSettings("[General]\nLayout=" + names[data.layout] + "\n");

@@ -44,6 +44,7 @@ ecm_target_qml_sources(LogoutScreenPlus SOURCES
     ActionButton.qml
     ActionModel.qml
     CachyOSInspired.qml
+    CancelRow.qml
     ContextGreeterScreen.qml
     Controls.qml
     ControlsOwner.qml
