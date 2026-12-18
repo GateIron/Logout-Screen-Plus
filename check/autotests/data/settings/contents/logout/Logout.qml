@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 GateIron, LLC
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// Knows two layouts, chosen by an initial property, and reports any other.
-// The greeter supplies its names as context properties.
+// Breaks only with System Monitor shown: a path some people take and
+// others do not. The greeter supplies its names as context properties.
 // qmllint disable unqualified
 import QtQuick
+import com.gateiron.logoutscreenplus as LSP
 
 Item {
-    required property string layout
+    readonly property LSP.Settings settings: LSP.Settings {}
 
     signal logoutRequested
     signal haltRequested
@@ -21,8 +22,8 @@ Item {
     signal cancelSoftwareUpdateRequested
 
     Component.onCompleted: {
-        if (!["first", "second"].includes(layout)) {
-            console.error("unknown layout " + layout);
+        if (settings.showSystemMonitor) {
+            console.error("broken with System Monitor shown");
         }
     }
 

@@ -11,6 +11,7 @@
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQmlPropertyMap>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -27,6 +28,7 @@ private Q_SLOTS:
     void loads_data();
     void loads();
     void loadsEveryVariant();
+    void readsTheVariantsAlone();
 
 private:
     // The good fixture with `from` replaced by `to`: broken screens are made
@@ -121,17 +123,50 @@ void ScreenLoadTest::loads()
 
 void ScreenLoadTest::loadsEveryVariant()
 {
-    const QString package = QFINDTESTDATA(u"data/layouts"_s);
-    const auto layout = [](const QString &name) {
-        return QVariantMap{{u"layout"_s, name}};
-    };
+    const QString package = QFINDTESTDATA(u"data/settings"_s);
+    const QByteArray hidden = "[Actions]\nShowSystemMonitor=false\n";
+    const QByteArray shown = "[Actions]\nShowSystemMonitor=true\n";
 
-    const QStringList known = LogoutScreenPlus::ScreenLoad::check(package, {layout(u"first"_s), layout(u"second"_s)});
-    QVERIFY2(known.isEmpty(), qPrintable(known.join(u'\n')));
+    const QStringList clean = LogoutScreenPlus::ScreenLoad::check(package, {hidden, hidden});
+    QVERIFY2(clean.isEmpty(), qPrintable(clean.join(u'\n')));
 
-    const QStringList unknown = LogoutScreenPlus::ScreenLoad::check(package, {layout(u"first"_s), layout(u"third"_s)});
-    QVERIFY2(!unknown.filter(u"unknown layout third"_s).isEmpty(), qPrintable(unknown.join(u'\n')));
-    QVERIFY(unknown.filter(u"unknown layout first"_s).isEmpty());
+    const QStringList broken = LogoutScreenPlus::ScreenLoad::check(package, {hidden, shown});
+    QVERIFY2(!broken.filter(u"broken with System Monitor shown"_s).isEmpty(), qPrintable(broken.join(u'\n')));
+}
+
+// Neither the caller's settings nor an administrator's locked default
+// reach the screen, and the caller's are left as they were.
+void ScreenLoadTest::readsTheVariantsAlone()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QByteArray own = "[Actions]\nShowSystemMonitor=true\n";
+    writeFile(dir.filePath(u"home/logoutscreenplusrc"_s), own);
+    writeFile(dir.filePath(u"xdg/logoutscreenplusrc"_s), "[Actions]\nShowSystemMonitor[$i]=true\n");
+    const QByteArray home = QFile::encodeName(dir.filePath(u"home"_s));
+    const QByteArray dirs = QFile::encodeName(dir.filePath(u"xdg"_s));
+    qputenv("XDG_CONFIG_HOME", home);
+    // Not set at all, so that the check must leave it so: Qt reads /etc/xdg.
+    qunsetenv("XDG_CONFIG_DIRS");
+    const auto restore = qScopeGuard([] {
+        qunsetenv("XDG_CONFIG_HOME");
+    });
+
+    const QString package = QFINDTESTDATA(u"data/settings"_s);
+    const QStringList problems = LogoutScreenPlus::ScreenLoad::check(package, {QByteArray(), "[Actions]\nShowSystemMonitor=false\n"});
+    QVERIFY2(problems.isEmpty(), qPrintable(problems.join(u'\n')));
+    QCOMPARE(readFile(dir.filePath(u"home/logoutscreenplusrc"_s)), own);
+    QCOMPARE(qgetenv("XDG_CONFIG_HOME"), home);
+    QVERIFY(!qEnvironmentVariableIsSet("XDG_CONFIG_DIRS"));
+
+    // An administrator's locked default does not reach it either.
+    qputenv("XDG_CONFIG_DIRS", dirs);
+    const auto unsetDirs = qScopeGuard([] {
+        qunsetenv("XDG_CONFIG_DIRS");
+    });
+    const QStringList locked = LogoutScreenPlus::ScreenLoad::check(package, {QByteArray()});
+    QVERIFY2(locked.isEmpty(), qPrintable(locked.join(u'\n')));
+    QCOMPARE(qgetenv("XDG_CONFIG_DIRS"), dirs);
 }
 
 QTEST_MAIN(ScreenLoadTest)

@@ -3,9 +3,9 @@
 
 #pragma once
 
+#include <QByteArray>
 #include <QList>
 #include <QStringList>
-#include <QVariantMap>
 
 #include <chrono>
 
@@ -21,12 +21,16 @@ namespace LogoutScreenPlus::ScreenLoad
     falls back to Plasma's screen only when the file fails to compile, so a
     binding that breaks at run time would leave a broken screen. Needs a
     QGuiApplication on the offscreen platform.
+
+    Each variant is the text of the screen's settings file,
+    logoutscreenplusrc; the screen is loaded once per variant in every
+    state. It reads its settings from a folder made for the call and from
+    nowhere else, so neither the caller's own nor an administrator's
+    defaults in XDG_CONFIG_DIRS change what is loaded. For the call,
+    XDG_CONFIG_HOME and XDG_CONFIG_DIRS point there; nothing in the process
+    may have opened logoutscreenplusrc before.
 */
-//
-// Each variant is a set of initial properties for the screen's root item,
-// such as the layout to show; the screen is loaded once per variant in
-// every state.
-QStringList check(const QString &package, const QList<QVariantMap> &variants = {QVariantMap()});
+QStringList check(const QString &package, const QList<QByteArray> &variants = {QByteArray()});
 
 // The longest one load may wait before check() gives up on it, and with it on
 // the rest: for a caller that sets a limit of its own on the whole.

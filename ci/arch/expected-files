@@ -48,6 +48,7 @@
 /usr/share/config.kcfg/logoutscreenplus.kcfg
 /usr/share/libalpm/
 /usr/share/libalpm/hooks/
+/usr/share/libalpm/hooks/logout-screen-plus-discard.hook
 /usr/share/libalpm/hooks/logout-screen-plus-remove.hook
 /usr/share/libalpm/hooks/logout-screen-plus.hook
 /usr/share/logout-screen-plus/

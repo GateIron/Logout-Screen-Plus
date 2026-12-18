@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 GateIron, LLC
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Before anything the logout screen is built on changes, remove the verdict:
+# a pass holds only for what it checked. Should pacman stop before
+# logout-screen-plus.hook checks again, there is no verdict, and the launcher
+# starts Plasma's own screen rather than trust an old pass.
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Path
+@HOOK_TARGETS@
+
+[Action]
+Description = Discarding Logout Screen Plus's compatibility verdict...
+When = PreTransaction
+Exec = /usr/bin/rm -f @VERDICT_DIR@/verdict

@@ -4,7 +4,7 @@
 include(ECMQtDeclareLoggingCategory)
 
 find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Gui Qml Quick)
-find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS I18n Package)
+find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS Config I18n Package)
 find_package(PlasmaQuick ${PROJECT_DEP_VERSION} REQUIRED)
 find_package(LibKWorkspace ${PROJECT_DEP_VERSION} REQUIRED)
 
@@ -28,7 +28,7 @@ ecm_qt_declare_logging_category(logoutscreenpluscheck
 ecm_qt_install_logging_categories(EXPORT LOGOUTSCREENPLUS FILE logout-screen-plus.categories DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR})
 target_link_libraries(logoutscreenpluscheck
     PUBLIC logoutscreenplusgreeter LogoutScreenPlusCore Qt::Quick
-    PRIVATE KF6::Package KF6::I18nQml Plasma::PlasmaQuick
+    PRIVATE KF6::ConfigCore KF6::Package KF6::I18nQml Plasma::PlasmaQuick
 )
 
 add_executable(logout-screen-plus-check main.cpp)
@@ -43,19 +43,31 @@ install(DIRECTORY DESTINATION ${VERDICT_DIR}
     DIRECTORY_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
 )
 
-# alpm hook targets are paths in the package archives: from the root, without
-# the leading slash. alpm's fnmatch() lets '*' cross '/', so the greeter
-# matches wherever plasma-workspace's build put it (usr/lib on Arch,
-# usr/lib/libexec by default).
-set(HOOK_GREETER "usr/*/ksmserver-logout-greeter")
-set(HOOK_QMLDIR "${KDE_INSTALL_FULL_QMLDIR}")
-set(HOOK_LIBDIR "${KDE_INSTALL_FULL_LIBDIR}")
-set(HOOK_SHELL_PACKAGE "${KDE_INSTALL_FULL_DATADIR}/plasma/shells/${SHELL_PACKAGE_ID}")
-set(HOOK_CHECK "${KDE_INSTALL_FULL_BINDIR}/logout-screen-plus-check")
-foreach(path HOOK_QMLDIR HOOK_LIBDIR HOOK_SHELL_PACKAGE HOOK_CHECK)
-    string(REGEX REPLACE "^/" "" ${path} "${${path}}")
+# What the screen is built on. Installing or upgrading any of it discards
+# the verdict before the transaction and checks again after it. Removing a
+# file there needs no check: whatever the screen uses is a dependency of the
+# package, which pacman will not remove from under it.
+#
+# alpm hook targets are paths in the package archives, from the root without
+# the leading slash, matched with fnmatch() and no brace expansion, so each
+# library is listed; '*' crosses '/', so the greeter matches wherever
+# plasma-workspace's build put it (usr/lib on Arch, usr/lib/libexec by
+# default).
+string(REGEX REPLACE "^/" "" HOOK_CHECK "${KDE_INSTALL_FULL_BINDIR}/logout-screen-plus-check")
+set(built_on
+    "${KDE_INSTALL_FULL_QMLDIR}/*"
+    "${KDE_INSTALL_FULL_DATADIR}/plasma/shells/${SHELL_PACKAGE_ID}/*"
+    "${HOOK_CHECK}"
+)
+foreach(library Qt6Core Qt6Gui Qt6Qml Qt6Quick KF6Package PlasmaQuick)
+    list(APPEND built_on "${KDE_INSTALL_FULL_LIBDIR}/lib${library}.so*")
 endforeach()
-foreach(hook logout-screen-plus logout-screen-plus-remove)
+set(HOOK_TARGETS "Target = usr/*/ksmserver-logout-greeter")
+foreach(target IN LISTS built_on)
+    string(REGEX REPLACE "^/" "" target "${target}")
+    string(APPEND HOOK_TARGETS "\nTarget = ${target}")
+endforeach()
+foreach(hook logout-screen-plus logout-screen-plus-discard logout-screen-plus-remove)
     configure_file(${hook}.hook.in ${hook}.hook @ONLY)
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${hook}.hook DESTINATION ${KDE_INSTALL_DATADIR}/libalpm/hooks)
 endforeach()

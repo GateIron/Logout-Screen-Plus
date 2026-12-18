@@ -4,9 +4,9 @@
 #include "checkdebug.h"
 #include "greeter.h"
 #include "installedpaths.h"
-#include "layouts.h"
 #include "namescan.h"
 #include "screenload.h"
+#include "variants.h"
 #include "verdict.h"
 
 #include <QCommandLineParser>
@@ -179,7 +179,7 @@ int main(int argc, char *argv[])
 
     if (parser.isSet(loadOnlyOption)) {
         qCDebug(LSP_CHECK) << "loading as uid" << getuid();
-        const QStringList problems = LogoutScreenPlus::ScreenLoad::check(package, LogoutScreenPlus::ScreenLoad::everyLayout());
+        const QStringList problems = LogoutScreenPlus::ScreenLoad::check(package, LogoutScreenPlus::ScreenLoad::everyVariant());
         for (const QString &problem : problems) {
             out << problem << '\n';
         }
@@ -214,7 +214,8 @@ int main(int argc, char *argv[])
         }
     }
     if (!parser.isSet(scanOnlyOption)) {
-        verdict.reasons << (geteuid() == 0 ? loadAsNobody(package) : LogoutScreenPlus::ScreenLoad::check(package, LogoutScreenPlus::ScreenLoad::everyLayout()));
+        verdict.reasons << (geteuid() == 0 ? loadAsNobody(package)
+                                           : LogoutScreenPlus::ScreenLoad::check(package, LogoutScreenPlus::ScreenLoad::everyVariant()));
     }
     verdict.pass = verdict.reasons.isEmpty();
 

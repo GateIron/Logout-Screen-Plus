@@ -8,18 +8,22 @@
 #include <KLocalizedQmlContext>
 #include <KPackage/Package>
 #include <KPackage/PackageLoader>
+#include <KSharedConfig>
 #include <PlasmaQuick/PlasmaQuick>
 
 #include <QCoreApplication>
 #include <QDeadlineTimer>
 #include <QDir>
 #include <QEventLoop>
+#include <QFile>
 #include <QFileInfo>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQmlIncubationController>
 #include <QQuickItem>
 #include <QQuickView>
+#include <QScopeGuard>
+#include <QTemporaryDir>
 #include <QTimer>
 
 #include <chrono>
@@ -53,7 +57,7 @@ struct Load {
     bool capped = false;
 };
 
-static Load loadOnce(QQmlEngine *engine, const QUrl &url, const FakeGreeter::State &state, const QVariantMap &variant)
+static Load loadOnce(QQmlEngine *engine, const QUrl &url, const FakeGreeter::State &state)
 {
     bool capped = false;
     QStringList problems;
@@ -68,7 +72,6 @@ static Load loadOnce(QQmlEngine *engine, const QUrl &url, const FakeGreeter::Sta
     view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.setGeometry(0, 0, 1280, 800);
     FakeGreeter::supply(view.rootContext(), state);
-    view.setInitialProperties(variant);
     view.setSource(url);
     for (const QQmlError &error : view.errors()) {
         problems << error.toString();
@@ -118,7 +121,22 @@ std::chrono::seconds longestLoad()
     return frameLimit + incubationLimit;
 }
 
-QStringList check(const QString &package, const QList<QVariantMap> &variants)
+// Sets an environment variable until the guard it returns goes.
+static auto overrideEnvironment(const char *name, const QString &value)
+{
+    const bool wasSet = qEnvironmentVariableIsSet(name);
+    const QByteArray old = qgetenv(name);
+    qputenv(name, QFile::encodeName(value));
+    return qScopeGuard([name, wasSet, old] {
+        if (wasSet) {
+            qputenv(name, old);
+        } else {
+            qunsetenv(name);
+        }
+    });
+}
+
+QStringList check(const QString &package, const QList<QByteArray> &variants)
 {
     // KPackage takes a folder only as an absolute path.
     const QFileInfo folder(package);
@@ -144,15 +162,39 @@ QStringList check(const QString &package, const QList<QVariantMap> &variants)
     }();
     Q_UNUSED(engineReady)
 
+    // XDG_CONFIG_DIRS names a folder that is never made, as an empty one
+    // means /etc/xdg: an administrator's locked default there would win
+    // over the variant.
+    const QTemporaryDir config;
+    if (!config.isValid()) {
+        return {u"cannot make a folder for the screen's settings"_s};
+    }
+    const auto configHome = overrideEnvironment("XDG_CONFIG_HOME", config.path());
+    const auto configDirs = overrideEnvironment("XDG_CONFIG_DIRS", config.filePath(u"none"_s));
+    // Held for the call, so every Settings the screen makes shares it and
+    // rereads it with each variant. Open already, it would name the file it
+    // was first opened from: each variant would read that one instead.
+    const KSharedConfig::Ptr settings = KSharedConfig::openConfig(u"logoutscreenplusrc"_s);
+    if (settings->ref.loadRelaxed() != 1) {
+        return {u"the screen's settings were open before the check"_s};
+    }
+
     QStringList problems;
     consoleProblems = &problems;
     previousHandler = qInstallMessageHandler(collectConsole);
     // A load that reaches a cap fails the check already; the next ones would
     // most likely wait as long.
     bool capped = false;
-    for (const QVariantMap &variant : variants) {
+    for (const QByteArray &variant : variants) {
+        QFile file(config.filePath(u"logoutscreenplusrc"_s));
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(variant) != variant.size() || !file.flush()) {
+            problems << u"cannot write the screen's settings: %1"_s.arg(file.errorString());
+            break;
+        }
+        file.close();
+        settings->reparseConfiguration();
         for (const FakeGreeter::State &state : FakeGreeter::statesToCheck()) {
-            const Load load = loadOnce(engine.get(), url, state, variant);
+            const Load load = loadOnce(engine.get(), url, state);
             problems << load.problems;
             engine->clearComponentCache();
             capped = load.capped;
