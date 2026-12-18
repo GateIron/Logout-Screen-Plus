@@ -70,6 +70,10 @@ QQC2.AbstractButton {
         }
     }
 
+    function moveFocus(forward: bool): void {
+        nextItemInFocusChain(forward).forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason);
+    }
+
     Keys.onPressed: event => {
         controls.stopCountdown();
         switch (event.key) {
@@ -78,12 +82,18 @@ QQC2.AbstractButton {
             button.animateClick();
             break;
         case Qt.Key_Down:
-        case Qt.Key_Right:
-            button.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason);
+            button.moveFocus(true);
             break;
         case Qt.Key_Up:
+            button.moveFocus(false);
+            break;
+        // Mirroring turns the screen round but not the order of the focus
+        // chain, so in a right-to-left language Left goes forward.
+        case Qt.Key_Right:
+            button.moveFocus(!button.LayoutMirroring.enabled);
+            break;
         case Qt.Key_Left:
-            button.nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason);
+            button.moveFocus(button.LayoutMirroring.enabled);
             break;
         default:
             return;

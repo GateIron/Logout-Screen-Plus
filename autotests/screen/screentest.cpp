@@ -81,6 +81,12 @@ public:
         QTest::keyClick(window, Qt::Key(key));
     }
 
+    // As in a right-to-left language.
+    Q_INVOKABLE void setRightToLeft(bool rightToLeft)
+    {
+        QGuiApplication::setLayoutDirection(rightToLeft ? Qt::RightToLeft : Qt::LeftToRight);
+    }
+
     // The person's logoutscreenplusrc; empty for the defaults.
     Q_INVOKABLE void writeSettings(const QString &contents)
     {

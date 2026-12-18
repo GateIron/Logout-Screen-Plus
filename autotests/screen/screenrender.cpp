@@ -68,6 +68,8 @@ struct Case {
     bool updatePending = false;
     bool firmwareNext = false;
     int otherUsers = 0;
+    // As in a right-to-left language; the words stay English.
+    bool rightToLeft = false;
 };
 
 const QList<Case> cases{
@@ -101,6 +103,13 @@ const QList<Case> cases{
     // As much as the screen ever shows, on the shortest common screens.
     {.label = "Everything at once, 1280x800", .screens = {{1280, 800}}, .updatePending = true, .firmwareNext = true, .otherUsers = 2},
     {.label = "Everything at once, 1600x900", .screens = {{1600, 900}}, .updatePending = true, .firmwareNext = true, .otherUsers = 2},
+    {.label = "Right to left, 1920x1080", .screens = {{1920, 1080}}, .rightToLeft = true},
+    {.label = "Right to left, everything at once, 1366x768",
+     .screens = {{1366, 768}},
+     .updatePending = true,
+     .firmwareNext = true,
+     .otherUsers = 2,
+     .rightToLeft = true},
 };
 
 // The layouts, as the Layout setting numbers them.
@@ -447,6 +456,9 @@ int main(int argc, char *argv[])
     writeSettings(theCase, dir);
 
     QGuiApplication app(argc, argv);
+    if (theCase.rightToLeft) {
+        QGuiApplication::setLayoutDirection(Qt::RightToLeft);
+    }
     return render(theCase,
                   number,
                   parser.value(outOption),

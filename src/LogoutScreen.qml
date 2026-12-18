@@ -21,6 +21,12 @@ Item {
 
     readonly property Settings settings: Settings {}
 
+    // In Arabic, Hebrew and the other right-to-left languages, the screen
+    // reads from the right, as Plasma's does: every anchor, layout and
+    // alignment below flips with it.
+    LayoutMirroring.enabled: Application.layoutDirection === Qt.RightToLeft
+    LayoutMirroring.childrenInherit: true
+
     Kirigami.Theme.inherit: false
     Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
 

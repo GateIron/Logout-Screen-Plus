@@ -63,6 +63,7 @@ TestCase {
     }
 
     function cleanup() {
+        harness.setRightToLeft(false);
         if (screen) {
             screen.destroy();
             screen = null;
@@ -390,6 +391,28 @@ TestCase {
         fastCountdown();
         tryCompare(update, "count", 1);
         compare(plain.count, 0);
+    }
+
+    // Left and Right go the way the screen reads, both ways round.
+    function test_arrowsFollowTheReadingDirection_data() {
+        const rows = [];
+        for (const row of init_data()) {
+            rows.push({ tag: row.tag, layout: row.layout, rightToLeft: false });
+            rows.push({ tag: row.tag + ", right to left", layout: row.layout, rightToLeft: true });
+        }
+        return rows;
+    }
+
+    function test_arrowsFollowTheReadingDirection(data) {
+        harness.setRightToLeft(data.rightToLeft);
+        open(data.layout);
+        const restart = action("restart");
+        restart.forceActiveFocus();
+        keyClick(Qt.Key_Left);
+        compare(test.Window.window.activeFocusItem, restart.nextItemInFocusChain(data.rightToLeft));
+        restart.forceActiveFocus();
+        keyClick(Qt.Key_Right);
+        compare(test.Window.window.activeFocusItem, restart.nextItemInFocusChain(!data.rightToLeft));
     }
 
     function test_anyKeyStopsTheCountdown(data) {
