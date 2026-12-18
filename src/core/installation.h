@@ -8,9 +8,9 @@
 
 namespace LogoutScreenPlus
 {
-// Where everything the choice of screen depends on is. installedPaths()
-// (installedpaths.h) gives the installed ones; tests make their own.
-struct Paths {
+// Where everything the choice of screen depends on is, and what it is.
+// installed() (installed.h) gives the installed one; tests make their own.
+struct Installation {
     QString plasmaService; // Plasma's own org.kde.LogoutPrompt.service
     QStringList greeterFolders; // where Plasma's builds put the greeter
     QString verdictDir; // where the compatibility check records its verdict

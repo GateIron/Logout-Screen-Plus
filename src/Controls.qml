@@ -31,12 +31,15 @@ FocusScope {
     // The next restart is an ordinary one again, whatever the greeter was told.
     property bool restartToFirmwareUndone
     readonly property bool countingDown: countdownTimer.running
+    // Part of the timer's binding rather than its stop(), which would last
+    // only until any of the binding's inputs changed and restarted it.
+    property bool countdownStopped
 
     // To the preselected action, when the one that had the keyboard goes.
     signal preselectedFocusRequested
 
     function stopCountdown(): void {
-        countdownTimer.stop();
+        countdownStopped = true;
     }
 
     function trigger(key: string): void {
@@ -131,7 +134,7 @@ FocusScope {
         repeat: true
         // Only the launcher's own action: when the machine does not offer it,
         // the selection falls back, and nobody chose that.
-        running: root.actions.countdown > 0 && root.actions.preselected === root.actions.request
+        running: !root.countdownStopped && root.actions.countdown > 0 && root.actions.preselected === root.actions.request
         onTriggered: {
             root.remaining--;
             if (root.remaining <= 0) {

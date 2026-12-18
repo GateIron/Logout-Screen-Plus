@@ -3,7 +3,7 @@
 
 #include "checkdebug.h"
 #include "greeter.h"
-#include "installedpaths.h"
+#include "installed.h"
 #include "namescan.h"
 #include "screenload.h"
 #include "variants.h"
@@ -151,7 +151,7 @@ int main(int argc, char *argv[])
         app = std::make_unique<QCoreApplication>(argc, argv);
     }
     app->setApplicationName(u"logout-screen-plus-check"_s);
-    app->setApplicationVersion(LogoutScreenPlus::installedPaths().version);
+    app->setApplicationVersion(LogoutScreenPlus::installed().version);
 
     QCommandLineParser parser;
     parser.setApplicationDescription(u"Checks that Logout Screen Plus still works with the installed Plasma logout greeter."_s);
@@ -161,9 +161,9 @@ int main(int argc, char *argv[])
     const QCommandLineOption packageOption(u"package"_s,
                                            u"The shell package whose logout screen to load: an id or a folder."_s,
                                            u"package"_s,
-                                           LogoutScreenPlus::installedPaths().packageId);
+                                           LogoutScreenPlus::installed().packageId);
     const QCommandLineOption recordOption(u"record"_s, u"Record the verdict for the greeter launcher, and exit 0 once it is recorded."_s);
-    const QCommandLineOption verdictDirOption(u"verdict-dir"_s, u"Where to record the verdict."_s, u"folder"_s, LogoutScreenPlus::installedPaths().verdictDir);
+    const QCommandLineOption verdictDirOption(u"verdict-dir"_s, u"Where to record the verdict."_s, u"folder"_s, LogoutScreenPlus::installed().verdictDir);
     const QCommandLineOption scanOnlyOption(u"scan-only"_s, u"Only look for the names in the greeter."_s);
     const QCommandLineOption loadOnlyOption(u"load-only"_s, u"Only load the screen, in this process."_s);
     parser.addOptions({greeterOption, packageOption, recordOption, verdictDirOption, scanOnlyOption, loadOnlyOption});
@@ -190,15 +190,14 @@ int main(int argc, char *argv[])
     // that fails, crashes or is killed from here on leaves no verdict, and the
     // launcher then starts Plasma's own screen.
     if (parser.isSet(recordOption)) {
-        QString error;
-        if (!LogoutScreenPlus::Verdict::discard(parser.value(verdictDirOption), &error)) {
+        if (const QString error = LogoutScreenPlus::Verdict::discard(parser.value(verdictDirOption)); !error.isEmpty()) {
             err << "Cannot remove the old verdict: " << error << '\n';
             return 2;
         }
     }
 
     LogoutScreenPlus::Verdict verdict;
-    verdict.greeter = parser.isSet(greeterOption) ? parser.value(greeterOption) : LogoutScreenPlus::plasmaGreeter(LogoutScreenPlus::installedPaths());
+    verdict.greeter = parser.isSet(greeterOption) ? parser.value(greeterOption) : LogoutScreenPlus::plasmaGreeter(LogoutScreenPlus::installed());
     verdict.version = app->applicationVersion();
     verdict.checked = QDateTime::currentDateTimeUtc();
     if (verdict.greeter.isEmpty()) {
@@ -229,8 +228,7 @@ int main(int argc, char *argv[])
     }
 
     if (parser.isSet(recordOption)) {
-        QString error;
-        if (!verdict.write(parser.value(verdictDirOption), &error)) {
+        if (const QString error = verdict.write(parser.value(verdictDirOption)); !error.isEmpty()) {
             err << "Cannot record the verdict: " << error << '\n';
             return 2;
         }

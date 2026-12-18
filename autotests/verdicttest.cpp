@@ -42,10 +42,9 @@ void VerdictTest::writesAndReplaces()
 {
     QTemporaryDir tmp;
     const QString dir = tmp.filePath(u"var/lib/logout-screen-plus"_s);
-    QString error;
 
-    QVERIFY2(sample(false).write(dir, &error), qPrintable(error));
-    QVERIFY2(sample(true).write(dir, &error), qPrintable(error));
+    QCOMPARE(sample(false).write(dir), QString());
+    QCOMPARE(sample(true).write(dir), QString());
 
     // Only the verdict: QSaveFile's temporary file is renamed over it.
     QCOMPARE(QDir(dir).entryList(QDir::Files | QDir::Hidden), QStringList{u"verdict"_s});
@@ -66,10 +65,9 @@ void VerdictTest::readableWhateverTheUmask()
     QTemporaryDir tmp;
     const QString dir = tmp.filePath(u"logout-screen-plus"_s);
     const mode_t previous = umask(077);
-    QString error;
-    const bool written = sample(true).write(dir, &error);
+    const QString error = sample(true).write(dir);
     umask(previous);
-    QVERIFY2(written, qPrintable(error));
+    QCOMPARE(error, QString());
 
     struct stat info;
     QCOMPARE(stat(QFile::encodeName(dir).constData(), &info), 0);
@@ -81,11 +79,10 @@ void VerdictTest::readableWhateverTheUmask()
 void VerdictTest::readsBack()
 {
     QTemporaryDir tmp;
-    QString error;
     QVERIFY(!LogoutScreenPlus::Verdict::read(tmp.path()));
 
     const LogoutScreenPlus::Verdict written = sample(false);
-    QVERIFY2(written.write(tmp.path(), &error), qPrintable(error));
+    QCOMPARE(written.write(tmp.path()), QString());
     const std::optional<LogoutScreenPlus::Verdict> read = LogoutScreenPlus::Verdict::read(tmp.path());
     QVERIFY(read);
     QCOMPARE(read->pass, false);
@@ -126,11 +123,10 @@ void VerdictTest::hashesTheGreeter()
 void VerdictTest::discardsTheOldVerdict()
 {
     QTemporaryDir tmp;
-    QString error;
-    QVERIFY2(LogoutScreenPlus::Verdict::discard(tmp.path(), &error), qPrintable(error));
+    QCOMPARE(LogoutScreenPlus::Verdict::discard(tmp.path()), QString());
 
-    QVERIFY2(sample(true).write(tmp.path(), &error), qPrintable(error));
-    QVERIFY2(LogoutScreenPlus::Verdict::discard(tmp.path(), &error), qPrintable(error));
+    QCOMPARE(sample(true).write(tmp.path()), QString());
+    QCOMPARE(LogoutScreenPlus::Verdict::discard(tmp.path()), QString());
     QVERIFY(!QFile::exists(tmp.filePath(u"verdict"_s)));
 }
 

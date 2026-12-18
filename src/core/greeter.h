@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "paths.h"
+#include "installation.h"
 
 namespace LogoutScreenPlus
 {
@@ -12,5 +12,5 @@ namespace LogoutScreenPlus
 // ksmserver-logout-greeter will do: anything else is some override of the
 // service that starts it another way. Failing that, the first in Plasma's
 // greeter folders; empty if there is none.
-QString plasmaGreeter(const Paths &paths);
+QString plasmaGreeter(const Installation &installation);
 }

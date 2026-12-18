@@ -17,9 +17,9 @@ static bool isGreeter(const QString &program)
     return info.fileName() == u"ksmserver-logout-greeter"_s && info.isExecutable() && info.isFile();
 }
 
-QString plasmaGreeter(const Paths &paths)
+QString plasmaGreeter(const Installation &installation)
 {
-    QFile service(paths.plasmaService);
+    QFile service(installation.plasmaService);
     if (service.open(QIODevice::ReadOnly | QIODevice::Text)) {
         while (!service.atEnd()) {
             const QString line = QString::fromUtf8(service.readLine()).trimmed();
@@ -32,7 +32,7 @@ QString plasmaGreeter(const Paths &paths)
             }
         }
     }
-    for (const QString &folder : paths.greeterFolders) {
+    for (const QString &folder : installation.greeterFolders) {
         const QString program = QDir(folder).filePath(u"ksmserver-logout-greeter"_s);
         if (isGreeter(program)) {
             return program;

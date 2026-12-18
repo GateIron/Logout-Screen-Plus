@@ -66,32 +66,29 @@ std::optional<Verdict> Verdict::read(const QString &dir)
     return verdict;
 }
 
-bool Verdict::discard(const QString &dir, QString *error)
+QString Verdict::discard(const QString &dir)
 {
     QFile file(QDir(dir).filePath(u"verdict"_s));
     if (!file.exists() || file.remove()) {
-        return true;
+        return {};
     }
-    *error = file.errorString();
-    return false;
+    return file.errorString();
 }
 
-bool Verdict::write(const QString &dir, QString *error) const
+QString Verdict::write(const QString &dir) const
 {
     // The launcher reads it as whoever is signed in, whatever umask the
     // caller had.
     constexpr auto readable = QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther;
     constexpr auto searchable = readable | QFileDevice::ExeOwner | QFileDevice::ExeGroup | QFileDevice::ExeOther;
     if (!QDir().mkpath(dir) || !QFile::setPermissions(dir, searchable)) {
-        *error = u"cannot create %1"_s.arg(dir);
-        return false;
+        return u"cannot create %1"_s.arg(dir);
     }
     QSaveFile file(dir + u"/verdict"_s);
     if (!file.open(QIODevice::WriteOnly) || !file.setPermissions(readable) || file.write(serialize()) < 0 || !file.commit()) {
-        *error = file.errorString();
-        return false;
+        return file.errorString();
     }
-    return true;
+    return {};
 }
 
 QByteArray sha256Hex(const QString &path)

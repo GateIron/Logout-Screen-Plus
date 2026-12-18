@@ -3,11 +3,11 @@
 
 #pragma once
 
-#include "paths.h"
+#include "installation.h"
 
 namespace LogoutScreenPlus
 {
-inline Paths installedPaths()
+inline Installation installed()
 {
     using namespace Qt::StringLiterals;
     return {

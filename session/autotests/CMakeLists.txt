@@ -12,9 +12,9 @@ set(SESSION_FOLDER ${TEST_DIR}/xdg)
 set(LAUNCHER ${TEST_DIR}/greeter)
 set(CHOOSE ${TEST_DIR}/choose)
 
-configure_file(${PROJECT_SOURCE_DIR}/src/core/installedpaths.h.in realgreeterpaths/installedpaths.h @ONLY)
+configure_file(${PROJECT_SOURCE_DIR}/src/core/installed.h.in realgreeterinstallation/installed.h @ONLY)
 add_executable(realgreetertest-choose ../choose.cpp)
-target_include_directories(realgreetertest-choose PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/realgreeterpaths)
+target_include_directories(realgreetertest-choose PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/realgreeterinstallation)
 target_link_libraries(realgreetertest-choose PRIVATE LogoutScreenPlusChoice)
 set_target_properties(realgreetertest-choose PROPERTIES OUTPUT_NAME choose RUNTIME_OUTPUT_DIRECTORY ${TEST_DIR})
 
@@ -41,9 +41,9 @@ set(VERDICT_DIR ${TEST_DIR})
 set(INSTALLED_PACKAGE ${TEST_DIR}/share/plasma/shells/${SHELL_PACKAGE_ID})
 set(CHOOSE ${TEST_DIR}/choose)
 
-configure_file(${PROJECT_SOURCE_DIR}/src/core/installedpaths.h.in testpaths/installedpaths.h @ONLY)
+configure_file(${PROJECT_SOURCE_DIR}/src/core/installed.h.in testinstallation/installed.h @ONLY)
 add_executable(launchertest-choose ../choose.cpp)
-target_include_directories(launchertest-choose PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/testpaths)
+target_include_directories(launchertest-choose PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/testinstallation)
 target_link_libraries(launchertest-choose PRIVATE LogoutScreenPlusChoice)
 set_target_properties(launchertest-choose PROPERTIES OUTPUT_NAME choose RUNTIME_OUTPUT_DIRECTORY ${TEST_DIR})
 

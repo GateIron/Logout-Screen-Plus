@@ -26,7 +26,7 @@ public:
     ScreenChoice::Reason reason() const;
     QString detail() const;
 
-    void refresh(const Paths &paths);
+    void refresh(const Installation &installation);
 
 Q_SIGNALS:
     void changed();

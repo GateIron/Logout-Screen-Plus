@@ -9,7 +9,7 @@ set(CHOOSE "${KDE_INSTALL_FULL_LIBEXECDIR}/logout-screen-plus/choose")
 
 add_executable(logout-screen-plus-choose choose.cpp)
 set_target_properties(logout-screen-plus-choose PROPERTIES OUTPUT_NAME choose)
-target_link_libraries(logout-screen-plus-choose PRIVATE LogoutScreenPlusChoice LogoutScreenPlusInstalledPaths)
+target_link_libraries(logout-screen-plus-choose PRIVATE LogoutScreenPlusChoice LogoutScreenPlusInstalled)
 install(TARGETS logout-screen-plus-choose DESTINATION ${KDE_INSTALL_LIBEXECDIR}/logout-screen-plus)
 
 configure_file(greeter.in greeter @ONLY)

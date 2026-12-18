@@ -24,7 +24,7 @@ public:
     TestMachine()
     {
         using namespace Qt::StringLiterals;
-        paths = {
+        installation = {
             .plasmaService = path(u"services/org.kde.LogoutPrompt.service"_s),
             .greeterFolders = {path(u"lib"_s)},
             .verdictDir = path(u"var/lib/logout-screen-plus"_s),
@@ -46,7 +46,7 @@ public:
         qputenv("XDG_CONFIG_HOME", QFile::encodeName(path(u"config"_s)));
         qputenv("XDG_CONFIG_DIRS", QFile::encodeName(path(u"xdg"_s)));
         qputenv("XDG_DATA_HOME", QFile::encodeName(path(u"home"_s)));
-        qputenv("XDG_DATA_DIRS", QFile::encodeName(paths.sessionFolder + u':' + path(u"share"_s)));
+        qputenv("XDG_DATA_DIRS", QFile::encodeName(installation.sessionFolder + u':' + path(u"share"_s)));
         qunsetenv("PLASMA_DEFAULT_SHELL");
     }
 
@@ -72,12 +72,11 @@ public:
         verdict.pass = pass;
         verdict.greeter = otherGreeter.isEmpty() ? greeter : otherGreeter;
         verdict.greeterSha256 = otherSha256.isNull() ? LogoutScreenPlus::sha256Hex(greeter) : otherSha256;
-        verdict.version = otherVersion.isEmpty() ? paths.version : otherVersion;
+        verdict.version = otherVersion.isEmpty() ? installation.version : otherVersion;
         if (!pass) {
             verdict.reasons = {u"the greeter no longer has maysd"_s};
         }
-        QString error;
-        if (!verdict.write(paths.verdictDir, &error)) {
+        if (const QString error = verdict.write(installation.verdictDir); !error.isEmpty()) {
             qFatal("%s", qPrintable(error));
         }
     }
@@ -86,7 +85,7 @@ public:
     static constexpr QByteArrayView metadata = R"({"KPackageStructure": "Plasma/Shell", "KPlugin": {"Id": "com.gateiron.logoutscreenplus"},
 "X-Plasma-FallbackPackage": "org.kde.plasma.desktop"})";
 
-    LogoutScreenPlus::Paths paths;
+    LogoutScreenPlus::Installation installation;
     QString greeter;
 
 private:

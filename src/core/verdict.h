@@ -35,8 +35,9 @@ struct Verdict {
 
     // Replaces <dir>/verdict in one step, creating dir if need be; a reader
     // sees the old verdict or the new one, never part of either. The file is
-    // 0644 and the folder 0755, whatever the umask.
-    bool write(const QString &dir, QString *error) const;
+    // 0644 and the folder 0755, whatever the umask. Returns why it could not,
+    // or an empty string.
+    [[nodiscard]] QString write(const QString &dir) const;
 
     // The verdict in <dir>, or none if there is none or it cannot be read.
     // Keys it does not know are skipped.
@@ -44,7 +45,8 @@ struct Verdict {
 
     // Removes <dir>/verdict, if there is one, before a new check: a check
     // that never gets to write() then leaves no verdict, not an old pass.
-    static bool discard(const QString &dir, QString *error);
+    // Returns why it could not, or an empty string.
+    [[nodiscard]] static QString discard(const QString &dir);
 };
 
 // SHA-256 of a file, hex; empty if it cannot be read.

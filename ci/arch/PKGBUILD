@@ -15,7 +15,10 @@ pkgdesc='A logout screen for Plasma with Lock, Switch User, Restart to UEFI and 
 arch=(x86_64)
 url='https://github.com/HumanJHawkins/Logout-Screen-Plus'
 license=(GPL-2.0-or-later)
-depends=(glibc
+# The launcher, which is sh, and the hooks call coreutils (cut, head,
+# mktemp, rm, timeout) and sed: base is listed like anything else.
+depends=(coreutils
+         glibc
          kcmutils
          kconfig
          kcoreaddons
@@ -29,6 +32,7 @@ depends=(glibc
          plasma-workspace
          qt6-base
          qt6-declarative
+         sed
          sh)
 makedepends=(cmake extra-cmake-modules)
 install=logout-screen-plus.install

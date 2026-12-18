@@ -182,7 +182,7 @@ void KcmTest::explainsPlasmasScreen()
         writeConfig(m_configDir.path(), u"plasmashellrc"_s, "[Shell]\nShellPackage=org.kde.plasma.mobileshell\n");
         break;
     case Change::PackageMissing:
-        QVERIFY(QDir(machine.paths.installedPackage).removeRecursively());
+        QVERIFY(QDir(machine.installation.installedPackage).removeRecursively());
         break;
     case Change::PackageShadowed:
         machine.write(u"home/plasma/shells/com.gateiron.logoutscreenplus/metadata.json"_s, TestMachine::metadata.toByteArray());
@@ -191,7 +191,7 @@ void KcmTest::explainsPlasmasScreen()
         QVERIFY(QFile::remove(machine.greeter));
         break;
     case Change::NoVerdict:
-        QVERIFY(QFile::remove(machine.paths.verdictDir + u"/verdict"_s));
+        QVERIFY(QFile::remove(machine.installation.verdictDir + u"/verdict"_s));
         break;
     case Change::CheckFailed:
         machine.writeVerdict(false);
@@ -208,7 +208,7 @@ void KcmTest::explainsPlasmasScreen()
     QVERIFY(kcm);
     auto *status = kcm->findChild<LogoutScreenPlus::ScreenStatus *>();
     QVERIFY(status);
-    status->refresh(machine.paths);
+    status->refresh(machine.installation);
 
     const QObject *header = findByName(kcm.get(), u"screenMessage"_s);
     QVERIFY(header);

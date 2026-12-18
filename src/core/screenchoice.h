@@ -3,13 +3,13 @@
 
 #pragma once
 
-#include "paths.h"
+#include "installation.h"
 
 #include <QObject>
 
 /*
     Whether the logout greeter shows this screen or Plasma's own, decided
-    here only: the greeter launcher asks through logout-screen-plus-choose,
+    here only: the greeter launcher asks through its helper, choose,
     and the settings page shows why when it is Plasma's.
 */
 namespace LogoutScreenPlus
@@ -52,11 +52,11 @@ struct Choice {
 };
 
 // Everything but NotInSession, which a running launcher has settled.
-Choice chooseScreen(const Paths &paths);
+Choice chooseScreen(const Installation &installation);
 
 // Whether this process's session would start the greeter through this
 // package's launcher: environment.d put its folder in XDG_DATA_DIRS.
-bool startsInThisSession(const Paths &paths);
+bool startsInThisSession(const Installation &installation);
 
 // A choice in a line of English, for the journal.
 QString describe(const Choice &choice);

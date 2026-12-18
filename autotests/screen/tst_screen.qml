@@ -401,6 +401,10 @@ TestCase {
         const plainReboot = signalSpy("rebootRequested");
         keyClick(Qt.Key_Shift);
         verify(!controls.countingDown);
+        // And stays stopped when anything the countdown depends on changes
+        // after, as the settings can while the screen is up.
+        controls.settings.countdown = 2;
+        verify(!controls.countingDown);
         wait(100);
         compare(reboot.count + plainReboot.count, 0);
     }

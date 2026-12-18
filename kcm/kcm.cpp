@@ -3,7 +3,7 @@
 
 #include "kcm.h"
 
-#include "installedpaths.h"
+#include "installed.h"
 #include "kcmdata.h"
 
 #include <KPluginFactory>
@@ -18,7 +18,7 @@ Kcm::Kcm(QObject *parent, const KPluginMetaData &metaData)
     , m_screenStatus(new ScreenStatus(this))
 {
     setButtons(Apply | Default);
-    m_screenStatus->refresh(installedPaths());
+    m_screenStatus->refresh(installed());
 }
 
 Settings *Kcm::settings() const
@@ -39,7 +39,7 @@ ScreenStatus *Kcm::screenStatus() const
 void Kcm::save()
 {
     KQuickManagedConfigModule::save();
-    m_screenStatus->refresh(installedPaths());
+    m_screenStatus->refresh(installed());
 }
 }
 

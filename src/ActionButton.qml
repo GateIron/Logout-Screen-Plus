@@ -16,7 +16,11 @@ QQC2.AbstractButton {
     required property Controls controls
     // An action from ActionModel, or none for Cancel.
     property var entry: null
-    property real size: 1.8 // times the default font size
+    // Times the default font size. Not Kirigami.Heading's levels: those are
+    // a few fixed steps made for page titles, while each layout here tunes
+    // its sizes against the others so that every screen in screenrender's
+    // cases fits.
+    property real size: 1.8
     property int iconSize: 0 // 0: no icon
     property int alignment: Qt.AlignLeft
     property real textOpacity: 1

@@ -13,7 +13,7 @@ kcmutils_generate_module_data(kcm_logoutscreenplus
 
 target_link_libraries(kcm_logoutscreenplus PRIVATE
     LogoutScreenPlus
-    LogoutScreenPlusInstalledPaths
+    LogoutScreenPlusInstalled
     KF6::ConfigCore
     KF6::CoreAddons
     KF6::KCMUtilsCore

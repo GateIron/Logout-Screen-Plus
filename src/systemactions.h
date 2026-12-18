@@ -12,7 +12,7 @@
 
 namespace LogoutScreenPlus
 {
-/// The screen's actions the logout greeter does not run itself.
+// The screen's actions the logout greeter does not run itself.
 class LOGOUTSCREENPLUS_EXPORT SystemActions : public QObject
 {
     Q_OBJECT
@@ -39,17 +39,17 @@ public:
     bool canOpenSystemMonitor() const;
     bool canOpenSettings() const;
 
-    /// Asks logind to start the firmware setup at the next restart; readyToRestart() or failed() follows.
+    // Asks logind to start the firmware setup at the next restart; readyToRestart() or failed() follows.
     Q_INVOKABLE void restartToFirmware();
-    /// Asks logind for an ordinary next restart after all; restartToFirmwareUndone() or failed() follows.
+    // Asks logind for an ordinary next restart after all; restartToFirmwareUndone() or failed() follows.
     Q_INVOKABLE void undoRestartToFirmware();
-    /// Locks the screen, then asks the display manager for its login screen; switchedToGreeter() or failed() follows.
+    // Locks the screen, then asks the display manager for its login screen; switchedToGreeter() or failed() follows.
     Q_INVOKABLE void switchUser();
-    /// Opens the Users page of System Settings, where a password is changed; launched() or failed() follows.
+    // Opens the Users page of System Settings, where a password is changed; launched() or failed() follows.
     Q_INVOKABLE void changePassword();
-    /// Opens System Monitor; launched() or failed() follows.
+    // Opens System Monitor; launched() or failed() follows.
     Q_INVOKABLE void openSystemMonitor();
-    /// Opens Logout Screen Plus's own page of System Settings; launched() or failed() follows.
+    // Opens Logout Screen Plus's own page of System Settings; launched() or failed() follows.
     Q_INVOKABLE void openSettings();
 
 Q_SIGNALS:

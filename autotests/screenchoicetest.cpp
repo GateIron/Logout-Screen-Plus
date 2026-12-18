@@ -50,7 +50,7 @@ void ScreenChoiceTest::cleanup()
 
 void ScreenChoiceTest::inUse()
 {
-    const Choice choice = chooseScreen(m_machine->paths);
+    const Choice choice = chooseScreen(m_machine->installation);
     QCOMPARE(choice.reason, ScreenChoice::InUse);
     QCOMPARE(choice.greeter, m_machine->greeter);
 }
@@ -69,13 +69,13 @@ void ScreenChoiceTest::chosenInSettings()
     QFETCH(QString, folder);
     QFETCH(QByteArray, value);
     m_machine->write(folder + u"/logoutscreenplusrc"_s, "[General]\nUsePlasmaScreen=" + value + '\n');
-    QCOMPARE(chooseScreen(m_machine->paths).reason, ScreenChoice::ChosenInSettings);
+    QCOMPARE(chooseScreen(m_machine->installation).reason, ScreenChoice::ChosenInSettings);
 }
 
 void ScreenChoiceTest::sessionShell()
 {
     qputenv("PLASMA_DEFAULT_SHELL", "org.kde.plasma.mobileshell");
-    const Choice choice = chooseScreen(m_machine->paths);
+    const Choice choice = chooseScreen(m_machine->installation);
     QCOMPARE(choice.reason, ScreenChoice::SessionShell);
     QCOMPARE(choice.detail, u"org.kde.plasma.mobileshell"_s);
 }
@@ -83,7 +83,7 @@ void ScreenChoiceTest::sessionShell()
 void ScreenChoiceTest::sessionNamingTheDesktopShell()
 {
     qputenv("PLASMA_DEFAULT_SHELL", "org.kde.plasma.desktop");
-    QCOMPARE(chooseScreen(m_machine->paths).reason, ScreenChoice::InUse);
+    QCOMPARE(chooseScreen(m_machine->installation).reason, ScreenChoice::InUse);
 }
 
 void ScreenChoiceTest::shellOverride_data()
@@ -97,49 +97,49 @@ void ScreenChoiceTest::shellOverride()
 {
     QFETCH(QString, file);
     m_machine->write(u"config/"_s + file, "[Shell]\nShellPackage=org.example.shell\n");
-    const Choice choice = chooseScreen(m_machine->paths);
+    const Choice choice = chooseScreen(m_machine->installation);
     QCOMPARE(choice.reason, ScreenChoice::ShellOverride);
     QCOMPARE(choice.detail, u"org.example.shell"_s);
 }
 
 void ScreenChoiceTest::packageMissing()
 {
-    QVERIFY(QDir(m_machine->paths.installedPackage).removeRecursively());
-    QCOMPARE(chooseScreen(m_machine->paths).reason, ScreenChoice::PackageMissing);
+    QVERIFY(QDir(m_machine->installation.installedPackage).removeRecursively());
+    QCOMPARE(chooseScreen(m_machine->installation).reason, ScreenChoice::PackageMissing);
 }
 
 void ScreenChoiceTest::packageShadowed()
 {
     m_machine->write(u"home/plasma/shells/com.gateiron.logoutscreenplus/metadata.json"_s, TestMachine::metadata.toByteArray());
-    const Choice choice = chooseScreen(m_machine->paths);
+    const Choice choice = chooseScreen(m_machine->installation);
     QCOMPARE(choice.reason, ScreenChoice::PackageShadowed);
     QCOMPARE(choice.detail, QFileInfo(m_machine->path(u"home/plasma/shells/com.gateiron.logoutscreenplus"_s)).canonicalFilePath());
 }
 
 void ScreenChoiceTest::packageIncomplete()
 {
-    QVERIFY(QFile::remove(m_machine->paths.installedPackage + u"/contents/logout/Logout.qml"_s));
-    QCOMPARE(chooseScreen(m_machine->paths).reason, ScreenChoice::PackageIncomplete);
+    QVERIFY(QFile::remove(m_machine->installation.installedPackage + u"/contents/logout/Logout.qml"_s));
+    QCOMPARE(chooseScreen(m_machine->installation).reason, ScreenChoice::PackageIncomplete);
 }
 
 void ScreenChoiceTest::noGreeter()
 {
     QVERIFY(QFile::remove(m_machine->greeter));
-    const Choice choice = chooseScreen(m_machine->paths);
+    const Choice choice = chooseScreen(m_machine->installation);
     QCOMPARE(choice.reason, ScreenChoice::NoGreeter);
     QVERIFY(choice.greeter.isEmpty());
 }
 
 void ScreenChoiceTest::noVerdict()
 {
-    QVERIFY(QFile::remove(m_machine->paths.verdictDir + u"/verdict"_s));
-    QCOMPARE(chooseScreen(m_machine->paths).reason, ScreenChoice::NoVerdict);
+    QVERIFY(QFile::remove(m_machine->installation.verdictDir + u"/verdict"_s));
+    QCOMPARE(chooseScreen(m_machine->installation).reason, ScreenChoice::NoVerdict);
 }
 
 void ScreenChoiceTest::checkFailed()
 {
     m_machine->writeVerdict(false);
-    const Choice choice = chooseScreen(m_machine->paths);
+    const Choice choice = chooseScreen(m_machine->installation);
     QCOMPARE(choice.reason, ScreenChoice::CheckFailed);
     QCOMPARE(choice.detail, u"the greeter no longer has maysd"_s);
 }
@@ -161,19 +161,19 @@ void ScreenChoiceTest::verdictStale()
     QFETCH(QByteArray, sha256);
     QFETCH(QString, version);
     m_machine->writeVerdict(true, greeter, sha256, version);
-    QCOMPARE(chooseScreen(m_machine->paths).reason, ScreenChoice::VerdictStale);
+    QCOMPARE(chooseScreen(m_machine->installation).reason, ScreenChoice::VerdictStale);
 }
 
 // The settings page also asks whether this session would start it at all.
 void ScreenChoiceTest::notInSession()
 {
     ScreenStatus status;
-    status.refresh(m_machine->paths);
+    status.refresh(m_machine->installation);
     QCOMPARE(status.reason(), ScreenChoice::InUse);
 
     qputenv("XDG_DATA_DIRS", QFile::encodeName(m_machine->path(u"share"_s)));
-    QCOMPARE(chooseScreen(m_machine->paths).reason, ScreenChoice::InUse);
-    status.refresh(m_machine->paths);
+    QCOMPARE(chooseScreen(m_machine->installation).reason, ScreenChoice::InUse);
+    status.refresh(m_machine->installation);
     QCOMPARE(status.reason(), ScreenChoice::NotInSession);
 }
 

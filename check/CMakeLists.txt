@@ -10,15 +10,15 @@ find_package(LibKWorkspace ${PROJECT_DEP_VERSION} REQUIRED)
 
 # What the greeter gives the screen, and a fake greeter that gives it; the
 # screen's own tests link this too.
-add_library(logoutscreenplusgreeter STATIC fakegreeter.cpp)
-target_include_directories(logoutscreenplusgreeter PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+add_library(LogoutScreenPlusFakeGreeter STATIC fakegreeter.cpp)
+target_include_directories(LogoutScreenPlusFakeGreeter PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # Only kworkspace.h's ShutdownType, to check the values against; linking the
 # library would make it a dependency of everything that links this.
-target_include_directories(logoutscreenplusgreeter PRIVATE $<TARGET_PROPERTY:PW::KWorkspace,INTERFACE_INCLUDE_DIRECTORIES>)
-target_link_libraries(logoutscreenplusgreeter PUBLIC Qt::Qml)
+target_include_directories(LogoutScreenPlusFakeGreeter PRIVATE $<TARGET_PROPERTY:PW::KWorkspace,INTERFACE_INCLUDE_DIRECTORIES>)
+target_link_libraries(LogoutScreenPlusFakeGreeter PUBLIC Qt::Qml)
 
-add_library(logoutscreenpluscheck STATIC namescan.cpp screenload.cpp)
-ecm_qt_declare_logging_category(logoutscreenpluscheck
+add_library(LogoutScreenPlusCheck STATIC namescan.cpp screenload.cpp)
+ecm_qt_declare_logging_category(LogoutScreenPlusCheck
     HEADER checkdebug.h
     IDENTIFIER LSP_CHECK
     CATEGORY_NAME logoutscreenplus.check
@@ -26,13 +26,13 @@ ecm_qt_declare_logging_category(logoutscreenpluscheck
     EXPORT LOGOUTSCREENPLUS
 )
 ecm_qt_install_logging_categories(EXPORT LOGOUTSCREENPLUS FILE logout-screen-plus.categories DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR})
-target_link_libraries(logoutscreenpluscheck
-    PUBLIC logoutscreenplusgreeter LogoutScreenPlusCore Qt::Quick
+target_link_libraries(LogoutScreenPlusCheck
+    PUBLIC LogoutScreenPlusFakeGreeter LogoutScreenPlusCore Qt::Quick
     PRIVATE KF6::ConfigCore KF6::Package KF6::I18nQml Plasma::PlasmaQuick
 )
 
 add_executable(logout-screen-plus-check main.cpp)
-target_link_libraries(logout-screen-plus-check PRIVATE logoutscreenpluscheck LogoutScreenPlusInstalledPaths)
+target_link_libraries(logout-screen-plus-check PRIVATE LogoutScreenPlusCheck LogoutScreenPlusInstalled)
 # The screen's enums as a header alone: the root process stays free of the
 # screen's library and what it brings in, and nobody need be able to read it.
 target_include_directories(logout-screen-plus-check PRIVATE $<TARGET_PROPERTY:LogoutScreenPlus,INTERFACE_INCLUDE_DIRECTORIES>)

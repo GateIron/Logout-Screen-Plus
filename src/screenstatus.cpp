@@ -20,10 +20,10 @@ QString ScreenStatus::detail() const
     return m_choice.detail;
 }
 
-void ScreenStatus::refresh(const Paths &paths)
+void ScreenStatus::refresh(const Installation &installation)
 {
-    m_choice = chooseScreen(paths);
-    if (m_choice.reason == ScreenChoice::InUse && !startsInThisSession(paths)) {
+    m_choice = chooseScreen(installation);
+    if (m_choice.reason == ScreenChoice::InUse && !startsInThisSession(installation)) {
         m_choice.reason = ScreenChoice::NotInSession;
     }
     Q_EMIT changed();

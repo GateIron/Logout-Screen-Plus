@@ -6,7 +6,7 @@ include(ECMAddTests)
 find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Test)
 
 ecm_add_tests(namescantest.cpp screenloadtest.cpp
-    LINK_LIBRARIES Qt::Test logoutscreenpluscheck
+    LINK_LIBRARIES Qt::Test LogoutScreenPlusCheck
 )
 ecm_add_test(variantstest.cpp
     LINK_LIBRARIES Qt::Test LogoutScreenPlus

@@ -7,8 +7,8 @@
 
 namespace LogoutScreenPlus
 {
-/// The desktop shell Plasma is set to use in place of its default, or an empty string.
-/// The logout greeter takes it over PLASMA_DEFAULT_SHELL, so while it is set this screen is not used.
-/// An entry in plasmarc counts too, though the greeter does not read it yet: our launcher follows this rule.
+// The desktop shell Plasma is set to use in place of its default, or an empty string.
+// The logout greeter takes it over PLASMA_DEFAULT_SHELL, so while it is set this screen is not used.
+// An entry in plasmarc counts too, though the greeter does not read it yet: our launcher follows this rule.
 QString shellOverride();
 }

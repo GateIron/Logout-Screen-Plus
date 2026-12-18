@@ -4,6 +4,12 @@
 version = 1
 
 [[annotations]]
-path = ["kcm/kcm_logoutscreenplus.json", "shell/metadata.json"]
+# JSON has no comments, and pacman's file list is compared line for line.
+path = [
+    "kcm/kcm_logoutscreenplus.json",
+    "shell/metadata.json",
+    "check/autotests/data/*/metadata.json",
+    "ci/arch/expected-files",
+]
 SPDX-FileCopyrightText = "2026 GateIron, LLC"
 SPDX-License-Identifier = "GPL-2.0-or-later"

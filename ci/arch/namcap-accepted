@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 GateIron, LLC
+# SPDX-License-Identifier: GPL-2.0-or-later
 # namcap findings that are right as they are; anything else fails CI.
 # The folder the compatibility check records its verdict in, owned so that it goes with the package
 logout-screen-plus W: Directory (var/lib/logout-screen-plus) is empty
@@ -8,3 +10,6 @@ logout-screen-plus W: Dependency included, but may not be needed ('plasma-worksp
 # The launcher is a POSIX sh script; namcap does not resolve sh, which bash provides
 logout-screen-plus W: Referenced library 'sh' is an uninstalled dependency (needed in files ['usr/lib/logout-screen-plus/greeter'])
 logout-screen-plus W: Dependency included, but may not be needed ('sh')
+# Called from the launcher, which is sh, and from the hooks: namcap does not follow the commands they run
+logout-screen-plus W: Dependency included, but may not be needed ('coreutils')
+logout-screen-plus W: Dependency included, but may not be needed ('sed')

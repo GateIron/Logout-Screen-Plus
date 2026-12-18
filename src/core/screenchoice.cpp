@@ -18,11 +18,11 @@ using namespace Qt::StringLiterals;
 
 namespace LogoutScreenPlus
 {
-Choice chooseScreen(const Paths &paths)
+Choice chooseScreen(const Installation &installation)
 {
     using namespace ScreenChoice;
     Choice choice;
-    choice.greeter = plasmaGreeter(paths);
+    choice.greeter = plasmaGreeter(installation);
     const auto off = [&choice](Reason reason, const QString &detail = {}) {
         choice.reason = reason;
         choice.detail = detail;
@@ -41,12 +41,12 @@ Choice chooseScreen(const Paths &paths)
     }
 
     // The copy the greeter will load, found the way it finds it.
-    const KPackage::Package package = KPackage::PackageLoader::self()->loadPackage(u"Plasma/Shell"_s, paths.packageId);
+    const KPackage::Package package = KPackage::PackageLoader::self()->loadPackage(u"Plasma/Shell"_s, installation.packageId);
     if (!package.isValid()) {
         return off(PackageMissing);
     }
     const QString found = QFileInfo(package.path()).canonicalFilePath();
-    if (found != QFileInfo(paths.installedPackage).canonicalFilePath()) {
+    if (found != QFileInfo(installation.installedPackage).canonicalFilePath()) {
         return off(PackageShadowed, found);
     }
     if (!QFileInfo::exists(found + u"/contents/logout/Logout.qml"_s)) {
@@ -56,23 +56,23 @@ Choice chooseScreen(const Paths &paths)
     if (choice.greeter.isEmpty()) {
         return off(NoGreeter);
     }
-    const std::optional<Verdict> verdict = Verdict::read(paths.verdictDir);
+    const std::optional<Verdict> verdict = Verdict::read(installation.verdictDir);
     if (!verdict) {
         return off(NoVerdict);
     }
     if (!verdict->pass) {
         return off(CheckFailed, verdict->reasons.value(0));
     }
-    if (verdict->version != paths.version || verdict->greeter != choice.greeter || verdict->greeterSha256.isEmpty()
+    if (verdict->version != installation.version || verdict->greeter != choice.greeter || verdict->greeterSha256.isEmpty()
         || verdict->greeterSha256 != sha256Hex(choice.greeter)) {
         return off(VerdictStale);
     }
     return choice;
 }
 
-bool startsInThisSession(const Paths &paths)
+bool startsInThisSession(const Installation &installation)
 {
-    return qEnvironmentVariable("XDG_DATA_DIRS").split(u':', Qt::SkipEmptyParts).contains(paths.sessionFolder);
+    return qEnvironmentVariable("XDG_DATA_DIRS").split(u':', Qt::SkipEmptyParts).contains(installation.sessionFolder);
 }
 
 QString describe(const Choice &choice)

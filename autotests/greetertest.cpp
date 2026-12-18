@@ -23,15 +23,15 @@ private:
     QString makeGreeter(const QString &folder, bool executable = true);
 
     std::unique_ptr<QTemporaryDir> m_dir;
-    LogoutScreenPlus::Paths m_paths;
+    LogoutScreenPlus::Installation m_installation;
 };
 
 void GreeterTest::init()
 {
     m_dir = std::make_unique<QTemporaryDir>();
     QVERIFY(m_dir->isValid());
-    m_paths.plasmaService = m_dir->filePath(u"org.kde.LogoutPrompt.service"_s);
-    m_paths.greeterFolders = {m_dir->filePath(u"first"_s), m_dir->filePath(u"second"_s)};
+    m_installation.plasmaService = m_dir->filePath(u"org.kde.LogoutPrompt.service"_s);
+    m_installation.greeterFolders = {m_dir->filePath(u"first"_s), m_dir->filePath(u"second"_s)};
 }
 
 QString GreeterTest::makeGreeter(const QString &folder, bool executable)
@@ -67,17 +67,17 @@ void GreeterTest::findsPlasmasGreeter()
     makeGreeter(u"second"_s);
     const QString first = makeGreeter(u"first"_s);
     if (!execLine.isEmpty()) {
-        QFile service(m_paths.plasmaService);
+        QFile service(m_installation.plasmaService);
         QVERIFY(service.open(QIODevice::WriteOnly));
         service.write(u"[D-BUS Service]\nName=org.kde.LogoutPrompt\n%1\n"_s.arg(execLine.arg(named)).toUtf8());
     }
 
-    QCOMPARE(LogoutScreenPlus::plasmaGreeter(m_paths), expected == u"named"_s ? named : first);
+    QCOMPARE(LogoutScreenPlus::plasmaGreeter(m_installation), expected == u"named"_s ? named : first);
 
     QFile::remove(first);
     QFile::remove(m_dir->filePath(u"second/ksmserver-logout-greeter"_s));
     if (expected != u"named"_s) {
-        QCOMPARE(LogoutScreenPlus::plasmaGreeter(m_paths), QString());
+        QCOMPARE(LogoutScreenPlus::plasmaGreeter(m_installation), QString());
     }
 }
 

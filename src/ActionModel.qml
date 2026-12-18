@@ -14,8 +14,6 @@ QtObject {
     required property var platform
     required property Settings settings
 
-    // How the screen was opened: "choose" (Ctrl+Alt+Del), or the action
-    // chosen in the application launcher: "logout", "restart", "shutdown".
     readonly property string request: greeter.request
 
     readonly property var session: [

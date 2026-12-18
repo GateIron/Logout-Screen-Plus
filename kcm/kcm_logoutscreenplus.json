@@ -13,7 +13,7 @@
         "Icon": "system-log-out",
         "License": "GPL-2.0-or-later",
         "Name": "Logout Screen Plus",
-        "Website": "https://GateIron.com"
+        "Website": "https://github.com/HumanJHawkins/Logout-Screen-Plus"
     },
     "X-KDE-Keywords": "logout,log out,ctrl+alt+del,lock,switch user,shutdown,shut down,restart,sleep,hibernate,uefi,firmware,change password,system monitor,task manager",
     "X-KDE-System-Settings-Parent-Category": "session",

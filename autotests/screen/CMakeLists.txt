@@ -14,7 +14,7 @@ file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/screens.json [=[{"screens": [
 set(screen_environment "QT_QPA_PLATFORM=offscreen:configfile=${CMAKE_CURRENT_BINARY_DIR}/screens.json;QML_IMPORT_PATH=${QT_QML_OUTPUT_DIRECTORY}")
 
 add_library(screentestsupport STATIC testgreeter.cpp)
-target_link_libraries(screentestsupport PUBLIC logoutscreenplusgreeter Qt::Qml)
+target_link_libraries(screentestsupport PUBLIC LogoutScreenPlusFakeGreeter Qt::Qml)
 
 ecm_add_test(screentest.cpp tst_screen.qml
     TEST_NAME screentest

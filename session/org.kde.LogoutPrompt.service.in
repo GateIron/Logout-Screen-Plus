@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GateIron, LLC
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 [D-BUS Service]
 Name=org.kde.LogoutPrompt
 Exec=@LAUNCHER@
