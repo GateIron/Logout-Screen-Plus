@@ -17,8 +17,13 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request makes its older run moot; on main every
+# commit keeps its result, since a release must be a commit with CI green.
+# So every other run is a group of its own: within one group, a queued run
+# cancels the one waiting before it whatever cancel-in-progress says, and
+# three quick pushes to main left the middle one cancelled.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -63,8 +68,13 @@ jobs:
       - name: Trust the workspace
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
+      # A deprecation fails only the kde-unstable build: there it is early
+      # warning, while on Arch's released Qt and KDE it would turn main red
+      # one morning with nothing changed here.
       - name: Configure
-        run: cmake -B build -G Ninja
+        run: >-
+          cmake -B build -G Ninja -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+          ${{ !inputs.kde-unstable && '-DCMAKE_CXX_FLAGS=-Wno-error=deprecated-declarations' || '' }}
 
       - name: Build
         run: cmake --build build
