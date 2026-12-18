@@ -107,7 +107,15 @@ void SystemActionsTest::initTestCase()
 
     const QString applications = m_dataDir.filePath(u"system/applications"_s);
     QVERIFY(QDir().mkpath(applications));
-    writeDesktopEntry(applications + u"/org.kde.plasma-systemmonitor.desktop"_s, "touch " + QFile::encodeName(m_dataDir.filePath(u"launched"_s)));
+    // Records the environment it was started with.
+    const QString recorder = m_dataDir.filePath(u"record-environment"_s);
+    QFile script(recorder);
+    QVERIFY(script.open(QIODevice::WriteOnly));
+    script.write("#!/bin/sh\nenv >\"$1.part\" && mv \"$1.part\" \"$1\"\n");
+    script.close();
+    QVERIFY(script.setPermissions(script.permissions() | QFileDevice::ExeOwner));
+    writeDesktopEntry(applications + u"/org.kde.plasma-systemmonitor.desktop"_s,
+                      QFile::encodeName(recorder) + ' ' + QFile::encodeName(m_dataDir.filePath(u"launched"_s)));
     // As on a machine with plasma-workspace but without System Settings.
     writeDesktopEntry(applications + u"/kcm_users.desktop"_s, "logout-screen-plus-no-such-program kcm_users");
     writeDesktopEntry(applications + u"/kcm_logoutscreenplus.desktop"_s, "touch " + QFile::encodeName(m_dataDir.filePath(u"settings"_s)));
@@ -172,11 +180,22 @@ void SystemActionsTest::noSettingsWhereRestricted()
 
 void SystemActionsTest::opensSystemMonitor()
 {
+    // As the launcher sets it for the greeter.
+    qputenv("PLASMA_DEFAULT_SHELL", "com.gateiron.logoutscreenplus");
+    const auto restore = qScopeGuard([] {
+        qunsetenv("PLASMA_DEFAULT_SHELL");
+    });
+
     SystemActions actions;
     QSignalSpy launched(&actions, &SystemActions::launched);
     actions.openSystemMonitor();
     QVERIFY(launched.wait());
-    QTRY_VERIFY(QFile::exists(m_dataDir.filePath(u"launched"_s)));
+    QFile environment(m_dataDir.filePath(u"launched"_s));
+    QTRY_VERIFY(environment.exists());
+    QVERIFY(environment.open(QIODevice::ReadOnly));
+    const QByteArray recorded = environment.readAll();
+    QVERIFY(recorded.contains("PATH="));
+    QVERIFY(!recorded.contains("PLASMA_DEFAULT_SHELL="));
 }
 
 void SystemActionsTest::opensSettings()

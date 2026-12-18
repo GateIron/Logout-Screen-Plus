@@ -111,6 +111,10 @@ void SystemActions::launch(const QString &desktopName)
         Q_EMIT failed(u"%1 is not installed"_s.arg(desktopName));
         return;
     }
+    // The launcher set this so the greeter would load this package, which it
+    // has by now. An app inherits the greeter's environment, and a plasmashell
+    // started from it would take this package for the desktop's shell.
+    qunsetenv("PLASMA_DEFAULT_SHELL");
     auto *job = new KIO::ApplicationLauncherJob(service);
     connect(job, &KJob::result, this, [this, job] {
         if (job->error()) {
