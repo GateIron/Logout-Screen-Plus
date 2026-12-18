@@ -13,7 +13,8 @@ import com.gateiron.logoutscreenplus as LSP
 KCM.SimpleKCM {
     id: root
 
-    readonly property bool inUse: !kcm.settings.usePlasmaScreen
+    // Chosen here; whether it is actually shown is the header's business.
+    readonly property bool chosen: !kcm.settings.usePlasmaScreen
 
     headerPaddingEnabled: false
     // Why Plasma's own screen shows instead, unless chosen here.
@@ -52,20 +53,34 @@ KCM.SimpleKCM {
 
     Kirigami.FormLayout {
         QQC2.CheckBox {
+            id: enableCheckBox
+
             objectName: "enableCheckBox"
-            text: i18ndc(LSP.Translation.domain, "@option:check", "Enable")
+            Kirigami.FormData.label: i18ndc(LSP.Translation.domain, "@label:checkbox", "Logout screen:")
+            text: i18ndc(LSP.Translation.domain, "@option:check", "Use Logout Screen Plus")
             // Stored the other way round, as UsePlasmaScreen, so that an
             // administrator's existing locked default keeps its meaning.
             checked: !kcm.settings.usePlasmaScreen
             onToggled: kcm.settings.usePlasmaScreen = !checked
-            QQC2.ToolTip.text: i18ndc(LSP.Translation.domain, "@info:tooltip", "Disable reverts to default Plasma screen.")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-            Accessible.description: QQC2.ToolTip.text
+            Accessible.description: offNote.text
             KCM.SettingStateBinding {
                 configObject: kcm.settings
                 settingName: "usePlasmaScreen"
             }
+        }
+        // On the page rather than in a tooltip, which touch, the keyboard and
+        // anyone not hovering never see.
+        QQC2.Label {
+            id: offNote
+
+            objectName: "offNote"
+            Layout.fillWidth: true
+            // Under the checkbox's text, not its box.
+            leftPadding: LayoutMirroring.enabled ? 0 : enableCheckBox.indicator.width + enableCheckBox.spacing
+            rightPadding: LayoutMirroring.enabled ? enableCheckBox.indicator.width + enableCheckBox.spacing : 0
+            text: i18ndc(LSP.Translation.domain, "@info", "Off: Plasma's default screen.")
+            font: Kirigami.Theme.smallFont
+            wrapMode: Text.Wrap
         }
 
         SettingComboBox {
@@ -79,12 +94,8 @@ KCM.SimpleKCM {
             ]
         }
 
-        Item {
-            Kirigami.FormData.isSection: true
-            Kirigami.FormData.label: i18ndc(LSP.Translation.domain, "@title:group", "Show")
-        }
-
         ShowCheckBox {
+            Kirigami.FormData.label: i18ndc(LSP.Translation.domain, "@label:checkbox", "Show:")
             text: i18ndc(LSP.Translation.domain, "@option:check", "Restart to UEFI firmware settings")
             settingName: "showRestartToFirmware"
         }
@@ -135,7 +146,7 @@ KCM.SimpleKCM {
                 KCM.SettingStateBinding {
                     configObject: kcm.settings
                     settingName: "countdown"
-                    extraEnabledConditions: root.inUse
+                    extraEnabledConditions: root.chosen
                 }
             }
             Kirigami.ContextualHelpButton {
@@ -154,7 +165,7 @@ KCM.SimpleKCM {
         KCM.SettingStateBinding {
             configObject: kcm.settings
             settingName: showCheckBox.settingName
-            extraEnabledConditions: root.inUse
+            extraEnabledConditions: root.chosen
         }
     }
 
@@ -178,7 +189,7 @@ KCM.SimpleKCM {
         KCM.SettingStateBinding {
             configObject: kcm.settings
             settingName: settingComboBox.settingName
-            extraEnabledConditions: root.inUse
+            extraEnabledConditions: root.chosen
         }
     }
 }

@@ -40,6 +40,7 @@ private Q_SLOTS:
     void offersEveryActionAsDefault();
     void disablesLockedSetting();
     void enableIsUsePlasmaScreenReversed();
+    void saysWhatOffMeansOnThePage();
     void usingPlasmaScreenDisablesTheRest();
     void appliesAndRestoresDefaults();
     void moduleDataReportsDefaults();
@@ -285,6 +286,19 @@ void KcmTest::enableIsUsePlasmaScreenReversed()
 
     settings(kcm.get())->setUsePlasmaScreen(false);
     QCOMPARE(enable->property("checked").toBool(), true);
+}
+
+// Not in a tooltip, which touch, the keyboard and anyone not hovering miss.
+void KcmTest::saysWhatOffMeansOnThePage()
+{
+    const auto kcm = createKcm();
+    QVERIFY(kcm);
+    const QObject *enable = findByName(kcm.get(), u"enableCheckBox"_s);
+    const QObject *note = findByName(kcm.get(), u"offNote"_s);
+    QVERIFY(enable && note);
+    QCOMPARE(enable->property("text").toString(), u"Use Logout Screen Plus"_s);
+    QCOMPARE(note->property("text").toString(), u"Off: Plasma's default screen."_s);
+    QVERIFY(note->property("visible").toBool());
 }
 
 void KcmTest::usingPlasmaScreenDisablesTheRest()
