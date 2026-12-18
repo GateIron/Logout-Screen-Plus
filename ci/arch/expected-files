@@ -25,6 +25,7 @@
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/CancelRow.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/ContextGreeterScreen.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/Controls.qml
+/usr/lib/qt6/qml/com/gateiron/logoutscreenplus/FirmwareAction.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/FocusFrame.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/Greeter.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/LogoutScreen.qml
@@ -33,6 +34,7 @@
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/Platform.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/PowerRow.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/PowerTile.qml
+/usr/lib/qt6/qml/com/gateiron/logoutscreenplus/SessionActions.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/SideBySide.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/Translation.qml
 /usr/lib/qt6/qml/com/gateiron/logoutscreenplus/UserName.qml

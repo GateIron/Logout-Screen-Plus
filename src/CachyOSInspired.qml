@@ -4,7 +4,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -32,19 +31,11 @@ FocusScope {
         y: Math.max(layout.gu, Math.min((layout.height - height) / 2, powerArea.y - height - layout.gu * 2))
         spacing: Kirigami.Units.smallSpacing
 
-        Kirigami.Icon {
-            source: layout.controls.platform.userFace.toString() !== "" ? layout.controls.platform.userFace : "user-identity"
-            Layout.preferredWidth: layout.short ? layout.gu * 2.5 : layout.gu * 4
-            Layout.preferredHeight: Layout.preferredWidth
-            Layout.alignment: Qt.AlignHCenter
-        }
-        QQC2.Label {
-            text: layout.controls.platform.userName
-            color: Kirigami.Theme.textColor
-            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3
-            elide: Text.ElideRight
-            Layout.maximumWidth: layout.width - 2 * layout.gu
-            Layout.alignment: Qt.AlignHCenter
+        UserName {
+            controls: layout.controls
+            vertical: true
+            faceSize: layout.short ? layout.gu * 2.5 : layout.gu * 4
+            Layout.fillWidth: true
             Layout.bottomMargin: Kirigami.Units.largeSpacing
         }
         Messages {
@@ -55,32 +46,13 @@ FocusScope {
         Item {
             Layout.preferredHeight: layout.groupGap
         }
-        Repeater {
-            model: layout.controls.actions.session
-            ActionButton {
-                required property var modelData
-                controls: layout.controls
-                entry: modelData
-                alignment: Qt.AlignHCenter
-                size: layout.short ? 1.5 : 1.8
-                Layout.fillWidth: true
-            }
-        }
-        Item {
-            Layout.preferredHeight: Kirigami.Units.largeSpacing
-            visible: layout.controls.actions.tools.length > 0
-        }
-        Repeater {
-            model: layout.controls.actions.tools
-            ActionButton {
-                required property var modelData
-                controls: layout.controls
-                entry: modelData
-                alignment: Qt.AlignHCenter
-                size: layout.short ? 1.2 : 1.4
-                textOpacity: 0.9
-                Layout.fillWidth: true
-            }
+        SessionActions {
+            controls: layout.controls
+            alignment: Qt.AlignHCenter
+            size: layout.short ? 1.5 : 1.8
+            toolSize: layout.short ? 1.2 : 1.4
+            toolOpacity: 0.9
+            Layout.fillWidth: true
         }
         Item {
             Layout.preferredHeight: layout.groupGap
@@ -112,17 +84,10 @@ FocusScope {
             delegate: tile
             Layout.alignment: Qt.AlignHCenter
         }
-        Repeater {
-            model: layout.controls.actions.firmware ? [layout.controls.actions.firmware] : []
-            ActionButton {
-                required property var modelData
-                controls: layout.controls
-                entry: modelData
-                alignment: Qt.AlignHCenter
-                size: 1.0
-                textOpacity: 0.85
-                Layout.alignment: Qt.AlignHCenter
-            }
+        FirmwareAction {
+            controls: layout.controls
+            alignment: Qt.AlignHCenter
+            Layout.alignment: Qt.AlignHCenter
         }
     }
 

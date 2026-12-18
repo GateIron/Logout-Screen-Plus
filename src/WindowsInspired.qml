@@ -42,27 +42,9 @@ FocusScope {
         Item {
             Layout.preferredHeight: layout.groupGap
         }
-        Repeater {
-            model: layout.controls.actions.session
-            ActionButton {
-                required property var modelData
-                controls: layout.controls
-                entry: modelData
-                Layout.fillWidth: true
-            }
-        }
-        Item {
-            Layout.preferredHeight: Kirigami.Units.largeSpacing
-            visible: layout.controls.actions.tools.length > 0
-        }
-        Repeater {
-            model: layout.controls.actions.tools
-            ActionButton {
-                required property var modelData
-                controls: layout.controls
-                entry: modelData
-                Layout.fillWidth: true
-            }
+        SessionActions {
+            controls: layout.controls
+            Layout.fillWidth: true
         }
         Item {
             Layout.preferredHeight: layout.groupGap
@@ -87,16 +69,9 @@ FocusScope {
         }
         spacing: Kirigami.Units.smallSpacing
 
-        Repeater {
-            model: layout.controls.actions.firmware ? [layout.controls.actions.firmware] : []
-            ActionButton {
-                required property var modelData
-                controls: layout.controls
-                entry: modelData
-                size: 1.0
-                textOpacity: 0.85
-                Layout.alignment: Qt.AlignRight
-            }
+        FirmwareAction {
+            controls: layout.controls
+            Layout.alignment: Qt.AlignRight
         }
         PowerRow {
             controls: layout.controls

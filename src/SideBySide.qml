@@ -48,36 +48,12 @@ FocusScope {
             columnSpacing: layout.gu * 1.5
             rowSpacing: layout.gu
 
-            ColumnLayout {
+            SessionActions {
                 id: sessionColumn
                 objectName: "group"
+                controls: layout.controls
+                iconSize: Kirigami.Units.iconSizes.medium
                 Layout.alignment: Qt.AlignTop
-                spacing: Kirigami.Units.smallSpacing
-
-                Repeater {
-                    model: layout.controls.actions.session
-                    ActionButton {
-                        required property var modelData
-                        controls: layout.controls
-                        entry: modelData
-                        iconSize: Kirigami.Units.iconSizes.medium
-                        Layout.fillWidth: true
-                    }
-                }
-                Item {
-                    Layout.preferredHeight: Kirigami.Units.largeSpacing
-                    visible: layout.controls.actions.tools.length > 0
-                }
-                Repeater {
-                    model: layout.controls.actions.tools
-                    ActionButton {
-                        required property var modelData
-                        controls: layout.controls
-                        entry: modelData
-                        iconSize: Kirigami.Units.iconSizes.medium
-                        Layout.fillWidth: true
-                    }
-                }
             }
             Kirigami.Separator {
                 visible: layout.controls.actions.session.length + layout.controls.actions.tools.length > 0 && (layout.controls.actions.power.length > 0 || layout.controls.actions.firmware !== null)
@@ -101,16 +77,9 @@ FocusScope {
                         Layout.fillWidth: true
                     }
                 }
-                Repeater {
-                    model: layout.controls.actions.firmware ? [layout.controls.actions.firmware] : []
-                    ActionButton {
-                        required property var modelData
-                        controls: layout.controls
-                        entry: modelData
-                        size: 1.0
-                        textOpacity: 0.85
-                        Layout.topMargin: Kirigami.Units.largeSpacing
-                    }
+                FirmwareAction {
+                    controls: layout.controls
+                    Layout.topMargin: Kirigami.Units.largeSpacing
                 }
             }
         }

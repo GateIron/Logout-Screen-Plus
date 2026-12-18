@@ -46,6 +46,7 @@ ecm_target_qml_sources(LogoutScreenPlus SOURCES
     CancelRow.qml
     ContextGreeterScreen.qml
     Controls.qml
+    FirmwareAction.qml
     FocusFrame.qml
     Greeter.qml
     LogoutScreen.qml
@@ -53,6 +54,7 @@ ecm_target_qml_sources(LogoutScreenPlus SOURCES
     Platform.qml
     PowerRow.qml
     PowerTile.qml
+    SessionActions.qml
     SideBySide.qml
     Translation.qml
     UserName.qml
