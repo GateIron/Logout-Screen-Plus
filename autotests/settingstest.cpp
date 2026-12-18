@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "settings.h"
-#include "defaultaction.h"
 
 #include <QFile>
-#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -23,8 +21,6 @@ private Q_SLOTS:
     void personalValueOverridesMachineDefault();
     void lockedKeyCannotBeChanged();
     void lockedGroupCannotBeChanged();
-    void hiddenDefaultActionFallsBack();
-    void effectiveDefaultActionFollowsSettings();
 
 private:
     void writeMachineDefaults(const QByteArray &contents);
@@ -70,12 +66,6 @@ void SettingsTest::defaults()
     QCOMPARE(settings.defaultAction(), LogoutScreenPlus::DefaultAction::LockOrSwitchUser);
     QCOMPARE(settings.layout(), LogoutScreenPlus::Layout::SideBySide);
     QCOMPARE(settings.countdown(), 30u);
-    QCOMPARE(settings.showLockOrSwitchUser(), true);
-    QCOMPARE(settings.showLogOut(), true);
-    QCOMPARE(settings.showSleep(), true);
-    QCOMPARE(settings.showHibernate(), true);
-    QCOMPARE(settings.showRestart(), true);
-    QCOMPARE(settings.showShutDown(), true);
     QCOMPARE(settings.showRestartToFirmware(), true);
     QCOMPARE(settings.showChangePassword(), false);
     QCOMPARE(settings.showSystemMonitor(), false);
@@ -124,40 +114,6 @@ void SettingsTest::lockedGroupCannotBeChanged()
     settings.setShowSystemMonitor(true);
     QCOMPARE(settings.showSystemMonitor(), false);
     QCOMPARE(settings.showChangePassword(), true);
-}
-
-void SettingsTest::hiddenDefaultActionFallsBack()
-{
-    writePersonal("[General]\nDefaultAction=ShutDown\n");
-    Settings settings;
-    QCOMPARE(LogoutScreenPlus::effectiveDefaultAction(settings), LogoutScreenPlus::DefaultAction::ShutDown);
-
-    settings.setShowShutDown(false);
-    QCOMPARE(LogoutScreenPlus::effectiveDefaultAction(settings), LogoutScreenPlus::DefaultAction::LockOrSwitchUser);
-
-    settings.setShowLockOrSwitchUser(false);
-    settings.setShowLogOut(false);
-    QCOMPARE(LogoutScreenPlus::effectiveDefaultAction(settings), LogoutScreenPlus::DefaultAction::Sleep);
-
-    settings.setShowSleep(false);
-    settings.setShowHibernate(false);
-    settings.setShowRestart(false);
-    QCOMPARE(LogoutScreenPlus::effectiveDefaultAction(settings), LogoutScreenPlus::DefaultAction::ShutDown);
-}
-
-void SettingsTest::effectiveDefaultActionFollowsSettings()
-{
-    Settings settings;
-    LogoutScreenPlus::EffectiveDefaultAction effective;
-    QSignalSpy changed(&effective, &LogoutScreenPlus::EffectiveDefaultAction::valueChanged);
-    effective.setSettings(&settings);
-    QCOMPARE(effective.value(), LogoutScreenPlus::DefaultAction::LockOrSwitchUser);
-
-    settings.setDefaultAction(LogoutScreenPlus::DefaultAction::Hibernate);
-    QCOMPARE(effective.value(), LogoutScreenPlus::DefaultAction::Hibernate);
-    settings.setShowHibernate(false);
-    QCOMPARE(effective.value(), LogoutScreenPlus::DefaultAction::LockOrSwitchUser);
-    QCOMPARE(changed.count(), 2);
 }
 
 QTEST_GUILESS_MAIN(SettingsTest)

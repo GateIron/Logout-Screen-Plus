@@ -19,8 +19,6 @@ ecm_add_qml_module(LogoutScreenPlus
 generate_export_header(LogoutScreenPlus BASE_NAME logoutscreenplus)
 kconfig_add_kcfg_files(LogoutScreenPlus settings.kcfgc GENERATE_MOC)
 target_sources(LogoutScreenPlus PRIVATE
-    defaultaction.cpp
-    defaultaction.h
     enums.h
     screenchoice.cpp
     screenchoice.h

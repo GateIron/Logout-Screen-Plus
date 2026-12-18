@@ -52,10 +52,16 @@ KCM.SimpleKCM {
 
     Kirigami.FormLayout {
         QQC2.CheckBox {
-            Kirigami.FormData.label: i18nc("@label", "Logout screen:")
-            text: i18nc("@option:check", "Use Plasma's own logout screen")
-            checked: kcm.settings.usePlasmaScreen
-            onToggled: kcm.settings.usePlasmaScreen = checked
+            objectName: "enableCheckBox"
+            text: i18nc("@option:check", "Enable")
+            // Stored the other way round, as UsePlasmaScreen, so that an
+            // administrator's existing locked default keeps its meaning.
+            checked: !kcm.settings.usePlasmaScreen
+            onToggled: kcm.settings.usePlasmaScreen = !checked
+            QQC2.ToolTip.text: i18nc("@info:tooltip", "Disable reverts to default Plasma screen.")
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+            Accessible.description: QQC2.ToolTip.text
             KCM.SettingStateBinding {
                 configObject: kcm.settings
                 settingName: "usePlasmaScreen"
@@ -75,46 +81,18 @@ KCM.SimpleKCM {
 
         Item {
             Kirigami.FormData.isSection: true
-            Kirigami.FormData.label: i18nc("@title:group", "Actions")
+            Kirigami.FormData.label: i18nc("@title:group", "Show")
         }
 
-        ActionCheckBox {
-            Kirigami.FormData.label: i18nc("@label", "Session:")
-            text: i18nc("@option:check", "Lock or Switch User")
-            settingName: "showLockOrSwitchUser"
-        }
-        ActionCheckBox {
-            text: i18nc("@option:check", "Log Out")
-            settingName: "showLogOut"
-        }
-        ActionCheckBox {
-            Kirigami.FormData.label: i18nc("@label", "Power:")
-            text: i18nc("@option:check", "Sleep")
-            settingName: "showSleep"
-        }
-        ActionCheckBox {
-            text: i18nc("@option:check", "Hibernate")
-            settingName: "showHibernate"
-        }
-        ActionCheckBox {
-            text: i18nc("@option:check", "Restart")
-            settingName: "showRestart"
-        }
-        ActionCheckBox {
-            text: i18nc("@option:check", "Shut Down")
-            settingName: "showShutDown"
-        }
-        ActionCheckBox {
-            Kirigami.FormData.label: i18nc("@label", "Tools:")
+        ShowCheckBox {
             text: i18nc("@option:check", "Restart to UEFI firmware settings")
             settingName: "showRestartToFirmware"
         }
-        ActionCheckBox {
-            Kirigami.FormData.label: i18nc("@label", "Windows comfort:")
+        ShowCheckBox {
             text: i18nc("@option:check", "Change Password")
             settingName: "showChangePassword"
         }
-        ActionCheckBox {
+        ShowCheckBox {
             text: i18nc("@option:check", "System Monitor")
             settingName: "showSystemMonitor"
         }
@@ -125,39 +103,17 @@ KCM.SimpleKCM {
         }
 
         SettingComboBox {
-            id: defaultActionComboBox
-
-            readonly property var allActions: [
-                { value: LSP.DefaultAction.LockOrSwitchUser, text: i18nc("@item:inlistbox", "Lock or Switch User"), shown: kcm.settings.showLockOrSwitchUser },
-                { value: LSP.DefaultAction.LogOut, text: i18nc("@item:inlistbox", "Log Out"), shown: kcm.settings.showLogOut },
-                { value: LSP.DefaultAction.Sleep, text: i18nc("@item:inlistbox", "Sleep"), shown: kcm.settings.showSleep },
-                { value: LSP.DefaultAction.Hibernate, text: i18nc("@item:inlistbox", "Hibernate"), shown: kcm.settings.showHibernate },
-                { value: LSP.DefaultAction.Restart, text: i18nc("@item:inlistbox", "Restart"), shown: kcm.settings.showRestart },
-                { value: LSP.DefaultAction.ShutDown, text: i18nc("@item:inlistbox", "Shut Down"), shown: kcm.settings.showShutDown }
-            ]
-
-            function textOf(value: int): string {
-                return allActions.find(action => action.value === value)?.text ?? "";
-            }
-
             objectName: "defaultActionComboBox"
             Kirigami.FormData.label: i18nc("@label:listbox", "Ctrl+Alt+Del selects:")
             settingName: "defaultAction"
-            model: allActions.filter(action => action.shown || action.value === kcm.settings.defaultAction)
-        }
-
-        QQC2.Label {
-            objectName: "defaultActionHint"
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 20
-            visible: root.inUse && effectiveDefaultAction.value !== kcm.settings.defaultAction
-            text: i18nc("@info %1 is an action such as Log Out", "That action is hidden, so Ctrl+Alt+Del selects %1 instead, or the first action this computer offers.", defaultActionComboBox.textOf(effectiveDefaultAction.value))
-            wrapMode: Text.Wrap
-            font: Kirigami.Theme.smallFont
-
-            LSP.EffectiveDefaultAction {
-                id: effectiveDefaultAction
-                settings: kcm.settings
-            }
+            model: [
+                { value: LSP.DefaultAction.LockOrSwitchUser, text: i18nc("@item:inlistbox", "Lock or Switch User") },
+                { value: LSP.DefaultAction.LogOut, text: i18nc("@item:inlistbox", "Log Out") },
+                { value: LSP.DefaultAction.Sleep, text: i18nc("@item:inlistbox", "Sleep") },
+                { value: LSP.DefaultAction.Hibernate, text: i18nc("@item:inlistbox", "Hibernate") },
+                { value: LSP.DefaultAction.Restart, text: i18nc("@item:inlistbox", "Restart") },
+                { value: LSP.DefaultAction.ShutDown, text: i18nc("@item:inlistbox", "Shut Down") }
+            ]
         }
 
         RowLayout {
@@ -186,8 +142,8 @@ KCM.SimpleKCM {
         }
     }
 
-    component ActionCheckBox: QQC2.CheckBox {
-        id: actionCheckBox
+    component ShowCheckBox: QQC2.CheckBox {
+        id: showCheckBox
 
         required property string settingName
 
@@ -195,7 +151,7 @@ KCM.SimpleKCM {
         onToggled: kcm.settings[settingName] = checked
         KCM.SettingStateBinding {
             configObject: kcm.settings
-            settingName: actionCheckBox.settingName
+            settingName: showCheckBox.settingName
             extraEnabledConditions: root.inUse
         }
     }
@@ -216,7 +172,6 @@ KCM.SimpleKCM {
         valueRole: "value"
         onActivated: kcm.settings[settingName] = currentValue
         onSettingValueChanged: selectCurrent()
-        onModelChanged: selectCurrent()
         Component.onCompleted: selectCurrent()
         KCM.SettingStateBinding {
             configObject: kcm.settings

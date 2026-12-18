@@ -37,9 +37,9 @@ private Q_SLOTS:
     void explainsPlasmasScreen();
     void showsSavedLayout();
     void showsSavedDefaultAction();
-    void offersOnlyShownActionsAsDefault();
-    void keepsHiddenSavedDefaultListed();
+    void offersEveryActionAsDefault();
     void disablesLockedSetting();
+    void enableIsUsePlasmaScreenReversed();
     void usingPlasmaScreenDisablesTheRest();
     void appliesAndRestoresDefaults();
     void moduleDataReportsDefaults();
@@ -242,63 +242,49 @@ void KcmTest::showsSavedDefaultAction()
     QCOMPARE(comboBox->property("currentValue").toInt(), int(LogoutScreenPlus::DefaultAction::Restart));
 }
 
-void KcmTest::offersOnlyShownActionsAsDefault()
+void KcmTest::offersEveryActionAsDefault()
 {
-    writeConfig(m_configDir.path(), u"logoutscreenplusrc"_s, "[General]\nDefaultAction=ShutDown\n");
-
     const auto kcm = createKcm();
     QVERIFY(kcm);
     const QObject *comboBox = findByName(kcm.get(), u"defaultActionComboBox"_s);
     QVERIFY(comboBox);
     QCOMPARE(comboBox->property("count").toInt(), 6);
-
-    settings(kcm.get())->setShowSleep(false);
-    settings(kcm.get())->setShowHibernate(false);
-    QCOMPARE(comboBox->property("count").toInt(), 4);
-    QCOMPARE(comboBox->property("currentValue").toInt(), int(LogoutScreenPlus::DefaultAction::ShutDown));
-}
-
-void KcmTest::keepsHiddenSavedDefaultListed()
-{
-    writeConfig(m_configDir.path(), u"logoutscreenplusrc"_s, "[General]\nDefaultAction=ShutDown\n");
-
-    const auto kcm = createKcm();
-    QVERIFY(kcm);
-    const QObject *comboBox = findByName(kcm.get(), u"defaultActionComboBox"_s);
-    const QObject *hint = findByName(kcm.get(), u"defaultActionHint"_s);
-    QVERIFY(comboBox);
-    QVERIFY(hint);
-    QCOMPARE(hint->property("visible").toBool(), false);
-
-    settings(kcm.get())->setShowShutDown(false);
-    QCOMPARE(comboBox->property("count").toInt(), 6);
-    QCOMPARE(comboBox->property("currentValue").toInt(), int(LogoutScreenPlus::DefaultAction::ShutDown));
-    QCOMPARE(hint->property("visible").toBool(), true);
-    QVERIFY(hint->property("text").toString().contains(u"Lock or Switch User"_s));
-
-    settings(kcm.get())->setShowLockOrSwitchUser(false);
-    QVERIFY(hint->property("text").toString().contains(u"Log Out"_s));
-    settings(kcm.get())->setShowLockOrSwitchUser(true);
-
-    settings(kcm.get())->setDefaultAction(LogoutScreenPlus::DefaultAction::Restart);
-    QCOMPARE(comboBox->property("count").toInt(), 5);
-    QCOMPARE(comboBox->property("currentValue").toInt(), int(LogoutScreenPlus::DefaultAction::Restart));
-    QCOMPARE(hint->property("visible").toBool(), false);
+    QCOMPARE(comboBox->property("currentValue").toInt(), int(LogoutScreenPlus::DefaultAction::LockOrSwitchUser));
 }
 
 void KcmTest::disablesLockedSetting()
 {
-    writeConfig(m_machineDir.path(), u"logoutscreenplusrc"_s, "[Actions]\nShowSleep[$i]=false\n");
+    writeConfig(m_machineDir.path(), u"logoutscreenplusrc"_s, "[Actions]\nShowChangePassword[$i]=true\n");
 
     const auto kcm = createKcm();
     QVERIFY(kcm);
-    const QObject *sleep = findCheckBox(kcm.get(), u"Sleep"_s);
-    const QObject *hibernate = findCheckBox(kcm.get(), u"Hibernate"_s);
-    QVERIFY(sleep);
-    QVERIFY(hibernate);
-    QCOMPARE(sleep->property("enabled").toBool(), false);
-    QCOMPARE(sleep->property("checked").toBool(), false);
-    QCOMPARE(hibernate->property("enabled").toBool(), true);
+    const QObject *password = findCheckBox(kcm.get(), u"Change Password"_s);
+    const QObject *monitor = findCheckBox(kcm.get(), u"System Monitor"_s);
+    QVERIFY(password);
+    QVERIFY(monitor);
+    QCOMPARE(password->property("enabled").toBool(), false);
+    QCOMPARE(password->property("checked").toBool(), true);
+    QCOMPARE(monitor->property("enabled").toBool(), true);
+}
+
+void KcmTest::enableIsUsePlasmaScreenReversed()
+{
+    const auto kcm = createKcm();
+    QVERIFY(kcm);
+    QObject *enable = findByName(kcm.get(), u"enableCheckBox"_s);
+    QVERIFY(enable);
+    QCOMPARE(enable->property("checked").toBool(), true);
+
+    QVERIFY(QMetaObject::invokeMethod(enable, "click"));
+    QCOMPARE(enable->property("checked").toBool(), false);
+    QCOMPARE(settings(kcm.get())->usePlasmaScreen(), true);
+    QTRY_VERIFY(kcm->needsSave());
+    kcm->save();
+    QTRY_VERIFY(!kcm->needsSave());
+    QCOMPARE(KConfig(u"logoutscreenplusrc"_s).group(u"General"_s).readEntry("UsePlasmaScreen", false), true);
+
+    settings(kcm.get())->setUsePlasmaScreen(false);
+    QCOMPARE(enable->property("checked").toBool(), true);
 }
 
 void KcmTest::usingPlasmaScreenDisablesTheRest()
@@ -307,8 +293,10 @@ void KcmTest::usingPlasmaScreenDisablesTheRest()
 
     const auto kcm = createKcm();
     QVERIFY(kcm);
-    QCOMPARE(findCheckBox(kcm.get(), u"Use Plasma's own logout screen"_s)->property("enabled").toBool(), true);
-    QCOMPARE(findCheckBox(kcm.get(), u"Hibernate"_s)->property("enabled").toBool(), false);
+    const QObject *enable = findByName(kcm.get(), u"enableCheckBox"_s);
+    QCOMPARE(enable->property("checked").toBool(), false);
+    QCOMPARE(enable->property("enabled").toBool(), true);
+    QCOMPARE(findCheckBox(kcm.get(), u"System Monitor"_s)->property("enabled").toBool(), false);
     QCOMPARE(findByName(kcm.get(), u"layoutComboBox"_s)->property("enabled").toBool(), false);
     QCOMPARE(findByName(kcm.get(), u"defaultActionComboBox"_s)->property("enabled").toBool(), false);
 }

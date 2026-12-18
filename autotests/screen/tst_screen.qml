@@ -278,14 +278,6 @@ TestCase {
         compare(logout.count, 0);
     }
 
-    function test_launcherActionShownEvenWhenHidden(data) {
-        harness.writeSettings("[Actions]\nShowRestart=false\n");
-        harness.setGreeter(fromRestart, true);
-        open(data.layout);
-        verify(offered("restart"));
-        verify(action("restart").activeFocus);
-    }
-
     function test_eachActionRequestsItsOwn(data) {
         const expected = [
             ["logout", "logoutRequested"],
@@ -322,14 +314,8 @@ TestCase {
         compare(cancel.count, 1);
     }
 
-    function test_honoursEachActionSetting(data) {
+    function test_honoursEachShowSetting(data) {
         const settings = [
-            ["ShowLockOrSwitchUser", "lock"],
-            ["ShowLogOut", "logout"],
-            ["ShowSleep", "sleep"],
-            ["ShowHibernate", "hibernate"],
-            ["ShowRestart", "restart"],
-            ["ShowShutDown", "shutdown"],
             ["ShowRestartToFirmware", "firmware"],
             ["ShowChangePassword", "password"],
             ["ShowSystemMonitor", "monitor"]
@@ -346,8 +332,7 @@ TestCase {
             cleanup();
         }
     }
-
-    function test_windowsComfortOffByDefault(data) {
+    function test_passwordAndMonitorOffByDefault(data) {
         harness.writeSettings("");
         open(data.layout);
         verify(!offered("password"));
@@ -365,34 +350,24 @@ TestCase {
         compare(logout.count, 1);
     }
 
-    function test_hiddenFallbackFallsFurther(data) {
-        harness.writeSettings("[General]\nDefaultAction=Sleep\n[Actions]\nShowSleep=false\nShowLockOrSwitchUser=false\n");
-        open(data.layout);
+    function test_unofferedFallbackFallsFurther(data) {
+        harness.writeSettings("[General]\nDefaultAction=Sleep\n");
+        harness.setGreeterMapValue("spdMethods", "SuspendState", false);
+        open(data.layout, { canLock: false });
         verify(action("logout").activeFocus);
     }
-
-    function test_honoursHiddenActions(data) {
-        harness.writeSettings("[Actions]\nShowLockOrSwitchUser=false\nShowSleep=false\nShowRestartToFirmware=false\n");
-        open(data.layout);
-        verify(!offered("lock"));
-        verify(!offered("sleep"));
-        verify(!offered("firmware"));
-        verify(!offered("password"));
-        verify(offered("logout"));
-    }
-
     function test_honoursDefaultAction(data) {
         harness.writeSettings("[General]\nDefaultAction=Restart\n");
         open(data.layout);
         verify(action("restart").activeFocus);
     }
 
-    function test_hiddenDefaultFallsBackToLock(data) {
-        harness.writeSettings("[General]\nDefaultAction=Sleep\n[Actions]\nShowSleep=false\n");
+    function test_unofferedDefaultFallsBackToLock(data) {
+        harness.writeSettings("[General]\nDefaultAction=Hibernate\n");
+        harness.setGreeterMapValue("spdMethods", "HibernateState", false);
         open(data.layout);
         verify(action("lock").activeFocus);
     }
-
     function test_honoursLayoutSetting(data) {
         const names = ["WindowsInspired", "SideBySide", "CachyOSInspired"];
         harness.writeSettings("[General]\nLayout=" + names[data.layout] + "\n");

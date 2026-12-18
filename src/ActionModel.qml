@@ -19,9 +19,9 @@ QtObject {
     readonly property string request: greeter.request
 
     readonly property var session: [
-        offer("lock", platform.canLock && settings.showLockOrSwitchUser,
+        offer("lock", platform.canLock,
               platform.canSwitchUser ? i18nd(Translation.domain, "Lock or Switch User") : i18nd(Translation.domain, "Lock"), "system-lock-screen"),
-        offer("logout", greeter.mayLogOut && (settings.showLogOut || request === "logout"),
+        offer("logout", greeter.mayLogOut,
               i18nd(Translation.plasmaDomain, "&Log Out"), "system-log-out"),
     ].filter(Boolean)
 
@@ -33,22 +33,21 @@ QtObject {
     ].filter(Boolean)
 
     readonly property var power: {
-        const restart = greeter.mayShutDown && (settings.showRestart || request === "restart");
-        const shutDown = greeter.mayShutDown && (settings.showShutDown || request === "shutdown");
+        const mayShutDown = greeter.mayShutDown;
         const update = greeter.updatePending;
         return [
-            offer("sleep", greeter.maySleep && settings.showSleep,
+            offer("sleep", greeter.maySleep,
                   i18ndc(Translation.plasmaDomain, "Suspend to RAM", "Slee&p"), "system-suspend"),
-            offer("hibernate", greeter.mayHibernate && settings.showHibernate,
+            offer("hibernate", greeter.mayHibernate,
                   i18nd(Translation.plasmaDomain, "&Hibernate"), "system-suspend-hibernate"),
-            offer("restart", restart,
+            offer("restart", mayShutDown,
                   update ? i18ndc(Translation.plasmaDomain, "@action:button Keep short", "Install Updates and Restart") : i18nd(Translation.plasmaDomain, "&Restart"),
                   update ? "system-reboot-update" : "system-reboot"),
-            offer("restartPlain", restart && update, i18nd(Translation.plasmaDomain, "&Restart"), "system-reboot"),
-            offer("shutdown", shutDown,
+            offer("restartPlain", mayShutDown && update, i18nd(Translation.plasmaDomain, "&Restart"), "system-reboot"),
+            offer("shutdown", mayShutDown,
                   update ? i18ndc(Translation.plasmaDomain, "@action:button Keep short", "Install Updates and Shut Down") : i18nd(Translation.plasmaDomain, "&Shut Down"),
                   update ? "system-shutdown-update" : "system-shutdown"),
-            offer("shutdownPlain", shutDown && update, i18nd(Translation.plasmaDomain, "&Shut Down"), "system-shutdown"),
+            offer("shutdownPlain", mayShutDown && update, i18nd(Translation.plasmaDomain, "&Shut Down"), "system-shutdown"),
         ].filter(Boolean);
     }
 
@@ -61,10 +60,11 @@ QtObject {
     readonly property var all: session.concat(tools, power, firmware ? [firmware] : [])
 
     // The action selected when the screen opens. From the launcher, the
-    // action chosen there; from Ctrl+Alt+Del, the setting (falling back to
-    // Lock or Switch User when hidden), else the first action offered.
+    // action chosen there; from Ctrl+Alt+Del, the setting. When this computer
+    // does not offer that (no Hibernate, say), Lock or Switch User, else the
+    // first action offered.
     readonly property string preselected: {
-        const wanted = request === "choose" ? defaultKeys[effectiveDefaultAction.value] : request;
+        const wanted = request === "choose" ? defaultKeys[settings.defaultAction] : request;
         for (const key of [wanted, "lock"]) {
             if (all.some(action => action.key === key)) {
                 return key;
@@ -84,10 +84,6 @@ QtObject {
             [DefaultAction.Restart]: "restart",
             [DefaultAction.ShutDown]: "shutdown"
         })
-
-    readonly property EffectiveDefaultAction effectiveDefaultAction: EffectiveDefaultAction {
-        settings: model.settings
-    }
 
     function offer(key: string, offered: bool, text: string, icon: string): var {
         return offered ? {

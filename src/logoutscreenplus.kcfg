@@ -41,30 +41,6 @@ SPDX-License-Identifier: GPL-2.0-or-later
     </entry>
   </group>
   <group name="Actions">
-    <entry name="showLockOrSwitchUser" key="ShowLockOrSwitchUser" type="Bool">
-      <label>Show Lock or Switch User</label>
-      <default>true</default>
-    </entry>
-    <entry name="showLogOut" key="ShowLogOut" type="Bool">
-      <label>Show Log Out</label>
-      <default>true</default>
-    </entry>
-    <entry name="showSleep" key="ShowSleep" type="Bool">
-      <label>Show Sleep</label>
-      <default>true</default>
-    </entry>
-    <entry name="showHibernate" key="ShowHibernate" type="Bool">
-      <label>Show Hibernate</label>
-      <default>true</default>
-    </entry>
-    <entry name="showRestart" key="ShowRestart" type="Bool">
-      <label>Show Restart</label>
-      <default>true</default>
-    </entry>
-    <entry name="showShutDown" key="ShowShutDown" type="Bool">
-      <label>Show Shut Down</label>
-      <default>true</default>
-    </entry>
     <entry name="showRestartToFirmware" key="ShowRestartToFirmware" type="Bool">
       <label>Show Restart to UEFI firmware settings</label>
       <default>true</default>
