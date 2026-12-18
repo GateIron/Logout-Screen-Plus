@@ -28,8 +28,12 @@ class Login1 : public QObject, protected QDBusContext
 {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.freedesktop.login1.Manager")
+    Q_PROPERTY(bool RebootToFirmwareSetup MEMBER firmwareFlag)
+    Q_PROPERTY(QString RebootToBootLoaderEntry MEMBER bootLoaderEntry)
 
 public:
+    bool firmwareFlag = false;
+    QString bootLoaderEntry;
     // What CanRebootToFirmwareSetup answers; empty for an error.
     QString answer = u"yes"_s;
     bool refuseSet = false;
@@ -59,6 +63,7 @@ public Q_SLOTS:
             return;
         }
         sets << enable;
+        firmwareFlag = enable;
     }
 };
 
@@ -79,6 +84,10 @@ private Q_SLOTS:
     void offersRestartToFirmware();
     void restartsToFirmware();
     void reportsARefusedFirmwareRestart();
+    void offersUndo_data();
+    void offersUndo();
+    void undoesARestartToFirmware();
+    void reportsARefusedUndo();
 
 private:
     QTemporaryDir m_dataDir;
@@ -129,7 +138,7 @@ void SystemActionsTest::initTestCase()
 
     QDBusConnection login1Bus = QDBusConnection::connectToBus(QString::fromUtf8(address), u"login1"_s);
     QVERIFY(login1Bus.isConnected());
-    QVERIFY(login1Bus.registerObject(u"/org/freedesktop/login1"_s, &m_login1, QDBusConnection::ExportAllSlots));
+    QVERIFY(login1Bus.registerObject(u"/org/freedesktop/login1"_s, &m_login1, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties));
     QVERIFY(login1Bus.registerService(u"org.freedesktop.login1"_s));
 }
 
@@ -152,6 +161,8 @@ void SystemActionsTest::init()
     m_login1.refuseSet = false;
     m_login1.queries = 0;
     m_login1.sets.clear();
+    m_login1.firmwareFlag = false;
+    m_login1.bootLoaderEntry.clear();
 }
 
 void SystemActionsTest::offersOnlyWhatIsInstalled()
@@ -259,6 +270,60 @@ void SystemActionsTest::reportsARefusedFirmwareRestart()
     actions.restartToFirmware();
     QVERIFY(failed.wait());
     QCOMPARE(ready.count(), 0);
+}
+
+void SystemActionsTest::offersUndo_data()
+{
+    QTest::addColumn<QString>("answer");
+    QTest::addColumn<bool>("flag");
+    QTest::addColumn<QString>("entry");
+    QTest::addColumn<bool>("offered");
+    QTest::newRow("flag set") << u"yes"_s << true << QString() << true;
+    QTest::newRow("flag not set") << u"yes"_s << false << QString() << false;
+    QTest::newRow("not allowed to set it") << u"challenge"_s << true << QString() << false;
+    // systemd-boot's entry leads to the firmware whatever the flag says.
+    QTest::newRow("and the firmware entry") << u"yes"_s << true << u"auto-reboot-to-firmware-setup"_s << false;
+    QTest::newRow("and another entry") << u"yes"_s << true << u"arch.conf"_s << true;
+}
+
+void SystemActionsTest::offersUndo()
+{
+    QFETCH(QString, answer);
+    QFETCH(bool, flag);
+    QFETCH(QString, entry);
+    QFETCH(bool, offered);
+    m_login1.answer = answer;
+    m_login1.firmwareFlag = flag;
+    m_login1.bootLoaderEntry = entry;
+
+    const SystemActions actions;
+    QTRY_VERIFY(actions.findChildren<QDBusPendingCallWatcher *>().isEmpty());
+    QCOMPARE(actions.canUndoRestartToFirmware(), offered);
+}
+
+void SystemActionsTest::undoesARestartToFirmware()
+{
+    m_login1.firmwareFlag = true;
+    SystemActions actions;
+    QTRY_VERIFY(actions.canUndoRestartToFirmware());
+    QSignalSpy undone(&actions, &SystemActions::restartToFirmwareUndone);
+    QSignalSpy ready(&actions, &SystemActions::readyToRestart);
+    actions.undoRestartToFirmware();
+    QVERIFY(undone.wait());
+    QCOMPARE(m_login1.sets, QList<bool>{false});
+    QCOMPARE(ready.count(), 0);
+    QVERIFY(!actions.canUndoRestartToFirmware());
+}
+
+void SystemActionsTest::reportsARefusedUndo()
+{
+    m_login1.refuseSet = true;
+    SystemActions actions;
+    QSignalSpy undone(&actions, &SystemActions::restartToFirmwareUndone);
+    QSignalSpy failed(&actions, &SystemActions::failed);
+    actions.undoRestartToFirmware();
+    QVERIFY(failed.wait());
+    QCOMPARE(undone.count(), 0);
 }
 
 QTEST_GUILESS_MAIN(SystemActionsTest)

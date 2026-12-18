@@ -56,6 +56,16 @@ QQC2.AbstractButton {
 
     onClicked: controls.trigger(entry ? entry.key : "cancel")
 
+    Connections {
+        target: button.controls
+
+        function onPreselectedFocusRequested(): void {
+            if ((button.entry ? button.entry.key : "cancel") === button.controls.actions.preselected) {
+                button.forceActiveFocus(Qt.TabFocusReason);
+            }
+        }
+    }
+
     Keys.onPressed: event => {
         controls.stopCountdown();
         switch (event.key) {

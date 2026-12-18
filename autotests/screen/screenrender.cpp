@@ -66,6 +66,7 @@ struct Case {
     bool canHibernate = true;
     bool uefi = true;
     bool updatePending = false;
+    bool firmwareNext = false;
     int otherUsers = 0;
 };
 
@@ -96,6 +97,7 @@ const QList<Case> cases{
      .canSwitchUser = false,
      .canHibernate = false,
      .uefi = false},
+    {.label = "Firmware settings next, with other users signed in, 1366x768", .screens = {{1366, 768}}, .firmwareNext = true, .otherUsers = 2},
 };
 
 // The layouts, as the Layout setting numbers them.
@@ -231,7 +233,7 @@ int render(const Case &theCase, int number, const QString &outDir, const QString
         FakeGreeter::supply(engine.rootContext(), {theCase.sdtype, true});
         QQmlContext *context = engine.rootContext();
         TestGreeter::setValue(context, "softwareUpdatePending", theCase.updatePending);
-        TestGreeter::setValue(context, "rebootToFirmwareSetup", false);
+        TestGreeter::setValue(context, "rebootToFirmwareSetup", theCase.firmwareNext);
         TestGreeter::setValue(context, "rebootToBootLoaderMenu", false);
         TestGreeter::setValue(context, "rebootToBootLoaderEntry", QString());
         TestGreeter::setValue(context, "isUefi", theCase.uefi);

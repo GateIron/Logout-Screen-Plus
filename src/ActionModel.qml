@@ -55,6 +55,14 @@ QtObject {
                                           greeter.mayShutDown && greeter.uefi && platform.canRestartToFirmware && settings.showRestartToFirmware,
                                           i18nd(Translation.domain, "Restart to UEFI Firmware Settings"), "system-reboot")
 
+    // Beside the notice that the next restart enters the firmware settings:
+    // a restart into them cancelled on its way (an app's unsaved work)
+    // leaves logind's flag set for whatever restart comes next.
+    // "Undo" alone, beside its notice, says enough to the eye; not to a
+    // screen reader moving from button to button.
+    readonly property var undoFirmware: offer("undoFirmware", greeter.firmwareSetupNext && platform.canUndoRestartToFirmware,
+                                              i18ndc(Translation.domain, "@action:button Restart normally instead of into the firmware settings", "Undo"), "edit-undo")
+
     // The gear beside Cancel; not one of the actions, so never selected.
     readonly property var configure: offer("configure", platform.canOpenSettings,
                                            i18nd(Translation.domain, "Logout Screen Plus Settings"), "configure")

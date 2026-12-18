@@ -16,16 +16,22 @@ QtObject {
     readonly property string userName: user.fullName || user.loginName
     readonly property url userFace: user.faceIconUrl
     readonly property bool canRestartToFirmware: system.canRestartToFirmware
+    readonly property bool canUndoRestartToFirmware: system.canUndoRestartToFirmware
     readonly property bool canChangePassword: system.canChangePassword
     readonly property bool canOpenSystemMonitor: system.canOpenSystemMonitor
     readonly property bool canOpenSettings: system.canOpenSettings
 
     signal readyToRestart
+    signal restartToFirmwareUndone
     signal launched
     signal failed(string message)
 
     function restartToFirmware(): void {
         system.restartToFirmware();
+    }
+
+    function undoRestartToFirmware(): void {
+        system.undoRestartToFirmware();
     }
 
     function changePassword(): void {
@@ -48,6 +54,7 @@ QtObject {
     readonly property KCoreAddons.KUser user: KCoreAddons.KUser {}
     readonly property SystemActions system: SystemActions {
         onReadyToRestart: platform.readyToRestart()
+        onRestartToFirmwareUndone: platform.restartToFirmwareUndone()
         onLaunched: platform.launched()
         onFailed: message => platform.failed(message)
     }

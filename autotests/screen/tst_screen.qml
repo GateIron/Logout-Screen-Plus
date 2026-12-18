@@ -21,6 +21,9 @@ TestCase {
 
     property var screen
     property var platform
+    // The screen's controls. ControlsOwner gives them as an Item, so the
+    // linter would find none of the properties of Controls on them.
+    readonly property var controls: LSP.ControlsOwner.controls
 
     readonly property int ctrlAltDel: ShutdownType.ShutdownTypeDefault
     readonly property int fromLogOut: ShutdownType.ShutdownTypeNone
@@ -88,6 +91,15 @@ TestCase {
         tryVerify(() => test.Window.window.active);
         waitForRendering(screen);
         return screen;
+    }
+
+    // Every text the screen shows.
+    function shownTexts(item) {
+        if (!item.visible) {
+            return [];
+        }
+        const own = typeof item.text === "string" && item.text !== "" ? [item.text] : [];
+        return own.concat(...item.children.map(child => shownTexts(child)));
     }
 
     function action(key) {
@@ -357,6 +369,60 @@ TestCase {
             }
             cleanup();
         }
+    }
+
+    // A restart into the firmware cancelled on its way (an app's unsaved
+    // work) leaves logind's flag set; the notice offers to undo it.
+    function test_undoesARestartToFirmware(data) {
+        harness.setGreeterValue("rebootToFirmwareSetup", true);
+        open(data.layout);
+        const undo = action("undoFirmware");
+        verify(undo && undo.visible);
+        verify(shownTexts(screen).some(text => text.includes("UEFI firmware settings")));
+        // Beside the notice it undoes.
+        verify(undo.parent.parent.children[0].text.includes("UEFI firmware settings"));
+        mouseClick(undo);
+        compare(platform.calls, ["undoRestartToFirmware"]);
+        // Until logind has done it, the notice stays.
+        verify(undo.visible);
+
+        platform.restartToFirmwareUndone();
+        tryVerify(() => findChild(screen, "action-undoFirmware") === null);
+        verify(!shownTexts(screen).some(text => text.includes("UEFI firmware settings")));
+        // The keyboard is back on the preselected action, not lost with Undo.
+        verify(action("lock").activeFocus);
+        keyClick(Qt.Key_Down);
+        verify(test.Window.window.activeFocusItem.objectName.startsWith("action-"));
+        verify(!action("lock").activeFocus);
+    }
+
+    // Undo beside a countdown: a click across a tick still counts.
+    function test_undoTakesAClickAcrossATick(data) {
+        harness.setGreeter(fromRestart, true);
+        harness.setGreeterValue("rebootToFirmwareSetup", true);
+        open(data.layout);
+        verify(test.controls.countingDown);
+        const undo = action("undoFirmware");
+        mousePress(undo);
+        test.controls.remaining -= 1;
+        verify(action("undoFirmware") === undo);
+        mouseRelease(undo);
+        compare(platform.calls, ["undoRestartToFirmware"]);
+    }
+
+    // A boot loader entry that leads to the firmware is not logind's flag:
+    // clearing the flag would change nothing.
+    function test_noUndoForABootLoaderEntry(data) {
+        harness.setGreeterValue("rebootToFirmwareSetup", true);
+        open(data.layout, { canUndoRestartToFirmware: false });
+        verify(!offered("undoFirmware"));
+    }
+
+    function test_undoHasAFullName(data) {
+        harness.setGreeterValue("rebootToFirmwareSetup", true);
+        open(data.layout);
+        compare(action("undoFirmware").Accessible.name, "Undo the restart into the firmware settings");
+        compare(action("lock").Accessible.name, action("lock").label);
     }
 
     function test_toolsGoThroughThePlatform(data) {

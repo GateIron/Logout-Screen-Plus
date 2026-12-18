@@ -11,6 +11,7 @@
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QDBusVariant>
 #include <QStandardPaths>
 
 using namespace Qt::StringLiterals;
@@ -38,15 +39,57 @@ SystemActions::SystemActions(QObject *parent)
         // may be set anyway. logind's own policy says "yes" to an active local session.
         const bool can = reply.isValid() && reply.value() == u"yes";
         if (m_canRestartToFirmware != can) {
-            m_canRestartToFirmware = can;
+            updateFirmwareState([this, can] {
+                m_canRestartToFirmware = can;
+            });
             Q_EMIT canRestartToFirmwareChanged();
         }
     });
+    // The greeter's own "the computer will enter the firmware settings" is
+    // either of these; only the first is ours to undo.
+    login1Property(u"RebootToFirmwareSetup"_s, [this](const QVariant &value) {
+        m_firmwareFlag = value.toBool();
+    });
+    login1Property(u"RebootToBootLoaderEntry"_s, [this](const QVariant &value) {
+        m_firmwareEntry = value.toString().contains(u"reboot-to-firmware-setup");
+    });
+}
+
+void SystemActions::login1Property(const QString &name, const std::function<void(const QVariant &)> &use)
+{
+    QDBusMessage message =
+        QDBusMessage::createMethodCall(u"org.freedesktop.login1"_s, u"/org/freedesktop/login1"_s, u"org.freedesktop.DBus.Properties"_s, u"Get"_s);
+    message.setArguments({u"org.freedesktop.login1.Manager"_s, name});
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(message), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, use](QDBusPendingCallWatcher *watcher) {
+        watcher->deleteLater();
+        const QDBusPendingReply<QDBusVariant> reply = *watcher;
+        if (!reply.isValid()) {
+            return;
+        }
+        updateFirmwareState([&use, &reply] {
+            use(reply.value().variant());
+        });
+    });
+}
+
+void SystemActions::updateFirmwareState(const std::function<void()> &change)
+{
+    const bool couldUndo = canUndoRestartToFirmware();
+    change();
+    if (canUndoRestartToFirmware() != couldUndo) {
+        Q_EMIT canUndoRestartToFirmwareChanged();
+    }
 }
 
 bool SystemActions::canRestartToFirmware() const
 {
     return m_canRestartToFirmware;
+}
+
+bool SystemActions::canUndoRestartToFirmware() const
+{
+    return m_canRestartToFirmware && m_firmwareFlag && !m_firmwareEntry;
 }
 
 // The desktop entry is there and so is the program it runs: kcm_users.desktop comes with plasma-workspace, the
@@ -75,16 +118,36 @@ bool SystemActions::canOpenSettings() const
 
 void SystemActions::restartToFirmware()
 {
+    setRebootToFirmwareSetup(true);
+}
+
+// When a restart to the firmware is cancelled on its way (an app with unsaved
+// work, and its Cancel), logind keeps the flag, and the next restart from
+// anywhere would open the firmware setup.
+void SystemActions::undoRestartToFirmware()
+{
+    setRebootToFirmwareSetup(false);
+}
+
+void SystemActions::setRebootToFirmwareSetup(bool enable)
+{
     QDBusMessage message = login1Call(u"SetRebootToFirmwareSetup"_s);
-    message.setArguments({true});
+    message.setArguments({enable});
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(message), this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *watcher) {
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, enable](QDBusPendingCallWatcher *watcher) {
         watcher->deleteLater();
         const QDBusPendingReply<> reply = *watcher;
         if (reply.isError()) {
             Q_EMIT failed(reply.error().message());
-        } else {
+            return;
+        }
+        updateFirmwareState([this, enable] {
+            m_firmwareFlag = enable;
+        });
+        if (enable) {
             Q_EMIT readyToRestart();
+        } else {
+            Q_EMIT restartToFirmwareUndone();
         }
     });
 }

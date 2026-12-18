@@ -12,6 +12,7 @@ QtObject {
     property string userName: "Jordan Lee"
     property url userFace
     property bool canRestartToFirmware: true
+    property bool canUndoRestartToFirmware: true
     property bool canChangePassword: true
     property bool canOpenSystemMonitor: true
     property bool canOpenSettings: true
@@ -19,11 +20,16 @@ QtObject {
     property list<string> calls
 
     signal readyToRestart
+    signal restartToFirmwareUndone
     signal launched
     signal failed(string message)
 
     function restartToFirmware(): void {
         calls.push("restartToFirmware");
+    }
+
+    function undoRestartToFirmware(): void {
+        calls.push("undoRestartToFirmware");
     }
 
     function changePassword(): void {

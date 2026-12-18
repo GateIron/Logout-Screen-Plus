@@ -25,7 +25,12 @@ FocusScope {
     property int remaining: actions.countdown
     // Why the last action the machine was asked for did not happen, if it did not.
     property string failure
+    // The next restart is an ordinary one again, whatever the greeter was told.
+    property bool restartToFirmwareUndone
     readonly property bool countingDown: countdownTimer.running
+
+    // To the preselected action, when the one that had the keyboard goes.
+    signal preselectedFocusRequested
 
     function stopCountdown(): void {
         countdownTimer.stop();
@@ -62,6 +67,9 @@ FocusScope {
         case "firmware":
             platform.restartToFirmware();
             break;
+        case "undoFirmware":
+            platform.undoRestartToFirmware();
+            break;
         case "password":
             platform.changePassword();
             break;
@@ -89,6 +97,12 @@ FocusScope {
 
         function onReadyToRestart(): void {
             root.greeter.restart(false);
+        }
+
+        function onRestartToFirmwareUndone(): void {
+            // Undo goes with its notice, and with it the keyboard's place.
+            root.restartToFirmwareUndone = true;
+            root.preselectedFocusRequested();
         }
 
         function onLaunched(): void {
