@@ -43,7 +43,7 @@ KCM.SimpleKCM {
             case LSP.ScreenChoice.CheckFailed:
                 return i18nc("@info %1 is the reason", "Plasma's own logout screen is shown, because Logout Screen Plus does not work with this version of Plasma: %1. It is checked again whenever Plasma is updated.", detail);
             case LSP.ScreenChoice.NotInSession:
-                return i18nc("@info", "Log out and back in to start using Logout Screen Plus.");
+                return i18nc("@info", "Restart the computer to start using Logout Screen Plus.");
             default:
                 return "";
             }

@@ -151,7 +151,7 @@ void KcmTest::explainsPlasmasScreen_data()
     QTest::newRow("no verdict") << Change::NoVerdict << u"until Logout Screen Plus has been checked"_s;
     QTest::newRow("the check failed") << Change::CheckFailed << u"does not work with this version of Plasma: the greeter no longer has maysd"_s;
     QTest::newRow("a stale verdict") << Change::StaleVerdict << u"until Logout Screen Plus has been checked"_s;
-    QTest::newRow("a session started before") << Change::NotInSession << u"Log out and back in"_s;
+    QTest::newRow("a session started before") << Change::NotInSession << u"Restart the computer"_s;
 }
 
 void KcmTest::explainsPlasmasScreen()
