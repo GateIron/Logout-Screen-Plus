@@ -13,11 +13,11 @@ import org.kde.kirigami as Kirigami
 FocusScope {
     id: layout
 
-    objectName: "WindowsInspired"
-
     required property Controls controls
     readonly property real gu: Kirigami.Units.gridUnit
     readonly property real groupGap: Math.min(gu * 2.5, height / 20)
+
+    objectName: "WindowsInspired"
 
     ColumnLayout {
         id: column

@@ -21,6 +21,17 @@ Item {
 
     readonly property Settings settings: Settings {}
 
+    // The controls come to this screen, with its greeter and settings, and
+    // are made the first time.
+    function takeControls(): void {
+        ControlsOwner.show(root, {
+            greeter: root.greeter,
+            settings: root.settings,
+            layout: root.layout,
+            platform: root.platform
+        });
+    }
+
     // In Arabic, Hebrew and the other right-to-left languages, the screen
     // reads from the right, as Plasma's does: every anchor, layout and
     // alignment below flips with it.
@@ -32,17 +43,6 @@ Item {
 
     Accessible.role: Accessible.Dialog
     Accessible.name: i18nd(Translation.domain, "Lock, switch user, log out, restart or shut down")
-
-    // The controls come to this screen, with its greeter and settings, and
-    // are made the first time.
-    function takeControls(): void {
-        ControlsOwner.show(root, {
-            greeter: root.greeter,
-            settings: root.settings,
-            layout: root.layout,
-            platform: root.platform
-        });
-    }
 
     Component.onCompleted: {
         ControlsOwner.join(root);

@@ -13,11 +13,11 @@ import org.kde.kirigami as Kirigami
 FocusScope {
     id: layout
 
-    objectName: "SideBySide"
-
     required property Controls controls
     readonly property real gu: Kirigami.Units.gridUnit
     readonly property real groupGap: Math.min(gu * 2, height / 24)
+
+    objectName: "SideBySide"
 
     ColumnLayout {
         anchors.centerIn: parent

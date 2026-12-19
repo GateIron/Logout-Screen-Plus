@@ -10,6 +10,22 @@ import org.kde.plasma.private.sessions as Sessions
 QtObject {
     id: platform
 
+    // Where the answers come from: Plasma's session and account objects,
+    // and this package's own for what Plasma does not offer.
+    readonly property Sessions.SessionManagement session: Sessions.SessionManagement {}
+    readonly property Sessions.SessionsModel sessions: Sessions.SessionsModel {
+        includeUnusedSessions: false
+        includeOwnSession: false
+    }
+    readonly property KCoreAddons.KUser user: KCoreAddons.KUser {}
+    readonly property SystemActions system: SystemActions {
+        onReadyToRestart: platform.readyToRestart()
+        onRestartToFirmwareUndone: platform.restartToFirmwareUndone()
+        onSwitchedToGreeter: platform.switchedToGreeter()
+        onLaunched: platform.launched()
+        onFailed: message => platform.failed(message)
+    }
+
     readonly property bool canLock: session.canLock
     readonly property bool canSwitchUser: session.canSwitchUser && system.canSwitchUser
     readonly property int otherUsers: sessions.count
@@ -31,12 +47,12 @@ QtObject {
         system.restartToFirmware();
     }
 
-    function switchUser(): void {
-        system.switchUser();
-    }
-
     function undoRestartToFirmware(): void {
         system.undoRestartToFirmware();
+    }
+
+    function switchUser(): void {
+        system.switchUser();
     }
 
     function changePassword(): void {
@@ -49,19 +65,5 @@ QtObject {
 
     function openSettings(): void {
         system.openSettings();
-    }
-
-    readonly property Sessions.SessionManagement session: Sessions.SessionManagement {}
-    readonly property Sessions.SessionsModel sessions: Sessions.SessionsModel {
-        includeUnusedSessions: false
-        includeOwnSession: false
-    }
-    readonly property KCoreAddons.KUser user: KCoreAddons.KUser {}
-    readonly property SystemActions system: SystemActions {
-        onReadyToRestart: platform.readyToRestart()
-        onRestartToFirmwareUndone: platform.restartToFirmwareUndone()
-        onSwitchedToGreeter: platform.switchedToGreeter()
-        onLaunched: platform.launched()
-        onFailed: message => platform.failed(message)
     }
 }

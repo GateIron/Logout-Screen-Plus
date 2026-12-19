@@ -29,12 +29,12 @@ QtObject {
         calls.push("restartToFirmware");
     }
 
-    function switchUser(): void {
-        calls.push("switchUser");
-    }
-
     function undoRestartToFirmware(): void {
         calls.push("undoRestartToFirmware");
+    }
+
+    function switchUser(): void {
+        calls.push("switchUser");
     }
 
     function changePassword(): void {

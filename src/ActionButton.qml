@@ -26,18 +26,22 @@ QQC2.AbstractButton {
     property real textOpacity: 1
     property bool framed: false
 
-    objectName: "action-" + (entry ? entry.key : "cancel")
+    readonly property string actionKey: entry ? entry.key : "cancel"
+    // The words without their accelerator marks, "&Log Out" and "ログアウト(&L)" alike.
+    readonly property string label: Kirigami.MnemonicData.plainTextLabel
+    readonly property bool iconOnly: display === QQC2.AbstractButton.IconOnly
+
+    function moveFocus(forward: bool): void {
+        nextItemInFocusChain(forward).forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason);
+    }
+
+    objectName: "action-" + actionKey
     text: entry ? entry.text : controls.actions.cancelText
-    focus: (entry ? entry.key : "cancel") === controls.actions.preselected
+    focus: actionKey === controls.actions.preselected
     activeFocusOnTab: true
     padding: Kirigami.Units.largeSpacing
     leftPadding: iconOnly ? padding : Kirigami.Units.gridUnit * 0.75
     rightPadding: iconOnly ? padding : Kirigami.Units.gridUnit * 0.75
-
-    // The words without their accelerator marks, "&Log Out" and "ログアウト(&L)" alike.
-    readonly property string label: Kirigami.MnemonicData.plainTextLabel
-
-    readonly property bool iconOnly: display === QQC2.AbstractButton.IconOnly
 
     Accessible.name: label
 
@@ -50,29 +54,7 @@ QQC2.AbstractButton {
     Kirigami.MnemonicData.controlType: Kirigami.MnemonicData.SecondaryControl
     Kirigami.MnemonicData.label: text
 
-    // Plasma's words bring their own accelerators, which the button takes
-    // itself; ours get one from Kirigami.
-    Shortcut {
-        enabled: !/&[^&]/.test(button.text)
-        sequence: button.Kirigami.MnemonicData.sequence
-        onActivated: button.animateClick()
-    }
-
-    onClicked: controls.trigger(entry ? entry.key : "cancel")
-
-    Connections {
-        target: button.controls
-
-        function onPreselectedFocusRequested(): void {
-            if ((button.entry ? button.entry.key : "cancel") === button.controls.actions.preselected) {
-                button.forceActiveFocus(Qt.TabFocusReason);
-            }
-        }
-    }
-
-    function moveFocus(forward: bool): void {
-        nextItemInFocusChain(forward).forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason);
-    }
+    onClicked: controls.trigger(actionKey)
 
     Keys.onPressed: event => {
         controls.stopCountdown();
@@ -99,6 +81,24 @@ QQC2.AbstractButton {
             return;
         }
         event.accepted = true;
+    }
+
+    // Plasma's words bring their own accelerators, which the button takes
+    // itself; ours get one from Kirigami.
+    Shortcut {
+        enabled: !/&[^&]/.test(button.text)
+        sequence: button.Kirigami.MnemonicData.sequence
+        onActivated: button.animateClick()
+    }
+
+    Connections {
+        target: button.controls
+
+        function onPreselectedFocusRequested(): void {
+            if (button.actionKey === button.controls.actions.preselected) {
+                button.forceActiveFocus(Qt.TabFocusReason);
+            }
+        }
     }
 
     contentItem: RowLayout {

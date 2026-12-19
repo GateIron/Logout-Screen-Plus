@@ -46,15 +46,15 @@ ColumnLayout {
         }
     }
 
-    spacing: Kirigami.Units.largeSpacing
-    visible: countdown !== "" || lines.length > 0 || controls.failure !== ""
-
     // A screen reader hears the countdown when it starts and near its end.
     function announceCountdown(): void {
         if (controls.countingDown) {
             Accessible.announce(countdownText());
         }
     }
+
+    spacing: Kirigami.Units.largeSpacing
+    visible: countdown !== "" || lines.length > 0 || controls.failure !== ""
 
     Component.onCompleted: announceCountdown()
 

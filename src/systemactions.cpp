@@ -23,9 +23,21 @@ static const QString changePasswordService = u"kcm_users"_s;
 static const QString systemMonitorService = u"org.kde.plasma-systemmonitor"_s;
 static const QString settingsService = u"kcm_logoutscreenplus"_s;
 
+static const QString login1Service = u"org.freedesktop.login1"_s;
+static const QString login1Path = u"/org/freedesktop/login1"_s;
+static const QString login1Interface = u"org.freedesktop.login1.Manager"_s;
+
 static QDBusMessage login1Call(const QString &method)
 {
-    return QDBusMessage::createMethodCall(u"org.freedesktop.login1"_s, u"/org/freedesktop/login1"_s, u"org.freedesktop.login1.Manager"_s, method);
+    return QDBusMessage::createMethodCall(login1Service, login1Path, login1Interface, method);
+}
+
+// The desktop entry is there and so is the program it runs: kcm_users.desktop comes with plasma-workspace, the
+// System Settings it starts in a package of its own.
+static bool installed(const QString &desktopName)
+{
+    const KService::Ptr service = KService::serviceByDesktopName(desktopName);
+    return service && !QStandardPaths::findExecutable(KShell::splitArgs(service->exec()).value(0)).isEmpty();
 }
 
 SystemActions::SystemActions(QObject *parent)
@@ -58,9 +70,8 @@ SystemActions::SystemActions(QObject *parent)
 
 void SystemActions::login1Property(const QString &name, const std::function<void(const QVariant &)> &use)
 {
-    QDBusMessage message =
-        QDBusMessage::createMethodCall(u"org.freedesktop.login1"_s, u"/org/freedesktop/login1"_s, u"org.freedesktop.DBus.Properties"_s, u"Get"_s);
-    message.setArguments({u"org.freedesktop.login1.Manager"_s, name});
+    QDBusMessage message = QDBusMessage::createMethodCall(login1Service, login1Path, u"org.freedesktop.DBus.Properties"_s, u"Get"_s);
+    message.setArguments({login1Interface, name});
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(message), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, use](QDBusPendingCallWatcher *watcher) {
         watcher->deleteLater();
@@ -91,14 +102,6 @@ bool SystemActions::canRestartToFirmware() const
 bool SystemActions::canUndoRestartToFirmware() const
 {
     return m_canRestartToFirmware && m_firmwareFlag && !m_firmwareEntry;
-}
-
-// The desktop entry is there and so is the program it runs: kcm_users.desktop comes with plasma-workspace, the
-// System Settings it starts in a package of its own.
-static bool installed(const QString &desktopName)
-{
-    const KService::Ptr service = KService::serviceByDesktopName(desktopName);
-    return service && !QStandardPaths::findExecutable(KShell::splitArgs(service->exec()).value(0)).isEmpty();
 }
 
 bool SystemActions::canSwitchUser() const

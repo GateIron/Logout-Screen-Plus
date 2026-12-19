@@ -13,12 +13,6 @@ import com.gateiron.logoutscreenplus as LSP
 TestCase {
     id: test
 
-    name: "Screen"
-    width: 1920
-    height: 1080
-    visible: true
-    when: windowShown
-
     property var screen
     property var platform
     // The screen's controls. ControlsOwner gives them as an Item, so the
@@ -29,6 +23,12 @@ TestCase {
     readonly property int fromLogOut: ShutdownType.ShutdownTypeNone
     readonly property int fromRestart: ShutdownType.ShutdownTypeReboot
     readonly property int fromShutDown: ShutdownType.ShutdownTypeHalt
+
+    name: "Screen"
+    width: 1920
+    height: 1080
+    visible: true
+    when: windowShown
 
     Component {
         id: spy
