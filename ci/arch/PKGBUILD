@@ -14,7 +14,7 @@ pkgver=0
 pkgrel=1
 pkgdesc='A logout screen for Plasma with Lock, Switch User, Restart to UEFI and other options'
 arch=(x86_64)
-url='https://github.com/HumanJHawkins/Logout-Screen-Plus'
+url='https://github.com/GateIron/Logout-Screen-Plus'
 license=(GPL-2.0-or-later)
 # The launcher, which is sh, and the hooks call coreutils (cut, head,
 # mktemp, rm, timeout) and sed: base is listed like anything else.

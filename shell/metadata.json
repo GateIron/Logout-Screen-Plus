@@ -10,7 +10,7 @@
         "Id": "com.gateiron.logoutscreenplus",
         "License": "GPL-2.0-or-later",
         "Name": "Logout Screen Plus",
-        "Website": "https://github.com/HumanJHawkins/Logout-Screen-Plus"
+        "Website": "https://github.com/GateIron/Logout-Screen-Plus"
     },
     "X-Plasma-FallbackPackage": "org.kde.plasma.desktop"
 }

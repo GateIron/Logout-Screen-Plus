@@ -33,23 +33,23 @@ An independent project, not made or endorsed by KDE.
 - Plasma 6.8 or later, with Qt 6.11 or later.
 
 ## Installing
-After a brief Beta phase, I hope to have this in the AUR for install via paru. Until then, download from [release](https://github.com/HumanJHawkins/Logout-Screen-Plus/releases), then:
+After a brief Beta phase, I hope to have this in the AUR for install via paru. Until then, this line downloads the latest [release](https://github.com/GateIron/Logout-Screen-Plus/releases) and installs it; run it again to update:
 
 ```sh
-sudo pacman -U logout-screen-plus-*.pkg.tar.zst
+cd "$(mktemp -d)" && curl -fLO https://github.com/GateIron/Logout-Screen-Plus/releases/latest/download/logout-screen-plus.pkg.tar.zst && sudo pacman -U logout-screen-plus.pkg.tar.zst
 ```
 
 Restart the computer. The screen is used from the next session on.
 
-Or build the package from source:
+Or build the package from source, from the latest commit:
 
 ```sh
-git clone https://github.com/HumanJHawkins/Logout-Screen-Plus
-cd Logout-Screen-Plus
-work=$(mktemp -d)
-cp ci/arch/PKGBUILD ci/arch/logout-screen-plus.install "$work"
-git archive --format=tar --prefix=logout-screen-plus/ -o "$work/logout-screen-plus.tar" HEAD
-cd "$work" && makepkg -si
+sudo pacman -S --needed git base-devel
+cd "$(mktemp -d)"
+git clone https://github.com/GateIron/Logout-Screen-Plus
+cp Logout-Screen-Plus/ci/arch/PKGBUILD Logout-Screen-Plus/ci/arch/logout-screen-plus.install .
+git -C Logout-Screen-Plus archive --format=tar --prefix=logout-screen-plus/ -o ../logout-screen-plus.tar HEAD
+makepkg -si
 ```
 
 ## How it works
