@@ -8,7 +8,8 @@
 # ordinary account, namcap finds nothing beyond namcap-accepted, it holds
 # exactly the files in expected-files, and removing it gives Ctrl+Alt+Del
 # back to Plasma's screen at once and leaves nothing behind. Run as root in
-# a clean Arch container with the build dependencies installed.
+# a clean Arch container with the build dependencies installed. Given a
+# path, it copies the checked package there.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
@@ -149,3 +150,6 @@ test ! -e /var/lib/logout-screen-plus
 test ! -e /usr/lib/logout-screen-plus
 
 echo "package checked: $(basename "$package")"
+if [ $# -gt 0 ]; then
+    cp "$package" "$1"
+fi

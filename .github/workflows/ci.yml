@@ -105,4 +105,27 @@ jobs:
         run: git ls-files -z '*.sh' session/greeter.in | xargs -0 shellcheck -s sh
 
       - name: Package
-        run: sh ci/arch/check-package.sh
+        run: sh ci/arch/check-package.sh logout-screen-plus.pkg.tar.zst
+
+      # A tag left on a commit that still names the last version would
+      # release the old package under the new number.
+      - name: Check the tag is the package's version
+        if: startsWith(github.ref, 'refs/tags/v') && !inputs.kde-unstable
+        run: |
+          version=$(pacman -Qp logout-screen-plus.pkg.tar.zst)
+          version=${version#* }
+          version=${version%-*}
+          if [ "$version" != "${GITHUB_REF_NAME#v}" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the package is version $version"
+            exit 1
+          fi
+
+      - name: Keep the package for the release
+        if: startsWith(github.ref, 'refs/tags/v') && !inputs.kde-unstable
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: logout-screen-plus.pkg.tar.zst
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
