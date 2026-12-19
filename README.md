@@ -7,27 +7,33 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 One logout screen for KDE Plasma 6, with Lock, Switch User and Restart to UEFI, for Ctrl+Alt+Del and every other way in.
 
-1. **One consistent logout screen.** The same screen for Ctrl+Alt+Del, Shut Down, Restart and Log Out, each still doing what it did.
-2. **Lock and Switch User.** Ctrl+Alt+Del then Enter locks the computer; Switch User is right below Lock, where Windows has it.
-3. **Restart to UEFI.** Straight into the firmware settings, on machines that support it.
-4. **(Optional) Windows comfort features.** "Change Password" and "System Monitor", which is like Task Manager, turned on in the settings.
-5. **Safe install and maintenance.** Checks itself after every Plasma or Qt update. If it no longer works, Plasma's default screen is used until a fix is out.
-6. **Settings.** A System Settings page: the layout, the optional actions shown, what Ctrl+Alt+Del selects, the countdown, or Plasma's default screen instead. Administrators can set and lock them for every user.
+1. **A consistent UI.** The same screen for Ctrl+Alt+Del, Shut Down, Restart and Log Out, each still doing what it did.
+2. **Adds Lock (or Switch User).** A GUI option for those who prefer it.
+3. **Restart to UEFI.** Easy boot to UEFI for machines that support it.
+4. **Optional Additional Features.** "Change Password" and "System Monitor" (similar to Task Manager), for those used to having them.
+5. **Safe install and maintenance.** Verifies itself after every Plasma or Qt update. On failure, reverts to default behavior until a fix is available.
+6. **Settings.** Has a System Settings page to control all options.
 
-| Windows Inspired | Side by Side | CachyOS Inspired |
-|---|---|---|
-| ![Windows Inspired](screenshots/windows-inspired.png) | ![Side by Side](screenshots/side-by-side.png) | ![CachyOS Inspired](screenshots/cachyos-inspired.png) |
+<br>
+<table>
+  <tr><th colspan="3">Three layout options. Side by Side (center here) is the default.</th></tr>
+  <tr>
+    <td><img src="screenshots/windows-inspired.png" alt="Windows Inspired"></td>
+    <td><img src="screenshots/side-by-side.png" alt="Side by Side"></td>
+    <td><img src="screenshots/cachyos-inspired.png" alt="CachyOS Inspired"></td>
+  </tr>
+</table>
+<br>
 
 An independent project, not made or endorsed by KDE.
 
 ## Requirements
 
-- Arch Linux or a distribution built on it, such as CachyOS, EndeavourOS or Manjaro. The check after each update runs from a pacman hook; without one, the screen never comes on.
+- Arch Linux or a distribution built on it, such as CachyOS, EndeavourOS or Manjaro. Specifically requires pacman for self verification checks.
 - Plasma 6.8 or later, with Qt 6.11 or later.
 
 ## Installing
-
-From a [release](https://github.com/HumanJHawkins/Logout-Screen-Plus/releases), download the package, then:
+After a brief Beta phase, I hope to have this in the AUR for install via paru. Until then, download from [release](https://github.com/HumanJHawkins/Logout-Screen-Plus/releases), then:
 
 ```sh
 sudo pacman -U logout-screen-plus-*.pkg.tar.zst
@@ -49,28 +55,21 @@ cd "$work" && makepkg -si
 ## How it works
 
 - A D-Bus service file, found first through a file in `environment.d`, starts Logout Screen Plus's launcher in place of Plasma's logout greeter.
-- The launcher starts Plasma's own greeter, with this screen only if the last check passed; anything else, an error or a delay included, gives Plasma's default screen.
+- The launcher starts Plasma's own greeter, with this screen if the last check passed. Any error or a delay will revert to Plasma's default screen.
 - After every update to Plasma, Qt or anything else the screen is built on, a pacman hook checks the screen with the installed greeter and records the result.
 
 ## When Plasma's default screen shows instead
 
-The settings page says why at the top. The session's journal also has a line for each time it happens:
+The settings page should say what failed at the top. The session's journal can provide more detail via:
 
 ```sh
 journalctl --user -b -g logout-screen-plus
 ```
 
-## Turning it off or removing it
+## Disable or Uninstall
 
-- **For one account:** in System Settings, Session, Logout Screen Plus (or the gear on the screen), untick "Use Logout Screen Plus". Plasma's default screen is back at the next Ctrl+Alt+Del.
-- **For every account:** an administrator puts this in `/etc/xdg/logoutscreenplusrc`. The `[$i]` locks it, so that nobody can turn it back on:
-
-  ```ini
-  [General]
-  UsePlasmaScreen[$i]=true
-  ```
-
-- **Removing it:** `sudo pacman -R logout-screen-plus`. Ctrl+Alt+Del goes back to Plasma's default screen at once. Each account's settings, in `~/.config/logoutscreenplusrc`, stay behind, as pacman leaves files in home folders alone.
+- **For one account:** From the gear icon on screen, go to settings. Disable it there to return to Plasma's default.
+- **Remove for all accounts:** `sudo pacman -R logout-screen-plus`. Pacman doesn't remove files in user's home folders, so manually remove `~/.config/logoutscreenplusrc` to fully clean it off.
 
 ## AI Statement
 
