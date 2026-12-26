@@ -25,6 +25,7 @@ QtObject {
         onLaunched: platform.launched()
         onFailed: message => platform.failed(message)
     }
+    readonly property Inhibitors inhibitors: Inhibitors {}
 
     readonly property bool canLock: session.canLock
     readonly property bool canSwitchUser: session.canSwitchUser && system.canSwitchUser
@@ -36,6 +37,9 @@ QtObject {
     readonly property bool canChangePassword: system.canChangePassword
     readonly property bool canOpenSystemMonitor: system.canOpenSystemMonitor
     readonly property bool canOpenSettings: system.canOpenSettings
+    // The programs holding off each, as {who, why}.
+    readonly property var shutdownHolders: inhibitors.shutdown
+    readonly property var sleepHolders: inhibitors.sleep
 
     signal readyToRestart
     signal restartToFirmwareUndone

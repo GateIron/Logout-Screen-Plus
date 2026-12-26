@@ -34,9 +34,19 @@ FocusScope {
     // Part of the timer's binding rather than its stop(), which would last
     // only until any of the binding's inputs changed and restarted it.
     property bool countdownStopped
+    // The action last asked for; from the launcher, its action until then.
+    property string asked: actions.request !== "choose" && actions.preselected === actions.request ? actions.request : ""
+    // The programs holding it off, each as {who, why}.
+    readonly property var holders: actions.holders(asked)
+    // That action while they do, else "".
+    readonly property string heldAction: holders.length > 0 ? asked : ""
+    // It runs once nothing holds it off.
+    property bool waiting
 
-    // To the preselected action, when the one that had the keyboard goes.
-    signal preselectedFocusRequested
+    // To an action's button: When Finished as it comes in answer to the
+    // action asked for, or the preselected one when the one with the
+    // keyboard goes.
+    signal focusRequested(string key)
 
     function stopCountdown(): void {
         countdownStopped = true;
@@ -45,6 +55,29 @@ FocusScope {
     function trigger(key: string): void {
         stopCountdown();
         failure = "";
+        switch (key) {
+        case "whenFinished":
+            waiting = true;
+            return;
+        case "cancelWaiting":
+            waiting = false;
+            return;
+        }
+        // Only an action programs can hold off replaces the one asked for:
+        // Undo or System Monitor leaves a wait as it was, and so does the
+        // same action again.
+        if (actions.operation(key) !== "" && key !== asked) {
+            waiting = false;
+            asked = key;
+        }
+        // Not asked of the greeter while held off: logind would refuse it
+        // with nothing on the screen to say so.
+        if (actions.holders(key).length === 0) {
+            run(key);
+        }
+    }
+
+    function run(key: string): void {
         switch (key) {
         case "lock":
             greeter.lock();
@@ -101,6 +134,21 @@ FocusScope {
 
     Keys.onPressed: stopCountdown()
 
+    onHeldActionChanged: {
+        if (heldAction !== "") {
+            // Once When Finished is made: it comes from a binding on the same
+            // change, which may not have run yet.
+            Qt.callLater(() => focusRequested("whenFinished"));
+            return;
+        }
+        // The notice goes, and with it the keyboard's place.
+        focusRequested(actions.preselected);
+        if (waiting) {
+            waiting = false;
+            run(asked);
+        }
+    }
+
     Connections {
         target: root.platform
 
@@ -111,7 +159,7 @@ FocusScope {
         function onRestartToFirmwareUndone(): void {
             // Undo goes with its notice, and with it the keyboard's place.
             root.restartToFirmwareUndone = true;
-            root.preselectedFocusRequested();
+            root.focusRequested(root.actions.preselected);
         }
 
         // The lock and the login screen are asked for and agreed to.
@@ -134,7 +182,8 @@ FocusScope {
         repeat: true
         // Only the launcher's own action: when the machine does not offer it,
         // the selection falls back, and nobody chose that.
-        running: !root.countdownStopped && root.actions.countdown > 0 && root.actions.preselected === root.actions.request
+        // Not while programs hold it off: it would run into a refusal.
+        running: !root.countdownStopped && root.heldAction === "" && root.actions.countdown > 0 && root.actions.preselected === root.actions.request
         onTriggered: {
             root.remaining--;
             if (root.remaining <= 0) {

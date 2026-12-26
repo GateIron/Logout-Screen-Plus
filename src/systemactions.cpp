@@ -3,6 +3,8 @@
 
 #include "systemactions.h"
 
+#include "login1.h"
+
 #include <KAuthorized>
 #include <KIO/ApplicationLauncherJob>
 #include <KLocalizedString>
@@ -23,15 +25,6 @@ static const QString changePasswordService = u"kcm_users"_s;
 static const QString systemMonitorService = u"org.kde.plasma-systemmonitor"_s;
 static const QString settingsService = u"kcm_logoutscreenplus"_s;
 
-static const QString login1Service = u"org.freedesktop.login1"_s;
-static const QString login1Path = u"/org/freedesktop/login1"_s;
-static const QString login1Interface = u"org.freedesktop.login1.Manager"_s;
-
-static QDBusMessage login1Call(const QString &method)
-{
-    return QDBusMessage::createMethodCall(login1Service, login1Path, login1Interface, method);
-}
-
 // The desktop entry is there and so is the program it runs: kcm_users.desktop comes with plasma-workspace, the
 // System Settings it starts in a package of its own.
 static bool installed(const QString &desktopName)
@@ -44,7 +37,7 @@ SystemActions::SystemActions(QObject *parent)
     : QObject(parent)
 {
     // Asynchronous: the greeter shows the screen without waiting on the system bus.
-    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(login1Call(u"CanRebootToFirmwareSetup"_s)), this);
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(Login1::call(u"CanRebootToFirmwareSetup"_s)), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *watcher) {
         watcher->deleteLater();
         const QDBusPendingReply<QString> reply = *watcher;
@@ -70,8 +63,8 @@ SystemActions::SystemActions(QObject *parent)
 
 void SystemActions::login1Property(const QString &name, const std::function<void(const QVariant &)> &use)
 {
-    QDBusMessage message = QDBusMessage::createMethodCall(login1Service, login1Path, u"org.freedesktop.DBus.Properties"_s, u"Get"_s);
-    message.setArguments({login1Interface, name});
+    QDBusMessage message = QDBusMessage::createMethodCall(Login1::service, Login1::path, u"org.freedesktop.DBus.Properties"_s, u"Get"_s);
+    message.setArguments({Login1::interface, name});
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(message), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, use](QDBusPendingCallWatcher *watcher) {
         watcher->deleteLater();
@@ -140,7 +133,7 @@ void SystemActions::undoRestartToFirmware()
 
 void SystemActions::setRebootToFirmwareSetup(bool enable)
 {
-    QDBusMessage message = login1Call(u"SetRebootToFirmwareSetup"_s);
+    QDBusMessage message = Login1::call(u"SetRebootToFirmwareSetup"_s);
     message.setArguments({enable});
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(message), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, enable](QDBusPendingCallWatcher *watcher) {

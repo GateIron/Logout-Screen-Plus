@@ -16,6 +16,8 @@ QtObject {
     property bool canChangePassword: true
     property bool canOpenSystemMonitor: true
     property bool canOpenSettings: true
+    property var shutdownHolders: []
+    property var sleepHolders: []
 
     property list<string> calls
 

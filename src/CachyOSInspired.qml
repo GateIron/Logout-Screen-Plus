@@ -25,7 +25,8 @@ FocusScope {
 
     ColumnLayout {
         objectName: "group"
-        width: Math.min(layout.width - 2 * layout.gu, Math.max(implicitWidth, layout.gu * 20))
+        // Wider on a short screen, so that the notices wrap onto fewer lines.
+        width: Math.min(layout.width - 2 * layout.gu, Math.max(implicitWidth, layout.gu * (layout.short ? 28 : 20)))
         x: (layout.width - width) / 2
         // Centred, but never down into the power actions along the bottom.
         y: Math.max(layout.gu, Math.min((layout.height - height) / 2, powerArea.y - height - layout.gu * 2))

@@ -62,9 +62,16 @@ QtObject {
     // a restart into them cancelled on its way (an app's unsaved work)
     // leaves logind's flag set for whatever restart comes next.
     // "Undo" alone, beside its notice, says enough to the eye; not to a
-    // screen reader moving from button to button.
-    readonly property var undoFirmware: offer("undoFirmware", greeter.firmwareSetupNext && platform.canUndoRestartToFirmware,
-                                              i18ndc(Translation.domain, "@action:button Restart normally instead of into the firmware settings", "Undo"), "edit-undo")
+    // screen reader moving from button to button, which hears its name.
+    readonly property var undoFirmware: greeter.firmwareSetupNext && platform.canUndoRestartToFirmware ? {
+        key: "undoFirmware",
+        text: i18ndc(Translation.domain, "@action:button Restart normally instead of into the firmware settings", "Undo"),
+        icon: "edit-undo",
+        name: i18nd(Translation.domain, "Undo the restart into the firmware settings")
+    } : null
+
+    // Beside the notice that programs hold off the action asked for.
+    readonly property var cancelWaiting: offer("cancelWaiting", true, i18nd(Translation.domain, "Cancel Waiting"), "dialog-cancel")
 
     // The gear beside Cancel; not one of the actions, so never selected.
     readonly property var configure: offer("configure", platform.canOpenSettings,
@@ -99,6 +106,55 @@ QtObject {
             [DefaultAction.Restart]: "restart",
             [DefaultAction.ShutDown]: "shutdown"
         })
+
+    // Which of logind's operations an action asks for, as programs can hold
+    // each off: "restart", "shutdown", "sleep", "hibernate", or "" for none.
+    function operation(key: string): string {
+        switch (key) {
+        case "restart":
+        case "restartPlain":
+        case "firmware":
+            return "restart";
+        case "shutdown":
+        case "shutdownPlain":
+            return "shutdown";
+        case "sleep":
+        case "hibernate":
+            return key;
+        default:
+            return "";
+        }
+    }
+
+    // The programs holding off an action, each as {who, why}.
+    function holders(key: string): var {
+        switch (operation(key)) {
+        case "restart":
+        case "shutdown":
+            return platform.shutdownHolders;
+        case "sleep":
+        case "hibernate":
+            return platform.sleepHolders;
+        default:
+            return [];
+        }
+    }
+
+    // Beside the notice that programs hold off an action: the action, once they finish.
+    function whenFinished(key: string): var {
+        switch (operation(key)) {
+        case "restart":
+            return offer("whenFinished", true, i18nd(Translation.domain, "Restart When Finished"), "system-reboot");
+        case "shutdown":
+            return offer("whenFinished", true, i18nd(Translation.domain, "Shut Down When Finished"), "system-shutdown");
+        case "sleep":
+            return offer("whenFinished", true, i18nd(Translation.domain, "Sleep When Finished"), "system-suspend");
+        case "hibernate":
+            return offer("whenFinished", true, i18nd(Translation.domain, "Hibernate When Finished"), "system-suspend-hibernate");
+        default:
+            return null;
+        }
+    }
 
     function offer(key: string, offered: bool, text: string, icon: string): var {
         return offered ? {

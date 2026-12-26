@@ -14,7 +14,9 @@ QQC2.AbstractButton {
     id: button
 
     required property Controls controls
-    // An action from ActionModel, or none for Cancel.
+    // An action from ActionModel, or none for Cancel. With a name, a screen
+    // reader hears that in place of the words shown; with a description,
+    // that after them.
     property var entry: null
     // Times the default font size. Not Kirigami.Heading's levels: those are
     // a few fixed steps made for page titles, while each layout here tunes
@@ -43,7 +45,8 @@ QQC2.AbstractButton {
     leftPadding: iconOnly ? padding : Kirigami.Units.gridUnit * 0.75
     rightPadding: iconOnly ? padding : Kirigami.Units.gridUnit * 0.75
 
-    Accessible.name: label
+    Accessible.name: entry?.name ?? label
+    Accessible.description: entry?.description ?? ""
 
     QQC2.ToolTip.text: label
     QQC2.ToolTip.visible: iconOnly && (hovered || visualFocus)
@@ -94,8 +97,8 @@ QQC2.AbstractButton {
     Connections {
         target: button.controls
 
-        function onPreselectedFocusRequested(): void {
-            if (button.actionKey === button.controls.actions.preselected) {
+        function onFocusRequested(key: string): void {
+            if (button.actionKey === key) {
                 button.forceActiveFocus(Qt.TabFocusReason);
             }
         }

@@ -68,6 +68,8 @@ struct Case {
     bool updatePending = false;
     bool firmwareNext = false;
     int otherUsers = 0;
+    // Programs holding off a shutdown through logind.
+    int shutdownHolders = 0;
     // As in a right-to-left language; the words stay English.
     bool rightToLeft = false;
 };
@@ -103,6 +105,17 @@ const QList<Case> cases{
     // As much as the screen ever shows, on the shortest common screens.
     {.label = "Everything at once, 1280x800", .screens = {{1280, 800}}, .updatePending = true, .firmwareNext = true, .otherUsers = 2},
     {.label = "Everything at once, 1600x900", .screens = {{1600, 900}}, .updatePending = true, .firmwareNext = true, .otherUsers = 2},
+    {.label = "Held off, from the launcher's Shut Down, 1920x1080",
+     .screens = {{1920, 1080}},
+     .sdtype = shutdownType("ShutdownTypeHalt"),
+     .shutdownHolders = 1},
+    {.label = "Everything at once, held off, 1280x800",
+     .screens = {{1280, 800}},
+     .sdtype = shutdownType("ShutdownTypeHalt"),
+     .updatePending = true,
+     .firmwareNext = true,
+     .otherUsers = 2,
+     .shutdownHolders = 1},
     {.label = "Right to left, 1920x1080", .screens = {{1920, 1080}}, .rightToLeft = true},
     {.label = "Right to left, everything at once, 1366x768",
      .screens = {{1366, 768}},
@@ -251,9 +264,11 @@ int render(const Case &theCase, int number, const QString &outDir, const QString
         TestGreeter::setValue(context, "isUefi", theCase.uefi);
         TestGreeter::setMapValue(context, "spdMethods", "HibernateState", theCase.canHibernate);
 
+        const QVariantList holders(theCase.shutdownHolders, QVariantMap{{u"who"_s, u"SaferUpdate"_s}, {u"why"_s, u"Installing updates"_s}});
         std::unique_ptr<QObject> platform(platformComponent.createWithInitialProperties({
             {u"canSwitchUser"_s, theCase.canSwitchUser},
             {u"otherUsers"_s, theCase.otherUsers},
+            {u"shutdownHolders"_s, holders},
         }));
         if (!platform) {
             std::fprintf(stderr, "%s\n", qPrintable(platformComponent.errorString()));

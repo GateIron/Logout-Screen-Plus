@@ -542,6 +542,173 @@ TestCase {
         compare(action("lock").Accessible.name, action("lock").label);
     }
 
+    readonly property var saferUpdate: ({ who: "SaferUpdate", why: "Installing updates" })
+
+    // A program's logind lock keeps the machine from shutting down: the
+    // screen says who and why, rather than asking the greeter for what
+    // logind would refuse with nothing shown.
+    function test_showsWhatHoldsOffAShutdown(data) {
+        open(data.layout, { shutdownHolders: [saferUpdate] });
+        const halt = signalSpy("haltRequested");
+        verify(!offered("whenFinished"));
+        mouseClick(action("shutdown"));
+        compare(halt.count, 0);
+        const texts = shownTexts(screen);
+        verify(texts.includes("The computer cannot shut down or restart until this program finishes:"));
+        verify(texts.includes("SaferUpdate: Installing updates"));
+        const whenFinished = action("whenFinished");
+        compare(whenFinished.label, "Shut Down When Finished");
+        tryVerify(() => whenFinished.activeFocus);
+        // Who and why, for a screen reader on the button.
+        compare(whenFinished.Accessible.description, "The computer cannot shut down or restart until this program finishes:\nSaferUpdate: Installing updates");
+
+        // What logind does not hold off still goes ahead.
+        const logOut = signalSpy("logoutRequested");
+        mouseClick(action("logout"));
+        compare(logOut.count, 1);
+    }
+
+    function test_namesEveryHolder(data) {
+        open(data.layout, { sleepHolders: [saferUpdate, { who: "Disc Burner", why: "" }, { who: "", why: "" }] });
+        mouseClick(action("sleep"));
+        const texts = shownTexts(screen);
+        verify(texts.includes("The computer cannot sleep or hibernate until these 3 programs finish:"));
+        verify(texts.includes("SaferUpdate: Installing updates"));
+        verify(texts.includes("Disc Burner"));
+        verify(texts.includes("Unnamed program"));
+        compare(action("whenFinished").label, "Sleep When Finished");
+    }
+
+    function test_actsWhenFinished_data() {
+        const rows = [];
+        for (const row of init_data()) {
+            for (const [key, holders, signalName, label, waitingText] of [
+                ["restart", "shutdownHolders", "rebootRequested", "Restart When Finished", "The computer will restart when this program finishes:"],
+                ["shutdown", "shutdownHolders", "haltRequested", "Shut Down When Finished", "The computer will shut down when this program finishes:"],
+                ["sleep", "sleepHolders", "suspendRequested", "Sleep When Finished", "The computer will sleep when this program finishes:"],
+                ["hibernate", "sleepHolders", "suspendRequested", "Hibernate When Finished", "The computer will hibernate when this program finishes:"]
+            ]) {
+                rows.push({ tag: row.tag + ", " + key, layout: row.layout, key: key, holders: holders, signalName: signalName, label: label, waitingText: waitingText });
+            }
+        }
+        return rows;
+    }
+
+    function test_actsWhenFinished(data) {
+        open(data.layout, { [data.holders]: [saferUpdate] });
+        const requested = signalSpy(data.signalName);
+        mouseClick(action(data.key));
+        compare(action("whenFinished").label, data.label);
+        mouseClick(action("whenFinished"));
+        verify(shownTexts(screen).includes(data.waitingText));
+        verify(!offered("whenFinished"));
+        tryVerify(() => action("cancelWaiting").activeFocus);
+        compare(requested.count, 0);
+
+        // One of two holders going is not the end of the wait, and the
+        // keyboard stays with Cancel Waiting.
+        platform[data.holders] = [saferUpdate, saferUpdate];
+        verify(action("cancelWaiting").activeFocus);
+        // Nor is asking again.
+        mouseClick(action(data.key));
+        verify(offered("cancelWaiting"));
+        compare(requested.count, 0);
+        platform[data.holders] = [];
+        compare(requested.count, 1);
+    }
+
+    // Undo, beside its own notice, leaves the wait for a restart alone.
+    function test_undoLeavesAWait(data) {
+        harness.setGreeterValue("rebootToFirmwareSetup", true);
+        open(data.layout, { shutdownHolders: [saferUpdate] });
+        const reboot = signalSpy("rebootRequested");
+        mouseClick(action("restart"));
+        mouseClick(action("whenFinished"));
+        mouseClick(action("undoFirmware"));
+        compare(platform.calls, ["undoRestartToFirmware"]);
+        verify(offered("cancelWaiting"));
+        platform.shutdownHolders = [];
+        compare(reboot.count, 1);
+    }
+
+    // A program taking a lock during the launcher's countdown pauses it, and
+    // releasing it lets the countdown go on where it was.
+    function test_countdownPausesWhileHeldOff(data) {
+        harness.writeSettings("[General]\nCountdown=30\n");
+        harness.setGreeter(fromShutDown, true);
+        harness.setGreeterValue("softwareUpdatePending", false);
+        open(data.layout);
+        const controls = fastCountdown();
+        tryVerify(() => controls.remaining < 30);
+        platform.shutdownHolders = [saferUpdate];
+        verify(!controls.countingDown);
+        const remaining = controls.remaining;
+        wait(100);
+        compare(controls.remaining, remaining);
+        tryVerify(() => action("whenFinished").activeFocus);
+        platform.shutdownHolders = [];
+        verify(controls.countingDown);
+        compare(controls.remaining, remaining);
+    }
+
+    // What a program calls itself is shown as it is, never as markup.
+    function test_holdersAreShownAsTheyAre(data) {
+        open(data.layout, { shutdownHolders: [{ who: "<b>Updater</b>", why: "<img src='x'>" }] });
+        mouseClick(action("shutdown"));
+        const label = findChild(screen, "holder");
+        compare(label.text, "<b>Updater</b>: <img src='x'>");
+        compare(label.textFormat, Text.PlainText);
+    }
+
+    // The restart into the firmware waits too, and sets logind's flag only then.
+    function test_restartsToFirmwareWhenFinished(data) {
+        open(data.layout, { shutdownHolders: [saferUpdate] });
+        mouseClick(action("firmware"));
+        compare(platform.calls, []);
+        mouseClick(action("whenFinished"));
+        platform.shutdownHolders = [];
+        compare(platform.calls, ["restartToFirmware"]);
+    }
+
+    function test_cancelsWaiting(data) {
+        open(data.layout, { shutdownHolders: [saferUpdate] });
+        const halt = signalSpy("haltRequested");
+        mouseClick(action("shutdown"));
+        mouseClick(action("whenFinished"));
+        tryVerify(() => action("cancelWaiting").activeFocus);
+        keyClick(Qt.Key_Return);
+        tryVerify(() => offered("whenFinished"));
+        verify(!offered("cancelWaiting"));
+        verify(shownTexts(screen).includes("SaferUpdate: Installing updates"));
+
+        platform.shutdownHolders = [];
+        compare(halt.count, 0);
+        verify(!offered("whenFinished"));
+        verify(!shownTexts(screen).includes("SaferUpdate: Installing updates"));
+        // The keyboard goes back to the preselected action, not lost with the notice.
+        verify(action("lock").activeFocus);
+    }
+
+    // Shut Down from the launcher while held off: no countdown into
+    // logind's refusal, and the offer ready for Enter.
+    function test_launcherActionHeldOff(data) {
+        harness.writeSettings("[General]\nCountdown=1\n");
+        harness.setGreeter(fromShutDown, true);
+        harness.setGreeterValue("softwareUpdatePending", false);
+        open(data.layout, { shutdownHolders: [saferUpdate] });
+        const controls = fastCountdown();
+        const halt = signalSpy("haltRequested");
+        verify(!controls.countingDown);
+        tryVerify(() => action("whenFinished").activeFocus);
+        wait(100);
+        compare(halt.count, 0);
+
+        // Free again before anyone chose, the countdown goes on.
+        platform.shutdownHolders = [];
+        verify(controls.countingDown);
+        tryCompare(halt, "count", 1);
+    }
+
     function test_toolsGoThroughThePlatform(data) {
         open(data.layout);
         mouseClick(action("password"));

@@ -26,6 +26,9 @@ target_sources(LogoutScreenPlus PRIVATE
     controlsowner.cpp
     controlsowner.h
     enums.h
+    inhibitors.cpp
+    inhibitors.h
+    login1.h
     screenchoiceforeign.h
     screenstatus.cpp
     screenstatus.h

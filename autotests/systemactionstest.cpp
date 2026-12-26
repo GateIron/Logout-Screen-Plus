@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "systemactions.h"
+#include "privatebus.h"
 
 #include <KSharedConfig>
 #include <KSycoca>
@@ -13,7 +14,6 @@
 #include <QDBusPendingCallWatcher>
 #include <QDir>
 #include <QFile>
-#include <QProcess>
 #include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -132,8 +132,7 @@ private Q_SLOTS:
 private:
     QTemporaryDir m_dataDir;
     QTemporaryDir m_cacheDir;
-    QTemporaryDir m_busDir;
-    QProcess m_bus;
+    PrivateBus m_bus;
     Login1 m_login1;
     ScreenSaver m_screenSaver;
     Seat m_seat;
@@ -150,26 +149,9 @@ void SystemActionsTest::initTestCase()
 {
     QVERIFY(m_dataDir.isValid());
     QVERIFY(m_cacheDir.isValid());
-    QVERIFY(m_busDir.isValid());
 
-    // A private bus in place of both the system and the session bus, before
-    // anything connects to either: a test must never lock this desktop or
-    // start a program on it. Without service directories, nothing a call
-    // names can be started on it and outlive the test, as a portal or a
-    // secrets daemon would on a bus from dbus-run-session.
-    const QString busConfig = m_busDir.filePath(u"bus.conf"_s);
-    QFile config(busConfig);
-    QVERIFY(config.open(QIODevice::WriteOnly));
-    // The policy is the stock session bus's; one without its eavesdrop rules answered nothing.
-    config.write("<busconfig><type>session</type><listen>unix:dir=" + QFile::encodeName(m_busDir.path())
-                 + "</listen><auth>EXTERNAL</auth><policy context=\"default\"><allow send_destination=\"*\" eavesdrop=\"true\"/>"
-                   "<allow eavesdrop=\"true\"/><allow own=\"*\"/></policy></busconfig>\n");
-    config.close();
-    m_bus.start(u"dbus-daemon"_s, {u"--config-file=%1"_s.arg(busConfig), u"--nofork"_s, u"--print-address"_s});
-    QVERIFY(m_bus.waitForReadyRead(10000));
-    const QByteArray address = m_bus.readLine().trimmed();
-    qputenv("DBUS_SYSTEM_BUS_ADDRESS", address);
-    qputenv("DBUS_SESSION_BUS_ADDRESS", address);
+    const QByteArray address = m_bus.start();
+    QVERIFY(!address.isEmpty());
     qputenv("XDG_SEAT_PATH", "/org/freedesktop/DisplayManager/Seat0");
 
     QDBusConnection fakes = QDBusConnection::connectToBus(QString::fromUtf8(address), u"fakes"_s);
@@ -205,8 +187,6 @@ void SystemActionsTest::initTestCase()
 void SystemActionsTest::cleanupTestCase()
 {
     QDBusConnection::disconnectFromBus(u"fakes"_s);
-    m_bus.terminate();
-    m_bus.waitForFinished();
 }
 
 void SystemActionsTest::init()
