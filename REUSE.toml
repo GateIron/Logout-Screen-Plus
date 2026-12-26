@@ -19,3 +19,9 @@ SPDX-License-Identifier = "GPL-2.0-or-later"
 path = "screenshots/*.png"
 SPDX-FileCopyrightText = "2026 GateIron, LLC"
 SPDX-License-Identifier = "GPL-2.0-or-later"
+
+[[annotations]]
+# A public key, exactly as gpg exports it.
+path = "keys/gateiron-release.asc"
+SPDX-FileCopyrightText = "2026 GateIron, LLC"
+SPDX-License-Identifier = "GPL-2.0-or-later"

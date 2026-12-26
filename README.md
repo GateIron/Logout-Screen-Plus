@@ -41,6 +41,14 @@ cd "$(mktemp -d)" && curl -fLO https://github.com/GateIron/Logout-Screen-Plus/re
 
 Restart the computer. The screen is used from the next session on.
 
+Releases are signed with the GateIron release key, [`keys/gateiron-release.asc`](keys/gateiron-release.asc), fingerprint `A4AF 4B18 3171 151D CACE  CD64 ABAD 5DE9 E09E 9D42`. To check a downloaded package, in its folder:
+
+```sh
+curl -fLO https://github.com/GateIron/Logout-Screen-Plus/releases/latest/download/logout-screen-plus.pkg.tar.zst.sig
+curl -fsSL https://raw.githubusercontent.com/GateIron/Logout-Screen-Plus/main/keys/gateiron-release.asc | gpg --dearmor > gateiron.gpg
+gpgv --keyring ./gateiron.gpg logout-screen-plus.pkg.tar.zst.sig logout-screen-plus.pkg.tar.zst
+```
+
 Or build the package from source, from the latest commit:
 
 ```sh
