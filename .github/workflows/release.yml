@@ -30,16 +30,40 @@ jobs:
         with:
           name: package
 
+      # Signed for SaferUpdate, which installs a release only once gpgv,
+      # given nothing but GateIron's public key, finds the signature good.
+      # FILE.sig is where it looks. The key goes into a home of its own, not
+      # ~/.gnupg, which outlives the job on the runner.
+      - name: Sign the package
+        shell: bash
+        env:
+          GATEIRON_SIGNING_KEY: ${{ secrets.GATEIRON_SIGNING_KEY }}
+          GNUPGHOME: ${{ runner.temp }}/gnupg
+        run: |
+          install -d -m 700 "$GNUPGHOME"
+          printenv GATEIRON_SIGNING_KEY | gpg --batch --quiet --import
+          gpg --batch --detach-sign logout-screen-plus.pkg.tar.zst
+          gpg --armor --export > gateiron-release.asc
+          # The check SaferUpdate makes, against the key as published.
+          gpg --dearmor < gateiron-release.asc > "$RUNNER_TEMP/keyring.gpg"
+          gpgv --homedir "$GNUPGHOME" --keyring "$RUNNER_TEMP/keyring.gpg" --status-fd 1 \
+            logout-screen-plus.pkg.tar.zst.sig logout-screen-plus.pkg.tar.zst | grep '^\[GNUPG:\] GOODSIG '
+          gpg --show-keys --fingerprint gateiron-release.asc
+          # Gone before the upload: no later step needs the secret key.
+          gpgconf --kill gpg-agent
+          rm -rf "$GNUPGHOME"
+
       # gh release create --draft neither refuses a tag that has a release
       # nor removes the draft when its upload fails, so a re-run would add
-      # a second draft: one already there gets the package instead.
+      # a second draft: one already there gets the files instead.
       - name: Draft the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          assets="logout-screen-plus.pkg.tar.zst logout-screen-plus.pkg.tar.zst.sig gateiron-release.asc"
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" logout-screen-plus.pkg.tar.zst --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$GITHUB_REF_NAME" $assets --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" logout-screen-plus.pkg.tar.zst --repo "$GITHUB_REPOSITORY" \
+            gh release create "$GITHUB_REF_NAME" $assets --repo "$GITHUB_REPOSITORY" \
               --verify-tag --draft --title "Logout Screen Plus ${GITHUB_REF_NAME#v}"
           fi
