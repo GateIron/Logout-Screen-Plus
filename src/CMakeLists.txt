@@ -13,9 +13,12 @@ set_target_properties(LogoutScreenPlus PROPERTIES
     SOVERSION 0
 )
 
+# NO_CACHEGEN: QML compiled into the library calls private Qt functions, which
+# change with every Qt version.
 ecm_add_qml_module(LogoutScreenPlus
     URI com.gateiron.logoutscreenplus
     GENERATE_PLUGIN_SOURCE
+    NO_CACHEGEN
 )
 
 generate_export_header(LogoutScreenPlus BASE_NAME logoutscreenplus)
