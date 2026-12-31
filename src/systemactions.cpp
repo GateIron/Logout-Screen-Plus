@@ -155,10 +155,10 @@ void SystemActions::setRebootToFirmwareSetup(bool enable)
     });
 }
 
-// The two calls Plasma's SessionManagement::switchUser() makes, in its order.
-// It reports nothing of how they went, so the greeter could only close at
-// once, and the request for the login screen, sent once the lock has answered,
-// would go with its process.
+// The two calls Plasma's SessionManagement::switchUser() makes, in its order,
+// made here because it reports nothing of how they went: the greeter could
+// then only close at once, and the request for the login screen, sent once the
+// lock has answered, would go with its process.
 void SystemActions::switchUser()
 {
     const QString seat = qEnvironmentVariable("XDG_SEAT_PATH");

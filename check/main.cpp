@@ -135,8 +135,8 @@ static bool hasOption(int argc, char *argv[], const char *option)
 int main(int argc, char *argv[])
 {
     // Only a process that loads the screen itself needs a GUI application; as
-    // root this one only supervises the unprivileged load. Decided before the
-    // parser, which needs an application.
+    // root this one only scans, supervises the unprivileged load and records
+    // the verdict. Decided before the parser, which needs an application.
     const bool loadOnly = hasOption(argc, argv, "--load-only");
     const bool loadsHere = loadOnly || (geteuid() != 0 && !hasOption(argc, argv, "--scan-only"));
     std::unique_ptr<QCoreApplication> app;

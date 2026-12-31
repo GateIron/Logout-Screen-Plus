@@ -66,10 +66,10 @@ fi
 # Ctrl+Alt+Del on a session bus already running, as a person's is: this screen
 # while the package is installed, and Plasma's straight after it is removed,
 # with no new session. The bus is dbus-daemon, which re-reads its service
-# folders when one changes: dbus-broker, which Arch sessions run, needs systemd
-# to start services and so cannot run here. Method calls reach the bus and the
-# greeter only, or the greeter would start the desktop portal, which mounts a
-# FUSE filesystem in the runtime folder.
+# folders when one changes. dbus-broker, which Arch sessions run, does the same,
+# but needs systemd to start services and so cannot run here. Method calls reach
+# the bus and the greeter only, or the greeter would start the desktop portal,
+# which mounts a FUSE filesystem in the runtime folder.
 runtime=$(runuser -u builder -- mktemp -d)
 printf '%s\n' '<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">' \
     '<busconfig><type>session</type><listen>unix:tmpdir=/tmp</listen><standard_session_servicedirs/>' \

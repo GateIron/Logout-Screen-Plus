@@ -33,7 +33,7 @@ target_link_libraries(LogoutScreenPlusCheck
 add_executable(logout-screen-plus-check main.cpp)
 target_link_libraries(logout-screen-plus-check PRIVATE LogoutScreenPlusCheck LogoutScreenPlusInstalled)
 # The screen's enums as a header alone: the root process stays free of the
-# screen's library, and the user nobody need not be able to read it.
+# screen's library and what it brings in.
 target_include_directories(logout-screen-plus-check PRIVATE $<TARGET_PROPERTY:LogoutScreenPlus,INTERFACE_INCLUDE_DIRECTORIES>)
 install(TARGETS logout-screen-plus-check ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 
