@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 GateIron, LLC
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// Renders the screen in every layout at one of the sizes in LSP-2902's
-// matrix, offscreen, against the fake greeter, and fails on anything cut
-// short, off the screen, or two groups of controls overlapping. With
-// --sheet, lays one layout's renders out as a labelled contact sheet.
+// Renders the screen in every layout in one of the cases below, offscreen,
+// against the fake greeter, and fails on anything cut short, off the screen,
+// or two groups of controls overlapping. With --sheet, lays one layout's
+// renders out as a labelled contact sheet.
 
 #include "fakegreeter.h"
 #include "testgreeter.h"
@@ -171,8 +171,8 @@ void inspectText(const QQuickItem *root, const QQuickItem *item, QStringList &pr
     }
 }
 
-// What a glance at a thumbnail can miss: a label cut short or spilling out,
-// anything off the screen, two groups of controls on top of each other.
+// A label cut short or spilling out, anything off the screen, two groups of
+// controls on top of each other.
 void inspect(const QQuickItem *root, const QQuickItem *item, QList<const QQuickItem *> &groups, QStringList &problems)
 {
     if (!item->isVisible() || item->opacity() == 0) {
@@ -217,7 +217,6 @@ QStringList inspect(const QQuickItem *root)
     return problems;
 }
 
-// The screen over the desktop it covers, as the greeter shows it.
 QImage composite(const QImage &screen, const QString &wallpaper)
 {
     QImage out(screen.size(), QImage::Format_RGB32);

@@ -3,10 +3,10 @@
 
 import QtQuick
 
-// The adapter for Plasma 6.8's logout greeter, which hands the screen
-// context properties and connects the signals below on the screen's root.
-// The only file that names them, as check/greeterinterface.h lists them;
-// the compatibility check fails a greeter that lacks any.
+// The adapter for Plasma 6.8's logout greeter, which hands the screen context
+// properties and connects the signals below on the screen's root. The names
+// are those in check/greeterinterface.h; the compatibility check fails a
+// greeter that lacks any.
 LogoutScreen {
     id: root
 

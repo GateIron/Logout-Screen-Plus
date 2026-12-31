@@ -15,10 +15,9 @@ traced() {
 }
 
 # On the private bus: ask for the logout screen, wait until the case's end
-# (this screen's plugin loaded, or Plasma's screen traced) and the greeter
-# has said all it will at startup, or for 15 s; keep what the greeter
-# process holds, then end it. A warning from a timer later on is for the
-# screen's own tests.
+# (this screen's plugin loaded, or Plasma's screen traced) and the greeter has
+# said all it will at startup, or for 15 s; keep what the greeter process
+# holds, then end it.
 if [ "$1" = --bus ]; then
     work=$2 expect=$3 plugin=$4 ours=$5 plasmas=$6
     dbus-send --session --print-reply --reply-timeout=30000 --dest=org.kde.LogoutPrompt /LogoutPrompt \
@@ -77,9 +76,8 @@ greeter_sha256=${greeter_sha256%% *}
 work=$(mktemp -d)
 trap 'rm -rf "$work"; rm -f "$dir/verdict"' EXIT
 chmod +x "$dir/greeter"
-# Method calls reach the bus and the greeter only, so nothing else is
-# started: the desktop portal, which Qt asks for settings, had its document
-# portal mount a FUSE filesystem in the runtime folder.
+# Method calls reach the bus and the greeter only, or the greeter would start
+# the desktop portal, which mounts a FUSE filesystem in the runtime folder.
 printf '%s\n' '<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">' \
     '<busconfig><type>session</type><listen>unix:tmpdir=/tmp</listen><standard_session_servicedirs/>' \
     '<policy context="default"><allow own="*"/><allow send_destination="*"/><allow receive_sender="*"/>' \
@@ -132,7 +130,6 @@ fail() {
     failures=$((failures + 1))
 }
 
-# Whether the greeter started and loaded a screen at all.
 started() {
     if [ ! -e "$work/maps" ] || ! grep -q 'contents/logout/Logout.qml' "$work/err"; then
         fail "no screen loaded; $(grep -v '^qt.qml.import' "$work/err" | tail -n 30)"

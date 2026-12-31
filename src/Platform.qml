@@ -10,8 +10,6 @@ import org.kde.plasma.private.sessions as Sessions
 QtObject {
     id: platform
 
-    // Where the answers come from: Plasma's session and account objects,
-    // and this package's own for what Plasma does not offer.
     readonly property Sessions.SessionManagement session: Sessions.SessionManagement {}
     readonly property Sessions.SessionsModel sessions: Sessions.SessionsModel {
         includeUnusedSessions: false

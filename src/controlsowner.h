@@ -22,9 +22,9 @@ namespace LogoutScreenPlus
 
     Made here, not by the first screen: a QML object stops working when the
     context it was created in goes, and a screen's context goes with its
-    monitor. And they go with the last screen here, while the greeter they
-    read is still there, rather than at some later point as a QML object
-    would; their bindings would meet a greeter already gone.
+    monitor. And they go with the last screen here, while the greeter their
+    bindings read is still there, not at some later point as a QML object
+    would.
 */
 class ControlsOwner : public QObject
 {

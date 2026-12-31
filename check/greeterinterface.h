@@ -7,21 +7,19 @@
 #include <string_view>
 
 /*
-    Everything the logout screen takes from Plasma's logout greeter. This is
-    the only list of it: the compatibility check looks for each name in the
-    greeter's binary, and the fake greeter (fakegreeter.h) supplies exactly
-    these to the screen in the check and in the screen's tests.
+    Everything the logout screen takes from Plasma's logout greeter. The
+    compatibility check looks for each name in the greeter's binary, and the
+    fake greeter (fakegreeter.h) supplies exactly these to the screen.
 
     Context is the greeter of plasma-workspace 6.8.4 (logout-greeter/
     shutdowndlg.cpp), which hands the screen context properties. A greeter
-    that hands it the same through QML imports instead (plasma-workspace
-    MR !7497, not merged) has none of these names, fails the check, and gets
-    Plasma's own screen; supporting it means a second namespace beside
-    Context, and a screen that works with it.
+    that hands it the same through QML imports, as plasma-workspace MR !7497
+    would, has none of these names, fails the check, and gets Plasma's own
+    screen; supporting it means a second namespace beside Context, and a
+    screen that works with it.
 
-    Left out on purpose: bootManager, choose and rebootOptions, which the
-    greeter still sets but marks for removal ("TODO KF6 remove") and which
-    the screen does not use.
+    The greeter also sets bootManager, choose and rebootOptions, marked for
+    removal ("TODO KF6 remove"), which the screen does not use.
 */
 namespace LogoutScreenPlus::GreeterInterface
 {

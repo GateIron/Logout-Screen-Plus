@@ -77,7 +77,7 @@ journalctl --user -b -g logout-screen-plus
 ## Disable or Uninstall
 
 - **For one account:** From the gear icon on screen, go to settings. Disable it there to return to Plasma's default.
-- **Remove for all accounts:** `sudo pacman -R logout-screen-plus`. Pacman doesn't remove files in user's home folders, so manually remove `~/.config/logoutscreenplusrc` to fully clean it off.
+- **Remove for all accounts:** `sudo pacman -R logout-screen-plus`. Pacman doesn't remove files in users' home folders, so manually remove `~/.config/logoutscreenplusrc` to fully clean it off.
 
 ## AI Statement
 

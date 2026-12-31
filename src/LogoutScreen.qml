@@ -21,8 +21,7 @@ Item {
 
     readonly property Settings settings: Settings {}
 
-    // The controls come to this screen, with its greeter and settings, and
-    // are made the first time.
+    // Makes the controls the first time.
     function takeControls(): void {
         ControlsOwner.show(root, {
             greeter: root.greeter,
@@ -32,9 +31,8 @@ Item {
         });
     }
 
-    // In Arabic, Hebrew and the other right-to-left languages, the screen
-    // reads from the right, as Plasma's does: every anchor, layout and
-    // alignment below flips with it.
+    // In a right-to-left language the screen reads from the right, as Plasma's
+    // does: every anchor, layout and alignment below flips with it.
     LayoutMirroring.enabled: Application.layoutDirection === Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
 

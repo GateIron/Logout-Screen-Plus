@@ -4,8 +4,8 @@
 import QtQuick
 
 // What the screen needs from the logout greeter, however a greeter hands it
-// over: what it offers, and its actions. An adapter fills it in for one kind
-// of greeter; ContextGreeterScreen does for today's.
+// over. An adapter fills it in for one kind of greeter; ContextGreeterScreen
+// does for today's.
 QtObject {
     // How the screen was opened: "choose" (Ctrl+Alt+Del), or the action
     // chosen in the application launcher: "logout", "restart", "shutdown".

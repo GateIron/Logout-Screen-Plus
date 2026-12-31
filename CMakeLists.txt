@@ -12,10 +12,10 @@ set(KF6_MIN_VERSION "6.30.0")
 
 include(FeatureSummary)
 
-# ecm_finalize_qml_module() installs a module's qmltypes, a byproduct of
-# Qt's type registration that CMake 4.5's install_prep/ targets cannot
-# prepare with the Makefile generators, and each install says so. Nothing
-# here uses those targets; leave them out until ECM names the producer.
+# ecm_finalize_qml_module() installs a module's qmltypes, a byproduct of Qt's
+# type registration that CMake 4.5's install_prep/ targets cannot prepare with
+# the Makefile generators, and each install says so. Nothing here uses those
+# targets.
 set(CMAKE_SKIP_INSTALL_PREP_TARGETS ON)
 
 find_package(ECM ${KF6_MIN_VERSION} REQUIRED NO_MODULE)
@@ -63,8 +63,8 @@ set(PLASMA_DBUS_SERVICE_DIR "${DBUS_SESSION_BUS_SERVICES_DIR}" CACHE PATH "Where
 set(GREETER_FOLDERS "/usr/lib /usr/libexec /usr/lib/libexec")
 set(PLASMA_SERVICE_FILE "${PLASMA_DBUS_SERVICE_DIR}/org.kde.LogoutPrompt.service")
 set(INSTALLED_PACKAGE "${KDE_INSTALL_FULL_DATADIR}/plasma/shells/${SHELL_PACKAGE_ID}")
-# The folder environment.d puts first in XDG_DATA_DIRS, holding the session
-# bus's service file for the greeter launcher.
+# The folder environment.d puts first in XDG_DATA_DIRS, holding the service
+# file that starts the greeter launcher.
 set(SESSION_FOLDER "${KDE_INSTALL_FULL_DATADIR}/logout-screen-plus/xdg")
 plasma_install_package(shell ${SHELL_PACKAGE_ID} shells shell)
 
@@ -73,8 +73,8 @@ add_subdirectory(kcm)
 add_subdirectory(check)
 add_subdirectory(session)
 
-# The catalog of this project's own words; Plasma's, which the screen
-# borrows, Plasma translates. Messages.sh extracts them.
+# Messages.sh extracts this catalog. Plasma's words, which the screen borrows,
+# are in Plasma's own.
 ki18n_install(po)
 
 if(BUILD_TESTING)

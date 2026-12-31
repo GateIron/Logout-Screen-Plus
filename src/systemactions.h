@@ -41,17 +41,17 @@ public:
     bool canOpenSystemMonitor() const;
     bool canOpenSettings() const;
 
-    // Asks logind to start the firmware setup at the next restart; readyToRestart() or failed() follows.
+    // readyToRestart() or failed() follows.
     Q_INVOKABLE void restartToFirmware();
-    // Asks logind for an ordinary next restart after all; restartToFirmwareUndone() or failed() follows.
+    // restartToFirmwareUndone() or failed() follows.
     Q_INVOKABLE void undoRestartToFirmware();
-    // Locks the screen, then asks the display manager for its login screen; switchedToGreeter() or failed() follows.
+    // Locks the screen first. switchedToGreeter() or failed() follows.
     Q_INVOKABLE void switchUser();
-    // Opens the Users page of System Settings, where a password is changed; launched() or failed() follows.
+    // Opens the Users page of System Settings. launched() or failed() follows.
     Q_INVOKABLE void changePassword();
-    // Opens System Monitor; launched() or failed() follows.
+    // launched() or failed() follows.
     Q_INVOKABLE void openSystemMonitor();
-    // Opens Logout Screen Plus's own page of System Settings; launched() or failed() follows.
+    // Opens Logout Screen Plus's own page of System Settings. launched() or failed() follows.
     Q_INVOKABLE void openSettings();
 
 Q_SIGNALS:

@@ -15,7 +15,6 @@ Item {
     required property Controls controls
     // Cancel in the middle of the row rather than at its left.
     property bool centred: false
-    // Cancel itself, for the layout to size and style.
     readonly property alias cancel: cancelButton
 
     readonly property real gearWidth: gear.active ? gear.implicitWidth + Kirigami.Units.largeSpacing : 0

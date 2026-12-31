@@ -15,10 +15,10 @@ FocusScope {
     required property Controls controls
     readonly property real gu: Kirigami.Units.gridUnit
     readonly property real groupGap: Math.min(gu * 2, height / 24)
-    // Smaller on a short screen, where height is what runs out: below 48
-    // grid units (864 pixels at the default font), all the screen can show at
-    // once, every notice and every action at full size, can reach down into
-    // the power actions. screenrender's "Everything at once" cases hold it.
+    // Smaller on a short screen: below 48 grid units (864 pixels at the
+    // default font), every notice and every action at full size can reach down
+    // into the power actions. screenrender's "Everything at once" cases hold
+    // it.
     readonly property bool short: height < gu * 48
 
     objectName: "CachyOSInspired"

@@ -5,7 +5,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// Restart to UEFI Firmware Settings, small, where the machine offers it.
 Loader {
     id: loader
 

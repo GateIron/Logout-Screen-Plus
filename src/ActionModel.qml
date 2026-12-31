@@ -4,12 +4,10 @@
 import QtQuick
 
 // What the screen offers, in the order it offers it, and which action is
-// selected when it opens. Every layout shows this model, so they differ
-// only in how they look.
+// selected when it opens. Every layout shows this model.
 QtObject {
     id: model
 
-    // What the greeter offers, from its adapter.
     required property Greeter greeter
     required property var platform
     required property Settings settings
@@ -19,9 +17,9 @@ QtObject {
     readonly property var session: [
         offer("lock", platform.canLock,
               i18nd(Translation.domain, "Lock"), "system-lock-screen"),
-        // Next after Lock, as on Windows' Ctrl+Alt+Del screen: one Down or
-        // Tab from Lock, selected when the screen opens, has to reach this
-        // and not Log Out. Switching locks the session first, so not without Lock.
+        // Next after Lock, as on Windows' Ctrl+Alt+Del screen: one Down or Tab
+        // from Lock has to reach this and not Log Out. Switching locks the
+        // session first, so not without Lock.
         offer("switchUser", platform.canLock && platform.canSwitchUser,
               i18nd(Translation.domain, "Switch User"), "system-switch-user"),
         offer("logout", greeter.mayLogOut,
@@ -58,11 +56,11 @@ QtObject {
                                           greeter.mayShutDown && greeter.uefi && platform.canRestartToFirmware && settings.showRestartToFirmware,
                                           i18nd(Translation.domain, "Restart to UEFI Firmware Settings"), "system-reboot")
 
-    // Beside the notice that the next restart enters the firmware settings:
-    // a restart into them cancelled on its way (an app's unsaved work)
-    // leaves logind's flag set for whatever restart comes next.
-    // "Undo" alone, beside its notice, says enough to the eye; not to a
-    // screen reader moving from button to button, which hears its name.
+    // Beside the notice that the next restart enters the firmware settings: a
+    // restart into them cancelled on its way (an app's unsaved work) leaves
+    // logind's flag set for whatever restart comes next. A screen reader
+    // moving from button to button hears the name, as "Undo" alone would not
+    // say what.
     readonly property var undoFirmware: greeter.firmwareSetupNext && platform.canUndoRestartToFirmware ? {
         key: "undoFirmware",
         text: i18ndc(Translation.domain, "@action:button Restart normally instead of into the firmware settings", "Undo"),
@@ -70,10 +68,9 @@ QtObject {
         name: i18nd(Translation.domain, "Undo the restart into the firmware settings")
     } : null
 
-    // Beside the notice that programs hold off the action asked for.
     readonly property var cancelWaiting: offer("cancelWaiting", true, i18nd(Translation.domain, "Cancel Waiting"), "dialog-cancel")
 
-    // The gear beside Cancel; not one of the actions, so never selected.
+    // The gear beside Cancel; not among the actions, so never selected.
     readonly property var configure: offer("configure", platform.canOpenSettings,
                                            i18nd(Translation.domain, "Logout Screen Plus Settings"), "configure")
 
@@ -81,10 +78,9 @@ QtObject {
 
     readonly property var all: session.concat(tools, power, firmware ? [firmware] : [])
 
-    // The action selected when the screen opens. From the launcher, the
-    // action chosen there; from Ctrl+Alt+Del, the setting. When this computer
-    // does not offer that (no Hibernate, say), Lock, else the
-    // first action offered.
+    // From the launcher, the action chosen there; from Ctrl+Alt+Del, the
+    // setting. When this computer does not offer that (no Hibernate, say),
+    // Lock, else the first action offered.
     readonly property string preselected: {
         const wanted = request === "choose" ? defaultKeys[settings.defaultAction] : request;
         for (const key of [wanted, "lock"]) {
@@ -140,7 +136,6 @@ QtObject {
         }
     }
 
-    // Beside the notice that programs hold off an action: the action, once they finish.
     function whenFinished(key: string): var {
         switch (operation(key)) {
         case "restart":

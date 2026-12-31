@@ -14,12 +14,11 @@ jobs:
   ci:
     uses: ./.github/workflows/ci.yml
 
-  # The package CI built and checked in a clean Arch container, not one
-  # built on a developer's machine, whose makepkg.conf may tune it to that
-  # CPU (CachyOS's does). Under one name for every release: the README's
-  # install line downloads releases/latest/download/<name>. A draft, to be
-  # read over and published by hand, and never a pre-release, which
-  # releases/latest skips.
+  # The package CI built in a clean Arch container: a developer's makepkg.conf
+  # may tune it to one CPU, as CachyOS's does. Under one name for every
+  # release: the README's install line downloads
+  # releases/latest/download/<name>. A draft, to be published by hand, and
+  # never a pre-release, which releases/latest skips.
   release:
     needs: ci
     runs-on: ubuntu-latest
@@ -30,10 +29,10 @@ jobs:
         with:
           name: package
 
-      # Signed for SaferUpdate, which installs a release only once gpgv,
-      # given nothing but GateIron's public key, finds the signature good.
-      # FILE.sig is where it looks. The key goes into a home of its own, not
-      # ~/.gnupg, which outlives the job on the runner.
+      # SaferUpdate installs a release only once gpgv, given nothing but
+      # GateIron's public key, finds the signature in FILE.sig good. The key
+      # goes into a home of its own, as ~/.gnupg outlives the job on the
+      # runner.
       - name: Sign the package
         shell: bash
         env:
@@ -49,13 +48,13 @@ jobs:
           gpgv --homedir "$GNUPGHOME" --keyring "$RUNNER_TEMP/keyring.gpg" --status-fd 1 \
             logout-screen-plus.pkg.tar.zst.sig logout-screen-plus.pkg.tar.zst | grep '^\[GNUPG:\] GOODSIG '
           gpg --show-keys --fingerprint gateiron-release.asc
-          # Gone before the upload: no later step needs the secret key.
+          # No later step needs the secret key.
           gpgconf --kill gpg-agent
           rm -rf "$GNUPGHOME"
 
-      # gh release create --draft neither refuses a tag that has a release
-      # nor removes the draft when its upload fails, so a re-run would add
-      # a second draft: one already there gets the files instead.
+      # gh release create --draft neither refuses a tag that has a release nor
+      # removes the draft when its upload fails: a re-run would add a second
+      # draft.
       - name: Draft the release
         env:
           GH_TOKEN: ${{ github.token }}

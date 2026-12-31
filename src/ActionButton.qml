@@ -6,10 +6,9 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
-// An action as a word, optionally with its icon, or as its icon alone with
-// the word as a tooltip (display: IconOnly). Enter and Space run it, as do
-// Alt and its accelerator when the word shows; the arrow keys move through
-// the actions as Tab and Shift+Tab do.
+// An action as a word, optionally with its icon, or as its icon alone with the
+// word as a tooltip (display: IconOnly). The arrow keys move through the
+// actions as Tab and Shift+Tab do.
 QQC2.AbstractButton {
     id: button
 
@@ -18,10 +17,9 @@ QQC2.AbstractButton {
     // reader hears that in place of the words shown; with a description,
     // that after them.
     property var entry: null
-    // Times the default font size. Not Kirigami.Heading's levels: those are
-    // a few fixed steps made for page titles, while each layout here tunes
-    // its sizes against the others so that every screen in screenrender's
-    // cases fits.
+    // Times the default font size. Not Kirigami.Heading's levels, a few fixed
+    // steps made for page titles: each layout tunes its sizes so that every
+    // one of screenrender's cases fits.
     property real size: 1.8
     property int iconSize: 0 // 0: no icon
     property int alignment: Qt.AlignLeft

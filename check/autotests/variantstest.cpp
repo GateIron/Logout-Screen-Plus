@@ -17,10 +17,8 @@ class VariantsTest : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
-    // The check loads every layout the screen has, once with every option
-    // in [Actions] on and once with every one off and no countdown, and
-    // selects each action at Ctrl+Alt+Del once: read as the screen reads its
-    // settings.
+    // Every layout, with every option in [Actions] on and with every one off,
+    // and each action selected once.
     void everyLayoutActionAndDefault()
     {
         QTemporaryDir dir;

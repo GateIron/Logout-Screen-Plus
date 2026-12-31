@@ -8,8 +8,7 @@ find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS Config I18n Package)
 find_package(PlasmaQuick ${PROJECT_DEP_VERSION} REQUIRED)
 find_package(LibKWorkspace ${PROJECT_DEP_VERSION} REQUIRED)
 
-# What the greeter gives the screen, and a fake greeter that gives it; the
-# screen's own tests link this too.
+# The screen's own tests link this too.
 add_library(LogoutScreenPlusFakeGreeter STATIC fakegreeter.cpp)
 target_include_directories(LogoutScreenPlusFakeGreeter PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # Only kworkspace.h's ShutdownType, to check the values against; linking the
@@ -34,19 +33,19 @@ target_link_libraries(LogoutScreenPlusCheck
 add_executable(logout-screen-plus-check main.cpp)
 target_link_libraries(logout-screen-plus-check PRIVATE LogoutScreenPlusCheck LogoutScreenPlusInstalled)
 # The screen's enums as a header alone: the root process stays free of the
-# screen's library and what it brings in, and nobody need be able to read it.
+# screen's library, and the user nobody need not be able to read it.
 target_include_directories(logout-screen-plus-check PRIVATE $<TARGET_PROPERTY:LogoutScreenPlus,INTERFACE_INCLUDE_DIRECTORIES>)
 install(TARGETS logout-screen-plus-check ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 
-# The folder the check records its verdict in, owned by the package.
+# The check records its verdict here; the package owns the folder.
 install(DIRECTORY DESTINATION ${VERDICT_DIR}
     DIRECTORY_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
 )
 
-# What the screen is built on. Installing or upgrading any of it discards
-# the verdict before the transaction and checks again after it. Removing a
-# file there needs no check: whatever the screen uses is a dependency of the
-# package, which pacman will not remove from under it.
+# What the screen is built on. Installing or upgrading any of it discards the
+# verdict before the transaction and checks again after it. Removing a file
+# there needs no check: whatever the screen uses is a dependency, which pacman
+# will not remove from under it.
 #
 # alpm hook targets are paths in the package archives, from the root without
 # the leading slash, matched with fnmatch() and no brace expansion, so each

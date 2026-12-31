@@ -6,8 +6,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import org.kde.kirigami as Kirigami
 
-// The screen's controls in the chosen layout, with the countdown and what
-// each action does.
 FocusScope {
     id: root
 
@@ -23,10 +21,9 @@ FocusScope {
     }
 
     property int remaining: actions.countdown
-    // A second; the screen's tests shorten it, as they would wait for the
-    // countdown otherwise.
+    // A second; the screen's tests shorten it.
     property int tickInterval: 1000
-    // Why the last action the machine was asked for did not happen, if it did not.
+    // Why the last action asked of the machine did not happen, or empty.
     property string failure
     // The next restart is an ordinary one again, whatever the greeter was told.
     property bool restartToFirmwareUndone

@@ -155,11 +155,10 @@ void SystemActions::setRebootToFirmwareSetup(bool enable)
     });
 }
 
-// The two calls Plasma's SessionManagement::switchUser() makes, in its order,
-// made here because it reports nothing of how they went. The greeter could
-// then only close at once, and the request for the login screen, sent once
-// the lock has answered, would go with its process. Here it stays until both
-// have answered, and a refusal is shown.
+// The two calls Plasma's SessionManagement::switchUser() makes, in its order.
+// It reports nothing of how they went, so the greeter could only close at
+// once, and the request for the login screen, sent once the lock has answered,
+// would go with its process.
 void SystemActions::switchUser()
 {
     const QString seat = qEnvironmentVariable("XDG_SEAT_PATH");
@@ -167,9 +166,9 @@ void SystemActions::switchUser()
         Q_EMIT failed(i18n("Could not switch user: the display manager does not offer it"));
         return;
     }
-    // The lock asked for first, as Plasma does: the session must not be left
-    // open behind the login screen, to anyone who switches back to it. The
-    // screen locker answers once asked, not once locked.
+    // The lock first: the session must not be left open behind the login
+    // screen, to anyone who switches back to it. The screen locker answers
+    // once asked, not once locked.
     const QDBusMessage lock = QDBusMessage::createMethodCall(u"org.freedesktop.ScreenSaver"_s, u"/ScreenSaver"_s, u"org.freedesktop.ScreenSaver"_s, u"Lock"_s);
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(lock), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, seat](QDBusPendingCallWatcher *watcher) {

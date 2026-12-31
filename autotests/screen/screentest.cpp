@@ -75,13 +75,11 @@ public:
         return QTest::qWaitForWindowFocused(window);
     }
 
-    // A key pressed on a window other than the test's own.
     Q_INVOKABLE void keyClick(QWindow *window, int key)
     {
         QTest::keyClick(window, Qt::Key(key));
     }
 
-    // As in a right-to-left language.
     Q_INVOKABLE void setRightToLeft(bool rightToLeft)
     {
         QGuiApplication::setLayoutDirection(rightToLeft ? Qt::RightToLeft : Qt::LeftToRight);

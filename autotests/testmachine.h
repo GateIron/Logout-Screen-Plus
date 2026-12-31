@@ -15,8 +15,7 @@
     A machine where Logout Screen Plus's screen is in use, in a folder of
     its own: Plasma's service file and greeter, the shell package installed,
     a passing verdict for that greeter, no settings, and a session whose
-    XDG_DATA_DIRS starts with this package's folder. Tests change one thing
-    to get each reason for Plasma's own screen.
+    XDG_DATA_DIRS starts with this package's folder.
 */
 class TestMachine
 {

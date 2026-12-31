@@ -3,11 +3,10 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 # Each string the screen takes from Plasma's own logout screen, with its
-# context, is still in Plasma's catalog: one renamed or moved there would
-# show in English in every language, and nothing else would notice. Every
-# call also names its catalog, ours or Plasma's: inside Plasma's greeter, or
-# System Settings, a call without one has none of ours, and Messages.sh
-# tells the two apart by the name.
+# context, is still in Plasma's catalog: one renamed or moved there would show
+# in English in every language. Every call also names its catalog, ours or
+# Plasma's: inside Plasma's greeter, or System Settings, a call without one has
+# none of ours, and Messages.sh tells the two apart by the name.
 #
 # Usage: plasmastringstest.py LOCALE_DIR FOLDER...
 

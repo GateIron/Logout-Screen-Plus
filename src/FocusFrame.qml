@@ -5,8 +5,8 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
-// A control's background: a tint when hovered or pressed, and when it has
-// the focus, a ring in the text colour, as Windows draws its focus.
+// A control's background. The ring of the one with the focus is in the text
+// colour, as Windows draws its focus.
 Rectangle {
     required property QQC2.AbstractButton control
     // A resting tint and edge, for a control that looks like a button.

@@ -3,7 +3,6 @@
 
 import com.gateiron.logoutscreenplus as LSP
 
-// The logout greeter shows this on every monitor. The screen is in the
-// com.gateiron.logoutscreenplus module; this picks its adapter for the
+// The logout greeter shows this on every monitor. It picks the adapter for the
 // greeter Plasma has now, which hands the screen context properties.
 LSP.ContextGreeterScreen {}

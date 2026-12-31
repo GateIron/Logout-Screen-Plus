@@ -49,9 +49,7 @@ Result scan(const QString &greeterPath)
         }
     };
     // Only the form the greeter stores a kind of name in counts: "canLogout"
-    // is also in the binary as UTF-8, as SessionManagement's method, and
-    // would pass a scan that took either encoding after the context property
-    // had gone.
+    // is also in the binary as UTF-8, as SessionManagement's method.
     for (const GI::Context::ContextProperty &property : GI::Context::contextProperties) {
         check(property.name, stringLiteral(property.name));
     }

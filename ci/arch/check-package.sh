@@ -2,14 +2,11 @@
 # SPDX-FileCopyrightText: 2026 GateIron, LLC
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# Builds the package from this checkout's last commit as an unprivileged
-# user, as makepkg requires, and checks it: it installs, its hooks record a
-# verdict the launcher can read, its helper chooses the screen for an
-# ordinary account, namcap finds nothing beyond namcap-accepted, it holds
-# exactly the files in expected-files, and removing it gives Ctrl+Alt+Del
-# back to Plasma's screen at once and leaves nothing behind. Run as root in
-# a clean Arch container with the build dependencies installed. Given a
-# path, it copies the checked package there.
+# Builds the package from this checkout's last commit as an unprivileged user,
+# as makepkg requires, and checks it, down to Ctrl+Alt+Del opening Plasma's own
+# screen again once it is removed. Run as root in a clean Arch container with
+# the build dependencies installed. Given a path, it copies the checked package
+# there.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
@@ -66,14 +63,13 @@ if [ -n "$findings" ]; then
     exit 1
 fi
 
-# Ctrl+Alt+Del on a session bus already running, as a person's is: this
-# screen while the package is installed, and Plasma's straight after it is
-# removed, with no new session. The bus here is dbus-daemon, which re-reads
-# its service folders when one changes; Arch sessions run dbus-broker, which
-# needs systemd to start services and so cannot run here, and was seen to do
-# the same on a desktop. As in realgreetertest, method calls reach the bus
-# and the greeter only, so the greeter starts nothing else (the desktop
-# portal mounted a FUSE filesystem in the runtime folder).
+# Ctrl+Alt+Del on a session bus already running, as a person's is: this screen
+# while the package is installed, and Plasma's straight after it is removed,
+# with no new session. The bus is dbus-daemon, which re-reads its service
+# folders when one changes: dbus-broker, which Arch sessions run, needs systemd
+# to start services and so cannot run here. Method calls reach the bus and the
+# greeter only, or the greeter would start the desktop portal, which mounts a
+# FUSE filesystem in the runtime folder.
 runtime=$(runuser -u builder -- mktemp -d)
 printf '%s\n' '<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">' \
     '<busconfig><type>session</type><listen>unix:tmpdir=/tmp</listen><standard_session_servicedirs/>' \

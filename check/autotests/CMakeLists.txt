@@ -13,8 +13,8 @@ ecm_add_test(variantstest.cpp
 )
 target_include_directories(variantstest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
 
-# Loading QML needs a platform; the tool sets it itself, the tests here. A
-# fixture reads its settings through the screen's module, from the build.
+# Loading QML needs a platform. A fixture reads its settings through the
+# screen's module, from the build.
 set_tests_properties(screenloadtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QML_IMPORT_PATH=${QT_QML_OUTPUT_DIRECTORY}")
 
 add_test(NAME recordtest COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/recordtest.sh $<TARGET_FILE:logout-screen-plus-check>)

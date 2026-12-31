@@ -28,8 +28,8 @@ target_compile_definitions(screentest PRIVATE
 add_dependencies(screentest LogoutScreenPlus LogoutScreenPlusplugin)
 set_tests_properties(screentest PROPERTIES ENVIRONMENT "${screen_environment}")
 
-# Every layout at every size in LSP-2902's matrix; the renders are kept in
-# renders/ beside the test, which CI publishes.
+# Every layout in each of screenrender.cpp's cases. The renders go to renders/
+# beside the test, which CI publishes.
 add_executable(screenrender screenrender.cpp)
 target_link_libraries(screenrender PRIVATE screentestsupport Qt::Quick KF6::I18nQml)
 target_compile_definitions(screenrender PRIVATE

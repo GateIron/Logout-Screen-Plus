@@ -3,11 +3,9 @@
 #
 # Maintainer: Jeff Hawkins <18685023+HumanJHawkins@users.noreply.github.com>
 #
-# Packages this checkout as Arch would, from an archive of its last
-# commit: check-package.sh makes it for CI, which then checks the package
-# (namcap, and every file where it belongs), and the README's steps make
-# it by hand. The AUR's PKGBUILD, which builds a release, is kept with the
-# AUR package.
+# Packages this checkout's last commit, for check-package.sh and for the
+# README's steps by hand. The AUR's PKGBUILD, which builds a release, is kept
+# with the AUR package.
 
 pkgname=logout-screen-plus
 pkgver=0
@@ -16,8 +14,8 @@ pkgdesc='A logout screen for Plasma with Lock, Switch User, Restart to UEFI and 
 arch=(x86_64)
 url='https://github.com/GateIron/Logout-Screen-Plus'
 license=(GPL-2.0-or-later)
-# The launcher, which is sh, and the hooks call coreutils (cut, head,
-# mktemp, rm, timeout) and sed: base is listed like anything else.
+# The launcher, which is sh, and the hooks call coreutils (cut, head, mktemp,
+# rm, timeout) and sed.
 depends=(coreutils
          glibc
          kcmutils

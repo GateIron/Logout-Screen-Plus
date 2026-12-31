@@ -38,9 +38,9 @@ Q_ENUM_NS(Reason)
 }
 
 // Where the settings page keeps "Use Logout Screen Plus" off, as
-// logoutscreenplus.kcfg names it: the choice reads it without the
-// settings' generated class, which comes with the screen's library.
-// settingstest holds the two to the same key.
+// logoutscreenplus.kcfg names it: the settings' generated class comes with the
+// screen's library, which the choice does without. settingstest holds the two
+// to the same key.
 inline constexpr QLatin1StringView settingsFile{"logoutscreenplusrc"};
 inline constexpr QLatin1StringView usePlasmaScreenGroup{"General"};
 inline constexpr QLatin1StringView usePlasmaScreenKey{"UsePlasmaScreen"};

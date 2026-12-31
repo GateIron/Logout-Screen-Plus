@@ -8,7 +8,6 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
-// The countdown and the warnings, in Plasma's words and translations.
 ColumnLayout {
     id: messages
 
@@ -34,8 +33,6 @@ ColumnLayout {
         return { text: text, action: action };
     }
 
-    // Beside the programs holding off the action asked for: When Finished,
-    // or while waiting, Cancel Waiting.
     function heldOffer(): var {
         const offer = controls.waiting ? controls.actions.cancelWaiting : controls.actions.whenFinished(controls.heldAction);
         // The notice it answers, for a screen reader that comes to the
@@ -43,7 +40,6 @@ ColumnLayout {
         return offer && Object.assign({ description: [heldText()].concat(holders.map(holderText)).join("\n") }, offer);
     }
 
-    // What the programs holding off the action asked for keep from happening, or what happens once they finish.
     function heldText(): string {
         const count = holders.length;
         if (count === 0) {
@@ -110,7 +106,6 @@ ColumnLayout {
         }
     }
 
-    // What the machine refused, if it refused the last thing asked of it.
     QQC2.Label {
         objectName: "failure"
         visible: messages.controls.failure !== ""
@@ -136,9 +131,8 @@ ColumnLayout {
         Layout.preferredWidth: Kirigami.Units.gridUnit * 16
     }
 
-    // What the action asked for waits on. Apart from the other notices, so
-    // that a program taking or releasing a lock does not remake the button
-    // and take the keyboard from it.
+    // Apart from the other notices, so that a program taking or releasing a
+    // lock does not remake the button and take the keyboard from it.
     Notice {
         visible: messages.controls.heldAction !== ""
         text: messages.heldText()

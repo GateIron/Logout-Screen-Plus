@@ -10,14 +10,12 @@
 
 namespace LogoutScreenPlus::ScreenLoad
 {
-// The settings ScreenLoad::check() loads the screen with, whatever the
-// person has chosen: each layout once with every optional action shown and
-// once with none and no countdown, and each of the six variants with a
-// different action selected at Ctrl+Alt+Del, so that a break on a path only
-// some people take is found too. Choices go in as numbers, which KConfigXT
-// reads as well as names: enums.h is used as a header alone, so the check
-// needs none of the screen's libraries, and its names are in those.
-// variantstest reads every variant through the screen's own settings.
+// The settings ScreenLoad::check() loads the screen with, whatever the person
+// has chosen: each layout once with every optional action shown and once with
+// none and no countdown, each with a different action selected at
+// Ctrl+Alt+Del, to find a break on a path only some people take. Choices go in
+// as numbers, which KConfigXT reads as well as names: the names are in the
+// screen's libraries, which the check does without.
 inline QList<QByteArray> everyVariant()
 {
     QList<QByteArray> variants;

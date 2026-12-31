@@ -7,8 +7,8 @@ add_subdirectory(core)
 add_library(LogoutScreenPlus SHARED)
 set_target_properties(LogoutScreenPlus PROPERTIES
     # Named private: only this package's own plugin and settings page use it,
-    # and they come and go with it, so its name carries no release number.
-    # One would make every release change the package's list of files.
+    # so its name carries no release number, which would change the package's
+    # list of files with every release.
     OUTPUT_NAME logoutscreenplusprivate
     SOVERSION 0
 )

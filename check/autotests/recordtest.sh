@@ -2,9 +2,7 @@
 # SPDX-FileCopyrightText: 2026 GateIron, LLC
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# A record that never finishes leaves no verdict, not the last pass: the
-# old one goes before anything else, and a record killed on the way
-# leaves none.
+# A record that never finishes leaves no verdict, not the last pass.
 set -eu
 tool=$1
 

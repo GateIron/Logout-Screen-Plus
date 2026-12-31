@@ -68,8 +68,8 @@ KCM.SimpleKCM {
                 settingName: "usePlasmaScreen"
             }
         }
-        // On the page rather than in a tooltip, which touch, the keyboard and
-        // anyone not hovering never see.
+        // Not in a tooltip, which touch, the keyboard and anyone not hovering
+        // miss.
         QQC2.Label {
             id: offNote
 

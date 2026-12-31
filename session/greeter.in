@@ -5,20 +5,19 @@
 # D-Bus starts this for org.kde.LogoutPrompt in place of Plasma's logout
 # greeter. The choice helper says which greeter to start and whether with
 # Logout Screen Plus's screen; anything but a clear yes, the helper failing,
-# hanging or missing included, means Plasma's own screen. A screen that
-# might not load must never cost anyone the logout screen.
+# hanging or missing included, means Plasma's own screen.
 #
-# No set -e: every path has to reach the exec at the end. Its own variables
-# are prefixed and set before they are read, so the session's environment
-# neither steers a decision nor reaches the greeter altered.
+# No set -e: every path has to reach the exec at the end. Its own variables are
+# prefixed and set before they are read, so the session's environment neither
+# steers a decision nor reaches the greeter altered.
 
 lsp_package='@SHELL_PACKAGE_ID@'
 lsp_choose='@CHOOSE@'
 lsp_greeter_folders='@GREETER_FOLDERS@'
 
-# Ctrl+Alt+Del waits on the helper, so it gets 1 s; one too slow to answer
-# has not said the screen works, which leaves Plasma's. Into a file, not a
-# pipe, so a child it leaves holding its output cannot outlast the limit.
+# Ctrl+Alt+Del waits on the helper, so it gets 1 s. Its answer goes to a file,
+# not a pipe, so that a child it leaves holding its output cannot outlast the
+# limit.
 lsp_choice=
 lsp_status=
 if lsp_output=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/logout-screen-plus.XXXXXX" 2>/dev/null); then
@@ -38,8 +37,8 @@ case $lsp_status in
 *) lsp_failure="$lsp_choose failed (exit $lsp_status)" ;;
 esac
 
-# Without a greeter from the helper, the greeter where Plasma's builds put
-# it, and Plasma's screen: whatever happens, this ends in a greeter.
+# Without a greeter from the helper, start the one where Plasma's builds put
+# it, with Plasma's screen.
 case $lsp_greeter in
 */ksmserver-logout-greeter) ;;
 *) lsp_greeter= ;;

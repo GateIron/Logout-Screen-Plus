@@ -80,9 +80,9 @@ static Load loadOnce(QQmlEngine *engine, const QUrl &url, const FakeGreeter::Sta
         for (const QString &signal : FakeGreeter::missingSignals(view.rootObject())) {
             problems << u"%1: the screen has no signal %2"_s.arg(url.toString(), signal);
         }
-        // Loaded, drawn once, and everything the screen creates
-        // asynchronously created. Code that runs later, on a timer, is for
-        // the screen's own Qt Quick tests (LSP-2903).
+        // Loaded, drawn once, and everything the screen creates asynchronously
+        // created. Code that runs later, on a timer, is for the screen's own
+        // Qt Quick tests.
         QEventLoop frame;
         bool drawn = false;
         QObject::connect(&view, &QQuickWindow::frameSwapped, &frame, [&] {

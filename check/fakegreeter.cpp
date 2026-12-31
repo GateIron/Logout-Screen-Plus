@@ -27,7 +27,6 @@ static QString toQString(std::string_view text)
     return QString::fromUtf8(text.data(), qsizetype(text.size()));
 }
 
-// The value a Bool or String name has in this state.
 static QVariant offeredValue(GI::Type type, const State &state)
 {
     if (type == GI::Type::String) {

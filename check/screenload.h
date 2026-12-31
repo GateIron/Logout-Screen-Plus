@@ -24,11 +24,10 @@ namespace LogoutScreenPlus::ScreenLoad
 
     Each variant is the text of the screen's settings file,
     logoutscreenplusrc; the screen is loaded once per variant in every
-    state. It reads its settings from a folder made for the call and from
-    nowhere else, so neither the caller's own nor an administrator's
-    defaults in XDG_CONFIG_DIRS change what is loaded. For the call,
-    XDG_CONFIG_HOME and XDG_CONFIG_DIRS point there; nothing in the process
-    may have opened logoutscreenplusrc before.
+    state. For the call, XDG_CONFIG_HOME and XDG_CONFIG_DIRS are changed so
+    that neither the caller's own settings nor an administrator's defaults
+    reach it; nothing in the process may have opened logoutscreenplusrc
+    before.
 */
 QStringList check(const QString &package, const QList<QByteArray> &variants = {QByteArray()});
 

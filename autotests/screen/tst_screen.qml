@@ -100,7 +100,6 @@ TestCase {
         return test.controls;
     }
 
-    // Every text the screen shows.
     function shownTexts(item) {
         if (!item.visible) {
             return [];
@@ -305,8 +304,6 @@ TestCase {
         wait(0);
     }
 
-    // Unplugging the monitor in use moves the controls to one still shown,
-    // as they were, with the keyboard.
     function test_controlsMoveOnWhenTheirMonitorGoes(data) {
         open(data.layout);
         const second = openSecond(data.layout);
@@ -393,7 +390,6 @@ TestCase {
         compare(plain.count, 0);
     }
 
-    // Left and Right go the way the screen reads, both ways round.
     function test_arrowsFollowTheReadingDirection_data() {
         const rows = [];
         for (const row of init_data()) {
@@ -544,8 +540,7 @@ TestCase {
 
     readonly property var saferUpdate: ({ who: "SaferUpdate", why: "Installing updates" })
 
-    // A program's logind lock keeps the machine from shutting down: the
-    // screen says who and why, rather than asking the greeter for what
+    // The screen says who and why, rather than asking the greeter for what
     // logind would refuse with nothing shown.
     function test_showsWhatHoldsOffAShutdown(data) {
         open(data.layout, { shutdownHolders: [saferUpdate] });
@@ -559,7 +554,6 @@ TestCase {
         const whenFinished = action("whenFinished");
         compare(whenFinished.label, "Shut Down When Finished");
         tryVerify(() => whenFinished.activeFocus);
-        // Who and why, for a screen reader on the button.
         compare(whenFinished.Accessible.description, "The computer cannot shut down or restart until this program finishes:\nSaferUpdate: Installing updates");
 
         // What logind does not hold off still goes ahead.
@@ -651,7 +645,6 @@ TestCase {
         compare(controls.remaining, remaining);
     }
 
-    // What a program calls itself is shown as it is, never as markup.
     function test_holdersAreShownAsTheyAre(data) {
         open(data.layout, { shutdownHolders: [{ who: "<b>Updater</b>", why: "<img src='x'>" }] });
         mouseClick(action("shutdown"));
@@ -744,8 +737,6 @@ TestCase {
         }
     }
 
-    // The gear is its icon alone, its words a tooltip and its name to a
-    // screen reader, on Cancel's row at the right.
     function test_gearBesideCancel(data) {
         open(data.layout);
         const gear = action("configure");
