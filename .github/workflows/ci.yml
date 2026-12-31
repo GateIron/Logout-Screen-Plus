@@ -27,6 +27,10 @@ concurrency:
 
 jobs:
   build:
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ fromJSON(inputs.kde-unstable && '["kde-unstable"]' || '["four weeks ago", "today"]') }}
     runs-on: ubuntu-latest
     container: archlinux:latest
     timeout-minutes: 30
@@ -34,6 +38,14 @@ jobs:
       run:
         shell: bash
     steps:
+      # The package released: it runs where the newest libraries still wait,
+      # as SaferUpdate has them do.
+      - name: Go back four weeks
+        if: matrix.arch == 'four weeks ago'
+        run: >-
+          echo "Server = https://archive.archlinux.org/repos/$(date -d '28 days ago' +%Y/%m/%d)/\$repo/os/\$arch"
+          > /etc/pacman.d/mirrorlist
+
       # Arch requires core-testing and extra-testing with kde-unstable, each above its main repository
       - name: Enable kde-unstable
         if: inputs.kde-unstable
@@ -53,7 +65,7 @@ jobs:
 
       - name: Install dependencies
         run: >-
-          pacman -Syu --noconfirm --needed
+          pacman -Syyuu --noconfirm --needed --disable-download-timeout
           base-devel breeze-icons cmake dbus extra-cmake-modules gcc git kcmutils
           kconfig kcoreaddons ki18n kio kirigami kpackage kservice libplasma namcap ninja
           noto-fonts plasma-desktop plasma-integration qqc2-desktop-style qt6-base
@@ -85,7 +97,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: renders
+          name: renders (${{ matrix.arch }})
           path: build/autotests/screen/renders
           if-no-files-found: ignore
           retention-days: 14
@@ -104,12 +116,14 @@ jobs:
         run: git ls-files -z '*.sh' session/greeter.in | xargs -0 shellcheck -s sh
 
       - name: Package
-        run: sh ci/arch/check-package.sh logout-screen-plus.pkg.tar.zst
+        run: |
+          sh ci/arch/build-package.sh logout-screen-plus.pkg.tar.zst
+          sh ci/arch/check-package.sh logout-screen-plus.pkg.tar.zst
 
       # A tag left on a commit that still names the last version would
       # release the old package under the new number.
       - name: Check the tag is the package's version
-        if: startsWith(github.ref, 'refs/tags/v') && !inputs.kde-unstable
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.arch == 'four weeks ago'
         run: |
           version=$(pacman -Qp logout-screen-plus.pkg.tar.zst)
           version=${version#* }
@@ -119,8 +133,8 @@ jobs:
             exit 1
           fi
 
-      - name: Keep the package for the release
-        if: startsWith(github.ref, 'refs/tags/v') && !inputs.kde-unstable
+      - name: Keep the package
+        if: matrix.arch == 'four weeks ago'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
@@ -128,3 +142,25 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
+
+  package-today:
+    name: the package on Arch of today
+    if: ${{ !inputs.kde-unstable }}
+    needs: build
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    timeout-minutes: 15
+    steps:
+      - name: Install what the check runs
+        run: pacman -Syu --noconfirm --needed base-devel dbus git namcap
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+
+      - name: Check the package
+        run: sh ci/arch/check-package.sh logout-screen-plus.pkg.tar.zst

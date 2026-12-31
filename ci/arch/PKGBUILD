@@ -3,7 +3,7 @@
 #
 # Maintainer: Jeff Hawkins <18685023+HumanJHawkins@users.noreply.github.com>
 #
-# Packages this checkout's last commit, for check-package.sh and for the
+# Packages this checkout's last commit, for build-package.sh and for the
 # README's steps by hand. The AUR's PKGBUILD, which builds a release, is kept
 # with the AUR package.
 

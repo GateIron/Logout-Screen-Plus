@@ -2,28 +2,33 @@
 # SPDX-FileCopyrightText: 2026 GateIron, LLC
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# Builds the package from this checkout's last commit as an unprivileged user,
-# as makepkg requires, and checks it, down to Ctrl+Alt+Del opening Plasma's own
-# screen again once it is removed. Run as root in a clean Arch container with
-# the build dependencies installed. Given a path, it copies the checked package
-# there.
+# Checks a built package, down to Ctrl+Alt+Del opening Plasma's own screen again
+# once it is removed. Run as root in a clean Arch container with base-devel,
+# dbus and namcap installed.
 set -eu
+package=$(realpath "$1")
 here=$(cd "$(dirname "$0")" && pwd)
-repo=$(cd "$here/../.." && pwd)
 
 id builder >/dev/null 2>&1 || useradd -m builder
-work=$(runuser -u builder -- mktemp -d)
-cp "$here/PKGBUILD" "$here/logout-screen-plus.install" "$work/"
-git -C "$repo" archive --format=tar --prefix=logout-screen-plus/ -o "$work/logout-screen-plus.tar" HEAD
-chown -R builder: "$work"
-(cd "$work" && runuser -u builder -- env HOME=/home/builder makepkg --noconfirm --nocheck)
-
-# The package itself, not the debug symbols makepkg splits off.
-package=$(ls "$work"/logout-screen-plus-[0-9]*.pkg.tar.zst)
 
 pacman -Qlpq "$package" | LC_ALL=C sort | diff -u "$here/expected-files" -
 
 pacman -U --noconfirm "$package"
+
+# Qt changes what it marks private in any release, and a library that uses it
+# may then not load.
+objdump --version >/dev/null
+private=$(pacman -Qlq logout-screen-plus | while IFS= read -r file; do
+    if [ -f "$file" ]; then
+        objdump -T "$file" 2>/dev/null | grep -F PRIVATE_API | sed "s|^|$file: |"
+    fi
+done)
+if [ -n "$private" ]; then
+    echo "private Qt symbols:"
+    echo "$private"
+    exit 1
+fi
+
 verdict=/var/lib/logout-screen-plus/verdict
 test "$(stat -c %a /var/lib/logout-screen-plus)" = 755
 test "$(stat -c %a "$verdict")" = 644
@@ -56,7 +61,7 @@ if [ "$choice" != "$(printf '%s\nuse' "$greeter")" ]; then
 fi
 
 # Installed, so namcap finds the package's own library.
-findings=$(namcap "$work/PKGBUILD" "$package" | grep -vxF -f "$here/namcap-accepted" || true)
+findings=$(namcap "$here/PKGBUILD" "$package" | grep -vxF -f "$here/namcap-accepted" || true)
 if [ -n "$findings" ]; then
     echo "namcap:"
     echo "$findings"
@@ -146,6 +151,3 @@ test ! -e /var/lib/logout-screen-plus
 test ! -e /usr/lib/logout-screen-plus
 
 echo "package checked: $(basename "$package")"
-if [ $# -gt 0 ]; then
-    cp "$package" "$1"
-fi
