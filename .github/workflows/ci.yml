@@ -3,10 +3,14 @@
 
 name: CI
 
+# The Release workflow runs it for each tag, and nothing for the push to main
+# beside that, which is the same commit. Every week it runs as a spot check:
+# Arch moves on though nothing here does.
 on:
-  push:
-    branches: [main]
   pull_request:
+  schedule:
+    - cron: '53 11 * * 1'
+  workflow_dispatch:
   workflow_call:
     inputs:
       kde-unstable:
@@ -17,10 +21,9 @@ on:
 permissions:
   contents: read
 
-# On a pull request, a newer push cancels the run before it. On main every
-# commit's run finishes, because a release has to be a commit with CI green:
-# each gets a group of its own, since the next run queued in a group cancels
-# the one waiting, whatever cancel-in-progress says.
+# On a pull request, a newer push cancels the run before it. Any other run
+# finishes: each gets a group of its own, since the next run queued in a group
+# cancels the one waiting, whatever cancel-in-progress says.
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
   cancel-in-progress: true
